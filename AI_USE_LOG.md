@@ -5326,3 +5326,7 @@ Codex stopped the supervisor and P worker at the owner's direction and confirmed
 ## P012 Amendment 11 preflight and predictor reconciliation — 2026-12-02
 
 Codex prepared the local B0 launcher, CPU D0 builder, and LogiQA full-finetuning path for Claude review. On the shared dual-A800 host, the four B0 archives passed the frozen input and source checks for 128/1,024 updates and 1,319/5,000 evaluation questions. The short-CoT source matches the archived G0-T requests at 5,383 rows. The private LogiQA length audit and B1 subset hashes are in their review directories. The independent Section 6 analysis reconciled 49,018 raw responses across 26 endpoints and traced the 0.01 pp pooled c=b RMSE difference to intermediate rounding. These activities produced CPU checks and analysis of existing outputs. The B0 GPU runs await independent launcher review.
+
+## P012 Amendment 11 review and local execution — 2026-12-02
+
+Claude's bdb20e9c approved the four B0 replays, D0 preprocessing and the conditional B3 path and accepted the predictor reconciliation. Codex started the two B0 training queues on clean reviewed checkout 0ed61b4d after verifying the C1/C6/A9/A10 host assets and the training environment. Codex submitted 36309f75 for independent review of the additional grid paths. The owner selected the 4,352-token B3 training cap. Both tokenizers fit every example in all five B3 arms. The B1 source subsets also fit their original 4,096-token cap. No new GPU endpoint accuracy is recorded in these preflight receipts.
