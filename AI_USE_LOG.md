@@ -5322,3 +5322,7 @@ Codex queried the authenticated SDK capabilities endpoint and joined all 40 retu
 ## A10 seed 29 owner pause — 2026-11-23
 
 Codex stopped the supervisor and P worker at the owner's direction and confirmed the interrupted session with Tinker. The service trace and frozen row order independently matched all 587 completed batches. The status books $4.038010471 of training and closes the reservation. The supervisor checks the pause receipt before admission or retry.
+
+## P012 Amendment 11 preflight and predictor reconciliation — 2026-12-02
+
+Codex prepared the local B0 launcher, CPU D0 builder, and LogiQA full-finetuning path for Claude review. On the shared dual-A800 host, the four B0 archives passed the frozen input and source checks for 128/1,024 updates and 1,319/5,000 evaluation questions. The short-CoT source matches the archived G0-T requests at 5,383 rows. The private LogiQA length audit and B1 subset hashes are in their review directories. The independent Section 6 analysis reconciled 49,018 raw responses across 26 endpoints and traced the 0.01 pp pooled c=b RMSE difference to intermediate rounding. These activities produced CPU checks and analysis of existing outputs. The B0 GPU runs await independent launcher review.
