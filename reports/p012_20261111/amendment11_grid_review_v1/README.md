@@ -19,3 +19,7 @@ The 512-parent one-epoch arm gives 64 updates at the registered batch size. Amen
 ## CPU checks
 
 All 34 non-D endpoint specifications passed data and evaluation preflight, including both untrained B1 students. The remaining 22 listed specifications include the conditional 32,768/65,536 D alternatives. Their actual training files depend on D0. The tests cover input and subset identity, all step counts, the historical freeze boundary, D0 hash and size admission, source checkout binding and the token-weighted NLL reduction. B1 is first in the GPU-1 queue after the four-cell B0 report and platform check. The common launch path awaits independent review.
+
+Claude accepted this launcher at `e8a0bb07` and independently rebuilt all 12 main-pool train files. Addendum 2 fixes the single-epoch E1 dose at 64 updates. The owner-selected B3 training cap is 4,352. Post-B0 endpoints use the clean reviewed execution commit `5fd386d4`. B0 uses its original reviewed checkout.
+
+The required S1 database check used the unmodified reviewed `redraws` function with an empty selection cache. Eight disjoint blocks of 512 cover the original 4,096 GSM8K training parents. In each block, each of the three redraw seeds selects all 512 IDs and forces a fresh database lookup. All 4,096 first solutions matched their C6 counterparts, including the solution hash and row provenance. S1_DATABASE_CHECK.json records the input hashes, explicit counts and ordered identity digest. Reproduce with `python -m analysis.p012_a11_s1_check C6 POOL_SQLITE LENGTHS_SQLITE OUTPUT`.
