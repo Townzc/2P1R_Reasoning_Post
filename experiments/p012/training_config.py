@@ -33,6 +33,14 @@ CELLS.update({"A8_P1024_K2_E4": (1024, 2, 4)})
 CELLS.update({"A10_R8": (512, 1, 8)})
 
 
+# A11 includes 16k/65k-parent data. Keep the historic 4,096-parent freeze
+# iterator unchanged, while exposing the additional shapes to the trainer.
+A11_CELLS = {f"A11_P{p}_K{k}_E{e}": (p,k,e) for p,k,e in (
+    (512,1,1), (512,1,4), (1024,2,2), (1024,8,2), (2048,4,2),
+    (2048,8,2), (8192,2,2), (16384,1,2), (32768,1,2), (65536,1,2))}
+CONFIG_CELLS = CELLS | A11_CELLS
+
+
 def training_config(model: str, revision: str, family: str, dataset: str,
                     dataset_dir: str, output_dir: str, seed: int | None = None,
                     cell: str | None = None, long_cot: bool = False) -> dict:
@@ -40,7 +48,7 @@ def training_config(model: str, revision: str, family: str, dataset: str,
         raise ValueError("Freeze one of the two registered family templates")
     if not revision or revision in {"main", "master"}:
         raise ValueError("Model revision must be fixed")
-    if cell is not None and cell not in CELLS:
+    if cell is not None and cell not in CONFIG_CELLS:
         raise ValueError(cell)
     if cell is not None and long_cot:
         raise ValueError("Long-chain allocation grid is outside P012")
@@ -52,12 +60,12 @@ def training_config(model: str, revision: str, family: str, dataset: str,
         "flash_attn": "fa2", "dataset": dataset, "dataset_dir": dataset_dir,
         "template": family, "cutoff_len": 16384 if long_cot else (4096 if cell else 8192),
         "packing": False, "train_on_prompt": False,
-        "preprocessing_num_workers": 4, "max_samples": max(10000, CELLS[cell][0] * CELLS[cell][1]) if cell else 10000,
+        "preprocessing_num_workers": 4, "max_samples": max(10000, CONFIG_CELLS[cell][0] * CONFIG_CELLS[cell][1]) if cell else 10000,
         "output_dir": output_dir, "overwrite_output_dir": False,
         "logging_steps": 1, "save_steps": 1000, "save_total_limit": 2,
         "plot_loss": True, "per_device_train_batch_size": 8 if cell else 2,
         "gradient_accumulation_steps": 1 if cell else (4 if long_cot else 8), "learning_rate": 1e-5,
-        "num_train_epochs": CELLS[cell][2] if cell else 2,
+        "num_train_epochs": CONFIG_CELLS[cell][2] if cell else 2,
         "lr_scheduler_type": "cosine", "bf16": True,
         "optim": "adamw_torch", "warmup_ratio": 0.0, "warmup_steps": 0,
         "weight_decay": 0.0, "adam_beta1": 0.9, "adam_beta2": 0.999,
@@ -78,7 +86,7 @@ def training_config(model: str, revision: str, family: str, dataset: str,
 
 
 def grid_dose(cell: str) -> dict:
-    parents, paths, epochs = CELLS[cell]
+    parents, paths, epochs = CONFIG_CELLS[cell]
     return {"parents": parents, "paths_per_parent": paths,
             "distinct_rows": parents * paths, "epochs": epochs,
             "presentations": parents * paths * epochs,
@@ -92,7 +100,7 @@ def main() -> None:
     for name in ("model", "revision", "family", "dataset", "dataset-dir", "output-dir", "yaml"):
         p.add_argument("--" + name, required=True)
     p.add_argument("--seed", type=int)
-    p.add_argument("--cell", choices=list(CELLS))
+    p.add_argument("--cell", choices=list(CONFIG_CELLS))
     p.add_argument("--long-cot", action="store_true")
     a = p.parse_args()
     config = training_config(a.model, a.revision, a.family, a.dataset, a.dataset_dir,
