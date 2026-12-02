@@ -19,6 +19,7 @@ from .checkpoints import verify_checkpoint
 REPORT = Path("reports/p012_20261111")
 A10 = REPORT / "amendment10_training_review_v1"
 PILOT = "a9_t0_logiqa_9b_train_n8_v1"
+TRAINING_CUTOFF = 4352  # Owner selected A11 Addendum 1 option A for every B3 training arm.
 MODELS = {"qwen": "Qwen/Qwen2.5-1.5B-Instruct", "llama3": "meta-llama/Llama-3.2-1B-Instruct"}
 ARMS = {"L": ("L", "p512_k1"), "P": ("P", "p4096_k1"), "R": ("R", "p512_k1"),
         "S2": ("A8_P2048_K2_E2", "p2048_k2"), "S4": ("K4", "p1024_k4")}
@@ -76,7 +77,8 @@ def full_lengths(rows, t):
         source = t.backend_tokenizer.encode_batch(prompts, add_special_tokens=False)
         target = t.backend_tokenizer.encode_batch(responses, add_special_tokens=False)
         sizes.extend(len(x.ids) + len(y.ids) for x, y in zip(source, target, strict=True))
-    return {"rows": len(sizes), "maximum_full_tokens": max(sizes), "over_4096": sum(v > 4096 for v in sizes)}
+    return {"rows": len(sizes), "maximum_full_tokens": max(sizes), "over_4096": sum(v > 4096 for v in sizes),
+            "training_cutoff": TRAINING_CUTOFF, "over_training_cutoff": sum(v > TRAINING_CUTOFF for v in sizes)}
 
 
 def inputs(private, mode):
@@ -238,9 +240,10 @@ def full_sft(private, family, arm):
     model = model_spec(family)
     data, rows = read_examples(private, name)
     size = full_lengths(rows, template_tokenizer(checked_snapshot(family), family))
-    if size["over_4096"]:
-        raise ValueError(f"{size['over_4096']} rows exceed the frozen cutoff; owner decision required")
+    if size["over_training_cutoff"]:
+        raise ValueError(f"{size['over_training_cutoff']} rows exceed the approved {TRAINING_CUTOFF} cutoff")
     config = training_config(model["repo"], model["revision"], family, name, "inputs", "checkpoint", 17, cell)
+    config["cutoff_len"] = TRAINING_CUTOFF
     request = {"config": config, "model": model, "cell": arm, "versions": VERSIONS, "dose": grid_dose(cell),
                "length_report": size, "dataset": {"rows": len(rows), "name": name,
                    "jsonl": data.read_text(), "sha256": sha256_file(data)}}
