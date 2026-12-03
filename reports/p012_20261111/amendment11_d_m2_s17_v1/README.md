@@ -1,14 +1,28 @@
 # Amendment 11 D-M2, seed 17
 
-1 of 4 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
+2 of 4 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
 
 The augmented pool requires at least two eligible distinct solutions per problem. The original main grid requires eight. Each packet binds its training data by SHA-256 to the [shared D0 data](../amendment11_d0_data_v1/INDEX.json).
 
 | Endpoint | Correct / total | Accuracy | Train (s) | Eval (s) | Train / eval peak (MiB) |
 |---|---:|---:|---:|---:|---:|
 | [llama_instruct_math_p512_k1_e2](a11_d_m2_llama_instruct_math_p512_k1_e2_s17_v1_greedy_v1.zip) | 1,409 / 5,000 | 28.18% | 142.99 | 397.61 | 75,097 / 69,985 |
+| [llama_instruct_math_p4096_k1_e2](a11_d_m2_llama_instruct_math_p4096_k1_e2_s17_v1_greedy_v1.zip) | 1,379 / 5,000 | 27.58% | 660.02 | 424.65 | 77,855 / 69,985 |
 
-Of the trained endpoints in this report, 0 used the original local data disk and 1 used the existing private mounted volume. [Per-run storage record](../amendment11_weight_storage.json).
+Of the trained endpoints in this report, 0 used the original local data disk and 2 used the existing private mounted volume. [Per-run storage record](../amendment11_weight_storage.json).
+
+## Ladder analysis
+
+[Analysis in the D-G1 format](D_M2_ANALYSIS.json). Differences use a 95% question-paired bootstrap conditional on seed 17.
+
+| Contrast | Difference (pp) | 95% paired interval (pp) |
+|---|---:|---:|
+| D-2, augmented 4,096 − original P | -0.88 | [-2.16, +0.36] |
+
+| Problems | Linear forecast | Flat forecast | Observed | Absolute error, linear / flat (pp) |
+|---:|---:|---:|---:|---:|
+| 16,384 | 27.18% | 27.58% | Pending | Pending |
+| 65,536 | 26.78% | 27.58% | Pending | Pending |
 
 ## Single-card routing
 
@@ -17,3 +31,6 @@ The single-A800 dispatcher used physical ordinal 0 for both phases. The links pr
 | Training problems | Training | Evaluation |
 |---:|---|---|
 | 512 | [Receipt](routing/512_train.json) | [Receipt](routing/512_eval.json) |
+| 4,096 | [Receipt](routing/4096_train.json) | [Receipt](routing/4096_eval.json) |
+
+The 512- and 4,096-problem endpoints determine the registered extrapolation. [Frozen forecast](D1_FORECAST.json).
