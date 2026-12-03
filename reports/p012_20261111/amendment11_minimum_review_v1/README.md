@@ -57,3 +57,7 @@ python "$v/verify_index.py"
 PYTHONPATH=. python "$v/compute_b1.py" "$r/amendment11_b1_s17_v1" "$r"
 PYTHONPATH=. python "$v/compute_d.py" d_g1 "$r/amendment11_d_g1_s17_v1" "$r"
 ```
+
+## Independent audit
+
+Claude accepted all 17 endpoints in audit commit `8fb36ac9`. The 39 B1 differences against math-verify alone all satisfy the registered Li exact-match normalization. The original labels and decisions stand. The independent audit did not remeasure token counts, memory or time. [Audit report](https://github.com/Townzc/2P1R_Reasoning_Post/blob/8fb36ac9/audit/claude/20261202f/AUDIT_680c5446_A11_MINIMUM.md), [acceptance receipt](AUDIT_STATUS.json).
