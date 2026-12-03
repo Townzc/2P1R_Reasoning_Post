@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from tempfile import NamedTemporaryFile
 import zipfile
 
 from .evaluation import execution_commit, sha256_file, termination_tokens
@@ -20,6 +21,9 @@ REPORT = Path("reports/p012_20261111")
 A10 = REPORT / "amendment10_training_review_v1"
 PILOT = "a9_t0_logiqa_9b_train_n8_v1"
 TRAINING_CUTOFF = 4352  # Owner selected A11 Addendum 1 option A for every B3 training arm.
+SCREEN_RULE = "P012 A11 B3 Addendum 3 corrected screen"
+CLASSIFIER = REPORT / "amendment11_b3_s17_v1/count_unboxed.py"
+CLASSIFIER_SHA256 = "d6c29b5d2c3a35dd68c7f58935354505e6c141437c7618894e25ac20229a24a1"
 MODELS = {"qwen": "Qwen/Qwen2.5-1.5B-Instruct", "llama3": "meta-llama/Llama-3.2-1B-Instruct"}
 ARMS = {"L": ("L", "p512_k1"), "P": ("P", "p4096_k1"), "R": ("R", "p512_k1"),
         "S2": ("A8_P2048_K2_E2", "p2048_k2"), "S4": ("K4", "p1024_k4")}
@@ -198,9 +202,82 @@ def outcomes(private, family, arm, mode):
         return counts(labels, [r["id"] for r in rows], draws)
 
 
-def screen(private, family):
-    test = outcomes(private, family, "base", "test")
-    sampled = outcomes(private, family, "base", "pilot")
+def frozen_classifier():
+    source = CLASSIFIER.read_bytes()
+    if digest(source) != CLASSIFIER_SHA256:
+        raise ValueError("Addendum 3 frozen classifier changed")
+    namespace = {"__name__": "frozen_b3_choices"}
+    exec(compile(source, str(CLASSIFIER), "exec"), namespace)
+    return namespace["options"], namespace["classify"]
+
+
+def choice_rows(private, family, arm, mode):
+    strict = outcomes(private, family, arm, mode)
+    rows, draws, _, _, _ = inputs(private, mode)
+    options, classify = frozen_classifier()
+    keyed = {r["id"]: (r["gold"], options(r["messages"][-1]["content"])) for r in rows}
+    directory = result_dir(family, arm, mode)
+    result = []
+    seen = set()
+    with (directory / "raw.jsonl").open() as raw, (directory / "labels.jsonl").open() as labels:
+        for prediction, label in zip(map(json.loads, raw), map(json.loads, labels), strict=True):
+            key = (label["id"], label["draw"])
+            gold, choices = keyed[key[0]]
+            if key != (prediction["id"], prediction["draw"]) or key in seen or not 0 <= key[1] < draws:
+                raise ValueError("Unpaired or duplicate response")
+            seen.add(key)
+            letter = label["prediction"]
+            finish = prediction["finish_reason"]
+            if (gold not in ("A","B","C","D") or gold != label["gold"] or letter not in (None,"A","B","C","D")
+                    or finish not in ("stop","length") or label["unfinished"] != (finish == "length")
+                    or label["correct"] != (finish == "stop" and letter == gold)):
+                raise ValueError("Strict label or termination is inconsistent with its response")
+            recognized = None
+            if finish == "length":
+                category = "length_limit"
+            elif label["missing_box"]:
+                category, recognized = classify(prediction["text"], choices)
+            else:
+                category = "valid_box" if letter is not None else "invalid_box"
+            result.append({"id": key[0], "draw": key[1], "gold": gold, "strict_prediction": letter,
+                           "recognition_category": category, "recognized_letter": recognized})
+    if len(seen) != len(strict) * draws:
+        raise ValueError("Incomplete choice evidence")
+    return result
+
+
+def tolerant_correct(row):
+    return row["recognition_category"] != "length_limit" and row["gold"] in (row["strict_prediction"], row["recognized_letter"])
+
+
+def record_bytes(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        if path.read_bytes() != data:
+            raise ValueError(f"Existing corrected screen evidence differs: {path.name}")
+        return
+    with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(data)
+    Path(tmp.name).replace(path)
+
+
+def screen(private, family, *, write=False):
+    evidence = {}
+    correct = {}
+    dest = private / f"b3_addendum3_{family}"
+    for mode in ("test", "pilot"):
+        rows = choice_rows(private, family, "base", mode)
+        totals = defaultdict(int)
+        for row in rows:
+            totals[row["id"]] += tolerant_correct(row)
+        correct[mode] = totals
+        blob = "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows).encode()
+        proof = read(result_dir(family, "base", mode) / "COMPLETE.json")
+        evidence[mode] = {"rows": len(rows), "choices_sha256": digest(blob), "raw_sha256": proof["raw_sha256"],
+                          "labels_sha256": proof["labels_sha256"], "input_sha256": proof["input_sha256"]}
+        if write:
+            record_bytes(dest / (mode + ".jsonl"), blob)
+    test, sampled = correct["test"], correct["pilot"]
     folder = REPORT / "amendment9_logiqa_results_review_v1" / PILOT
     with zipfile.ZipFile(folder / "evidence.zip") as z:
         data = z.read("score/labels.jsonl")
@@ -211,9 +288,18 @@ def screen(private, family):
     difficult = sum(sampled[k] < 4 for k in qualified)
     accuracy = sum(test.values()) / len(test)
     margin = 79.77 - 100 * accuracy
-    return {"accuracy": accuracy, "teacher_gap_pp": margin, "teacher_majority": len(qualified),
-            "student_below_majority": difficult, "fraction": difficult / len(qualified),
-            "passed": 0.3 <= accuracy <= 0.7 and margin >= 15 and difficult / len(qualified) >= 0.3}
+    checks = {"a_prime": 0.3 <= accuracy <= 0.7, "b_prime": margin >= 15,
+              "c_prime": difficult / len(qualified) >= 0.3}
+    receipt = {"rule": SCREEN_RULE, "classifier_sha256": CLASSIFIER_SHA256, "model": MODELS[family],
+               "inference_template": "frozen training-family template", "teacher_accuracy_pct": 79.77,
+               "teacher_pilot_labels_sha256": digest(data), "test_correct": sum(test.values()),
+               "test_questions": len(test), "accuracy": accuracy, "teacher_gap_pp": margin,
+               "teacher_majority": len(qualified), "student_below_majority": difficult,
+               "fraction": difficult / len(qualified), "criteria_passed": checks, "passed": all(checks.values()),
+               "evidence": evidence}
+    if write:
+        record_bytes(dest / "SCREEN.json", (json.dumps(receipt, indent=2) + "\n").encode())
+    return receipt
 
 
 def extension(private, family):
@@ -227,9 +313,15 @@ def extension(private, family):
 
 
 def full_sft(private, family, arm):
-    decision = screen(private, family)
-    if not decision["passed"]:
-        raise ValueError("Student did not pass the preregistered screen")
+    dest = private / f"b3_addendum3_{family}"
+    decision = read(dest / "SCREEN.json")
+    if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
+        raise ValueError("B3 training requires a passing Qwen Addendum 3 receipt")
+    if decision != screen(private, family) or any(
+        sha256_file(dest / (mode + ".jsonl")) != evidence["choices_sha256"]
+        for mode, evidence in decision["evidence"].items()
+    ):
+        raise ValueError("Corrected B3 receipt differs from its bound inference evidence")
     if arm in ("S2", "S4"):
         receipt = read(private / f"extension_{family}.json")
         hashes = {a: sha256_file(result_dir(family, a, "test") / "labels.jsonl") for a in ("P", "L")}
@@ -269,7 +361,7 @@ def main():
     elif a.phase == "extension":
         save(a.private / f"extension_{a.family}.json", extension(a.private, a.family))
     elif a.phase == "screen":
-        print(json.dumps(screen(a.private, a.family)))
+        print(json.dumps(screen(a.private, a.family, write=True)))
     elif a.phase == "train":
         if a.arm not in ARMS:
             parser.error("Choose a training arm")
