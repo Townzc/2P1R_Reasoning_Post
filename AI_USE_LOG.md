@@ -5360,3 +5360,7 @@ Reconciled Claude’s 6c92d6d6 audit with all four B3 packets, twelve E1 packets
 ## Amendment 11 E1 paired follow-up, 2026-12-02 PST
 
 Recomputed the requested 1−2 epoch, 4−2 epoch and (2,048,1,4)−L contrasts from the public question-level labels for both settings. All six estimates and intervals match audit 6c92d6d6 at two decimals. The E1 report now identifies both original-platform L and R references. The B3 rescreen and the Llama GSM8K two-epoch A800 replay await an owner decision and a Claude addendum.
+
+## Amendment 11 owner pause after G1 and D-M1, 2026-12-02 23:37 PST
+
+The owner requested that the current batch finish before pausing overnight. The two running group processes cover G1 and D-M1. Held both outer queue controllers and both seed-29 standby controllers while the current group processes continued. Verified the next groups had not started and that the group-entry guard rejects new launches. The noon PST read-only snapshot remains scheduled.
