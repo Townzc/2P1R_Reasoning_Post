@@ -5372,3 +5372,7 @@ The owner asked to fill GPU-1 while GPU-2 finishes D-M1 and authorized automatic
 ## Amendment 11 S1 completion and checkpoint interruption, 2026-12-03 PST
 
 Six redraw endpoints and all six training-set overlap checks are public. Llama’s four-way accuracy range was 2.96 percentage points. Qwen’s was 4.47, exceeding the frozen 4-point threshold. On the final Qwen redraw the original trainer received SIGKILL while serializing the checkpoint after step 128/128. It produced no model or test output. The first-attempt directory, 65.13 s of training, 79,197 MiB peak, native step log and file hashes are retained. Before the one permitted infrastructure retry, read-only POSIX cache advice on completed weight files reduced cgroup memory from 250,436,956,160 to 17,079,115,776 bytes. The cgroup recorded zero OOM kills and the origin of SIGKILL is unknown. The retry used the same data, seed and clean checkout. The 128 logged losses agreed to within 0.0021. The evidence table identifies training attempt 2. The accepted H1 queue resumed and D-M1 continued on GPU-2.
+
+## Amendment 11 H1, 2026-12-03 PST
+
+All four seed-17 learning-rate endpoints completed. Recomputed each P−R contrast from its 1,319 paired GSM8K outcomes. At 3e-6 the gap was +6.29 points [3.56, 9.02]. At 3e-5 it was +24.26 [21.53, 26.99]. The registered criterion held at both learning rates. GPU-1 started the six previously authorized seed-29 B1 arms at 00:36 PST while GPU-2 continued D-M1.
