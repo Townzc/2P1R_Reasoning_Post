@@ -22,6 +22,17 @@ def verify(frozen, pool, lengths):
     if list(expected) != ids or len(ids) != 4096 or set(ids) & set(order["holdout500"]):
         raise ValueError("C6 P file does not match its 4,096 training parents")
 
+    selected8 = checked(folder / "selected8.jsonl", spec["files"]["selected8.jsonl"]["sha256"])
+    first = {}
+    training = set(ids)
+    with selected8.open() as stream:
+        for row in map(json.loads, stream):
+            pid = row["parent_id"]
+            if pid in training and pid not in first:
+                first[pid] = row
+    if first != expected:
+        raise ValueError("C6 selected8 first solutions and P rows differ")
+
     counts = []
     binding = hashlib.sha256()
     with TemporaryDirectory() as tmp:
@@ -46,7 +57,7 @@ def verify(frozen, pool, lengths):
                     actual = list(map(json.loads, stream))
                 if {r["parent_id"] for r in actual} != set(chunk) or len(actual) != 512:
                     raise ValueError("Incomplete database verification block")
-                if any(r != expected[r["parent_id"]] for r in actual):
+                if any(r != first[r["parent_id"]] for r in actual):
                     raise ValueError("Database first solution differs from the original C6 selection")
             for pid in chunk:
                 binding.update((pid + "\t" + expected[pid]["solution_hash"] + "\n").encode())
@@ -55,6 +66,7 @@ def verify(frozen, pool, lengths):
         "task": "gsm8k",
         "c6_manifest_sha256": C6_SHA,
         "c6_p_sha256": sha256_file(pfile),
+        "c6_selected8_sha256": sha256_file(selected8),
         "pool_sha256": manifest["collection_database_sha256"],
         "lengths_sha256": manifest["length_database_sha256"],
         "database_path_forced": True,
