@@ -37,7 +37,7 @@ def main():
     routing = transport.checkout(source.parent, "P012_ROUTING_COMMIT")
     science = transport.checkout(Path.cwd(), "P012_CODE_COMMIT")
     handoff = transport.checkout(TRANSPORT_FILE.parent, "P012_TRANSPORT_COMMIT")
-    if science != SCIENCE or handoff != TRANSPORT or Path(transport.__file__).resolve() != TRANSPORT_FILE:
+    if science != SCIENCE or handoff != TRANSPORT or not TRANSPORT_FILE.samefile(transport.__file__):
         raise RuntimeError("Unexpected scientific or evaluation transport checkout")
     info = subprocess.check_output(
         ["nvidia-smi", "--query-gpu=index,uuid,name", "--format=csv,noheader"], text=True
