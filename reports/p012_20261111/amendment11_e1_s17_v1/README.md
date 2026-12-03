@@ -28,6 +28,14 @@ Of the trained endpoints in this report, 12 used the original local data disk an
 | Llama Instruct × GSM8K | 43.37 / 47.08 / 43.75 / 39.35 / 35.94 | 2 | Met |
 | Qwen Instruct × MATH | 40.60 / 42.88 / 39.52 / 35.00 / 32.72 | 2 | Met |
 
+In both E1-a series the two-epoch point uses the original platform’s seed-17 L endpoint and the sixteen-epoch point uses its R endpoint. The one-, four- and eight-epoch points were measured on the A800. The separately reported A800 R′ replay supplies the loss curve.
+
+| Paired contrast (pp, 95% interval) | Llama Instruct × GSM8K | Qwen Instruct × MATH |
+|---|---:|---:|
+| 1 epoch − 2 epochs, 512 problems | -3.71 [-6.37, -1.06] | -2.28 [-3.50, -1.08] |
+| 4 epochs − 2 epochs, 512 problems | -3.34 [-5.99, -0.61] | -3.36 [-4.64, -2.10] |
+| (2,048, 1, 4) − L | -0.23 [-3.11, +2.58] | -4.36 [-5.72, -3.00] |
+
 | Setting | Held-out NLL minimum (epoch) | Held-out NLL at epoch 16 | Rise from minimum | R′ / original R accuracy (%) | E1-b |
 |---|---:|---:|---:|---:|---|
 | Llama Instruct × GSM8K | 0.3895 (1) | 0.9063 | 132.69% | 35.10 / 35.94 | Met |

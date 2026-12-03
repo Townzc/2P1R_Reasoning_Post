@@ -5356,3 +5356,7 @@ Codex prepared the B3 screening and E1 evidence for joint independent review. Th
 ## Amendment 11 B3 and E1 review, 2026-12-02 PST
 
 Reconciled Claude’s 6c92d6d6 audit with all four B3 packets, twelve E1 packets, eight reported E1 paired contrasts and 34 train/held loss records. Claude rejudged 37,914 E1 responses and the 117 publicly readable B3 responses with zero differences. A CPU-only post-screen format diagnostic used the original private B3 test generations and bound labels, and released only counts, digests and its code. It identified unboxed choices in 709/741 Qwen and 292/1,235 Llama responses. Every registered score and gate continues to use the frozen boxed-answer rule.
+
+## Amendment 11 E1 paired follow-up, 2026-12-02 PST
+
+Recomputed the requested 1−2 epoch, 4−2 epoch and (2,048,1,4)−L contrasts from the public question-level labels for both settings. All six estimates and intervals match audit 6c92d6d6 at two decimals. The E1 report now identifies both original-platform L and R references. The B3 rescreen and the Llama GSM8K two-epoch A800 replay await an owner decision and a Claude addendum.

@@ -87,6 +87,11 @@ def setting(reports, model, task):
         "E1-b": minimum <= 4 and held[16] >= 1.1 * held[minimum],
         "equal_budget_accuracy_pct": [summary(scores)["accuracy_pct"] for scores in budget],
         "consecutive_equal_budget_changes": changes, "E1-c": all(c["delta_pp"] <= 1 for c in changes),
+        "additional_paired_contrasts": {
+            "epoch1_minus_epoch2": paired(labels[1], main["L"]),
+            "epoch4_minus_epoch2": paired(labels[4], main["L"]),
+            "p2048_k1_e4_minus_L": paired(budget[1], main["L"]),
+        },
     }
 
 
