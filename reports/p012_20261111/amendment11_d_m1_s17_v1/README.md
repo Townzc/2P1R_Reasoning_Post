@@ -1,0 +1,20 @@
+# Amendment 11 D-M1, seed 17
+
+1 of 4 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
+
+The augmented pool requires at least two eligible distinct solutions per problem. The original main grid requires eight. Each packet binds its training data by SHA-256 to the [shared D0 data](../amendment11_d0_data_v1/INDEX.json).
+
+| Endpoint | Correct / total | Accuracy | Train (s) | Eval (s) | Train / eval peak (MiB) |
+|---|---:|---:|---:|---:|---:|
+| [qwen_instruct_math_p512_k1_e2](a11_d_m1_qwen_instruct_math_p512_k1_e2_s17_v1_greedy_v1.zip) | 2,150 / 5,000 | 43.00% | 117.66 | 408.99 | 76,307 / 70,399 |
+
+## First MATH training run
+
+Both runs used 512 problems, one solution per problem, two epochs and 128 optimizer updates. The trainer runtime covers the training loop. The training wall time also includes launcher and model initialization overhead. [Original timing comparison](D_M1_FIRST_TIMING.json).
+
+| Dataset | Trainer time (s) | Trainer (s/update) | Train wall (s) | Train wall (s/update) |
+|---|---:|---:|---:|---:|
+| Augmented MATH | 101.041 | 0.789 | 117.662 | 0.919 |
+| Original MATH L replay | 89.296 | 0.698 | 105.788 | 0.826 |
+
+On this first cell, augmented MATH took +13.15% longer per trainer update and +11.22% longer per update using total training wall time.
