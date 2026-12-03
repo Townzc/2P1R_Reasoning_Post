@@ -1,0 +1,88 @@
+{
+  "original_archive_sha256": "fe2f4096a09e57848a04e08b72ce49d8e239b2a87b9e012b334cb78ae2bf2001",
+  "public_archive_sha256": "fe2f4096a09e57848a04e08b72ce49d8e239b2a87b9e012b334cb78ae2bf2001",
+  "transport": {
+    "scientific_git_head": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "transport_git_head": "5fee21ccdc7652337747c4c150dbecd5d26e34a6",
+    "transport_sha256": "9df9050d88ada3e4e1c41b5bfe5b9fce0752f3c11cafa30c351804f59c802cdc",
+    "physical_index": 0,
+    "expected_gpu_uuid": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b",
+    "cuda_device_order": "PCI_BUS_ID",
+    "worker_cuda_visible_devices": "0",
+    "original_worker_argv": [
+      "/root/p012-a11-envs/eval/bin/python",
+      "-m",
+      "experiments.p012.evaluation",
+      "--config",
+      "/p012/runs/a11_e1_qwen_instruct_math_p2048_k1_e4_s17_v1_greedy_v1/config.json",
+      "--inputs",
+      "/p012/runs/a11_e1_qwen_instruct_math_p2048_k1_e4_s17_v1_greedy_v1/inputs.jsonl",
+      "--output",
+      "/p012/runs/a11_e1_qwen_instruct_math_p2048_k1_e4_s17_v1_greedy_v1/generation"
+    ]
+  },
+  "correct": 1926,
+  "total": 5000,
+  "all": {
+    "responses": 5000,
+    "correct": 1926,
+    "accuracy": 0.3852,
+    "length_cap_count": 196,
+    "length_cap_rate": 0.0392,
+    "loop_count": 157,
+    "capped_loop_count": 122,
+    "normally_terminated_count": 4804,
+    "normally_terminated_correct": 1926,
+    "normally_terminated_accuracy": 0.40091590341382183
+  },
+  "math500": {
+    "responses": 500,
+    "correct": 183,
+    "accuracy": 0.366,
+    "length_cap_count": 20,
+    "length_cap_rate": 0.04,
+    "loop_count": 15,
+    "capped_loop_count": 11,
+    "normally_terminated_count": 480,
+    "normally_terminated_correct": 183,
+    "normally_terminated_accuracy": 0.38125
+  },
+  "primary_accuracy": 0.3852,
+  "arm": "e1_qwen_instruct_math_p2048_k1_e4",
+  "git": {
+    "P012_CODE_COMMIT": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "git_head": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "git_status_porcelain": ""
+  },
+  "evaluation_wall_seconds_including_scoring": 292.0378683768213,
+  "train": {
+    "phase": "training",
+    "gpu": "GPU-1",
+    "device_index": 0,
+    "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+    "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+    "code_commit": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "success": true,
+    "wall_seconds": 720.4247110188007,
+    "peak_gpu_memory_MiB_sampled": 67975,
+    "sample_interval_ms": 200,
+    "samples": 3595
+  },
+  "generation": {
+    "phase": "generation",
+    "gpu": "GPU-1",
+    "device_index": 0,
+    "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+    "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+    "code_commit": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "success": true,
+    "wall_seconds": 254.92312126606703,
+    "peak_gpu_memory_MiB_sampled": 70399,
+    "sample_interval_ms": 200,
+    "samples": 1273
+  },
+  "completed_updates": 1024,
+  "trainer_runtime_seconds": 703.7244,
+  "trainer_seconds_per_update": 0.687230859375,
+  "training_wall_seconds_per_update": 0.7035397568542976
+}
