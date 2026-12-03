@@ -15,6 +15,17 @@ Llama-3.2-1B-Instruct produced a finished answer with a valid boxed letter on 33
 
 Both students fell outside the registered screen. B3-0 was unmet. The training and sample-allocation comparisons B3-1 and B3-2 were inapplicable.
 
+### What the unboxed test responses contained
+
+Claude accepted all four inference packets and reproduced the screen from their public labels. A follow-up CPU check on the private test generations looked for an explicit choice among responses that the frozen scorer marked as missing a box. The extraction runs before comparison with the gold letter. [Independent audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/6c92d6d6/audit/claude/20261202i/AUDIT_6541d367_A11_B3_E1.md).
+
+| Student | Missing a box | Explicit letter | Exact option text only | Conflicting choices | Unresolved | Matching gold among identified choices |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen Instruct | 741 | 709 | 0 | 0 | 32 | 346/709 |
+| Llama Instruct | 1,235 | 290 | 2 | 0 | 943 | 90/292 |
+
+The rule identified a choice in 95.68% of Qwen’s unboxed responses and 23.64% of Llama’s. It accepts a standalone final letter, a letter following an answer cue near the end, or an exact full option in the final answer. An unresolved response may still express a choice in other words. These counts describe format after screening. The registered test accuracies use the original boxed-answer rule. [Aggregate counts](UNBOXED_FORMAT.json) and [host-side calculation](count_unboxed.py).
+
 ## Endpoint evidence
 
 | Student | Arm | Evaluation | Correct / responses | Training (s) | Evaluation (s) | Train / eval peak (MiB) | Source-overlap outputs withheld |

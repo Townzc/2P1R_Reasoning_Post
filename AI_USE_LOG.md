@@ -5352,3 +5352,7 @@ The first D-M1 run scored 2,150/5,000. Its 128 trainer updates averaged 0.789 se
 ## P012 Amendment 11 B3 and E1 retrospective review — 2026-12-02 PST
 
 Codex prepared the B3 screening and E1 evidence for joint independent review. The four B3 packets cover 7,944 responses, and E1 adds 37,914 greedy scores with one resolved label per question. From the archived trainer histories, a separate analysis reconstructed both target-token-weighted loss values at 17 epoch boundaries in each setting. Both settings peaked at two epochs on the fixed-512 accuracy series, reached their minimum held-out NLL at epoch one, and met the registered equal-budget rule. The review brief records the two comparison timeout messages emitted during the Qwen MATH evaluations and the public source-overlap commitments for B3.
+
+## Amendment 11 B3 and E1 review, 2026-12-02 PST
+
+Reconciled Claude’s 6c92d6d6 audit with all four B3 packets, twelve E1 packets, eight reported E1 paired contrasts and 34 train/held loss records. Claude rejudged 37,914 E1 responses and the 117 publicly readable B3 responses with zero differences. A CPU-only post-screen format diagnostic used the original private B3 test generations and bound labels, and released only counts, digests and its code. It identified unboxed choices in 709/741 Qwen and 292/1,235 Llama responses. Every registered score and gate continues to use the frozen boxed-answer rule.
