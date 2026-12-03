@@ -128,7 +128,7 @@ def write_report(result, reports):
             lines.extend([
                 f"At 16,384 problems the observed score was {target['observed_pct']:.2f}% and the linear forecast was {target['linear_prediction_pct']:.2f}%. "
                 f"The no-further-growth forecast was {target['flat_prediction_pct']:.2f}%, an absolute error of {target['flat_absolute_error_pp']:.2f} percentage points, also within the ±{band:g}-point band. "
-                "At this setting, a hit cannot distinguish linear growth from flattening.", "",
+                "The hit at 16,384 problems cannot distinguish linear growth from flattening.", "",
             ])
         contrasts = [("D-2, augmented 4,096 − original P", result["D-2"]["contrast"])]
         if "D-3" in result:

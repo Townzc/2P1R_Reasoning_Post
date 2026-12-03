@@ -16,7 +16,7 @@ The augmented pool requires at least two eligible distinct solutions per problem
 
 [Analysis in the D-G1 format](D_G2_ANALYSIS.json). Differences use a 95% question-paired bootstrap conditional on seed 17.
 
-At 16,384 problems the observed score was 71.04% and the linear forecast was 71.04%. The no-further-growth forecast was 69.22%, an absolute error of 1.82 percentage points, also within the ±4-point band. At this setting, a hit cannot distinguish linear growth from flattening.
+At 16,384 problems the observed score was 71.04% and the linear forecast was 71.04%. The no-further-growth forecast was 69.22%, an absolute error of 1.82 percentage points, also within the ±4-point band. The hit at 16,384 problems cannot distinguish linear growth from flattening.
 
 The first four endpoints passed [Claude’s independent audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/0da0986f/audit/claude/20261202g/AUDIT_4e0e91a1_A11_D_G2.md). All ten audited contrasts agree at the reported precision. [Numerical reconciliation](FOUR_ENDPOINT_AUDIT.json).
 
