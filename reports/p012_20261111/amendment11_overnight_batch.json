@@ -1,0 +1,68 @@
+{
+  "instruction_received_utc": "2026-12-03T07:40:00Z",
+  "local_timezone": "America/Los_Angeles",
+  "blocks": [
+    {
+      "group": "g1",
+      "seed": 17,
+      "count": 4,
+      "log": "grid-g1.log",
+      "complete_line": "g1 COMPLETE"
+    },
+    {
+      "group": "s1",
+      "seed": 17,
+      "count": 6,
+      "log": "grid-s1.log",
+      "complete_line": "s1 COMPLETE"
+    },
+    {
+      "group": "h1",
+      "seed": 17,
+      "count": 4,
+      "log": "grid-h1.log",
+      "complete_line": "h1 COMPLETE"
+    },
+    {
+      "group": "b1",
+      "seed": 29,
+      "count": 6,
+      "log": "grid-b1-s29.log",
+      "complete_line": "b1 COMPLETE"
+    },
+    {
+      "group": "d_m1",
+      "seed": 17,
+      "count": 4,
+      "log": "grid-d_m1.log",
+      "complete_line": "d_m1 COMPLETE"
+    }
+  ],
+  "local_transfer_grace_seconds": 180,
+  "operator_authorized_clean_shutdown": true,
+  "GPU-1": "G1 → S1 → H1 → B1 seed 29",
+  "GPU-2": "D-M1 through 65,536",
+  "deferred": [
+    "D-M2",
+    "D-G1 seed 29",
+    "unapproved B3 rescreen",
+    "unapproved Llama GSM8K extra L replay"
+  ],
+  "capacity_at_measurement": {
+    "system_free_GiB": 9.75,
+    "data_free_GiB": 23.66,
+    "checkpoint_mount_free_GiB": 171.66,
+    "observed_largest_completed_llama_training_directory_bytes": 5075741118,
+    "observed_largest_completed_qwen_training_directory_bytes": 6306397194,
+    "remaining_checkpoint_counts": {
+      "llama": 10,
+      "qwen": 7
+    },
+    "remaining_checkpoint_estimate_GiB": 88.38,
+    "additional_checkpoint_scratch_reserve_GiB": 16,
+    "projected_free_after_including_reserve_GiB": 65.28,
+    "observed_largest_single_run_evidence_directory_bytes": 98791390,
+    "original_data_disk_evidence_and_staging_planning_reserve_GiB": 8,
+    "file_storage_evidence_backup_planning_reserve_GiB": 2
+  }
+}
