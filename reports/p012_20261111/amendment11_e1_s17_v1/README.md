@@ -1,9 +1,10 @@
 # Amendment 11 E1, seed 17
 
-10 of 12 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
+11 of 12 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
 
 | Endpoint | Correct / total | Accuracy | Train (s) | Eval (s) | Train / eval peak (MiB) |
 |---|---:|---:|---:|---:|---:|
+| [qwen_instruct_math_p1024_k1_e8](a11_e1_qwen_instruct_math_p1024_k1_e8_s17_v1_greedy_v1.zip) | 1,814 / 5,000 | 36.28% | 718.85 | 253.40 | 77,297 / 70,399 |
 | [qwen_instruct_math_p2048_k1_e4](a11_e1_qwen_instruct_math_p2048_k1_e4_s17_v1_greedy_v1.zip) | 1,926 / 5,000 | 38.52% | 720.42 | 292.04 | 67,975 / 70,399 |
 | [qwen_instruct_math_p512_k1_e1](a11_e1_qwen_instruct_math_p512_k1_e1_s17_v1_greedy_v1.zip) | 2,030 / 5,000 | 40.60% | 61.26 | 512.83 | 78,215 / 70,399 |
 | [qwen_instruct_math_p512_k1_e4](a11_e1_qwen_instruct_math_p512_k1_e4_s17_v1_greedy_v1.zip) | 1,976 / 5,000 | 39.52% | 190.21 | 293.58 | 78,215 / 70,399 |
