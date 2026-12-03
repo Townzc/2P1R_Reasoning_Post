@@ -154,6 +154,20 @@ def write_report(result, reports):
         contrasts = [("D-2, augmented 4,096 − original P", result["D-2"]["contrast"])]
         if wide["contrast"] is not None:
             contrasts.append((f"{wide['larger_problems']:,} − 512", wide["contrast"]))
+            target = result["D-1"]["targets"].get(str(wide["larger_problems"]))
+            if target is not None:
+                direction = "above" if target["observed_minus_linear_pp"] >= 0 else "below"
+                band_result = "inside" if target["hit"] else "outside"
+                lines += [
+                    f"The maximum-size arm scored {target['observed_pct']:.2f}%, {target['linear_absolute_error_pp']:.2f} points {direction} the frozen linear forecast and {band_result} its ±{result['D-1']['band_pp']:g}-point band. "
+                    f"The absolute error for the flat reference was {target['flat_absolute_error_pp']:.2f} points.", "",
+                ]
+            crosscheck = directory / "MAX_MINUS_512_RECONCILIATION.json"
+            if crosscheck.is_file():
+                counts = json.loads(crosscheck.read_bytes())
+                assert counts["paired_bootstrap_draws_sha256"] == wide["contrast"]["draws_sha256"]
+                larger_only = counts[f"correct_only_at_{wide['larger_problems']}"]
+                lines += [f"On the paired test IDs, {larger_only} answers were correct only at {wide['larger_problems']:,} training problems and {counts['correct_only_at_512']} only at 512. [Paired counts and independent bootstrap check]({crosscheck.name}).", ""]
     else:
         contrasts = [("D-2, augmented 4,096 − original P", result["D-2"]["contrast"])]
     lines += ["| Contrast | Difference (pp) | 95% paired interval (pp) |", "|---|---:|---:|"]

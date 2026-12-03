@@ -39,6 +39,18 @@
       "evaluation_wall_seconds": 370.8115127682686,
       "train_peak_MiB": 79401,
       "eval_peak_MiB": 70399
+    },
+    "p65536_k1_e2": {
+      "correct": 2268,
+      "total": 5000,
+      "accuracy_pct": 45.36,
+      "completed_updates": 16384,
+      "trainer_runtime_seconds": 12834.048,
+      "trainer_seconds_per_update": 0.783328125,
+      "training_wall_seconds": 12931.902988251299,
+      "evaluation_wall_seconds": 342.4427617043257,
+      "train_peak_MiB": 79559,
+      "eval_peak_MiB": 70399
     }
   },
   "D-1": {
@@ -55,13 +67,13 @@
         "hit": true
       },
       "65536": {
-        "observed_pct": null,
+        "observed_pct": 45.36,
         "linear_prediction_pct": 41.55333333333334,
-        "observed_minus_linear_pp": null,
-        "linear_absolute_error_pp": null,
+        "observed_minus_linear_pp": 3.8066666666666578,
+        "linear_absolute_error_pp": 3.8066666666666578,
         "flat_prediction_pct": 42.38,
-        "flat_absolute_error_pp": null,
-        "hit": null
+        "flat_absolute_error_pp": 2.979999999999997,
+        "hit": false
       }
     }
   },
@@ -82,9 +94,14 @@
     "smaller_problems": 512,
     "solutions_per_problem": 1,
     "epochs": 2,
-    "contrast": null
-  },
-  "pending_endpoints": [
-    "p65536_k1_e2"
-  ]
+    "contrast": {
+      "n_questions": 5000,
+      "delta_pp": 2.36,
+      "lower95_pp": 1.06,
+      "upper95_pp": 3.6799999999999997,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": true,
+      "draws_sha256": "7d712ac731d6d87c26fcc62fe6cdfda56baa0f8c3904a8a046d6a9678a41b985"
+    }
+  }
 }

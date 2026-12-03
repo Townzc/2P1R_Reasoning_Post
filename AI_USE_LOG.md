@@ -5376,3 +5376,7 @@ Six redraw endpoints and all six training-set overlap checks are public. Llama�
 ## Amendment 11 H1, 2026-12-03 PST
 
 All four seed-17 learning-rate endpoints completed. Recomputed each P−R contrast from its 1,319 paired GSM8K outcomes. At 3e-6 the gap was +6.29 points [3.56, 9.02]. At 3e-5 it was +24.26 [21.53, 26.99]. The registered criterion held at both learning rates. GPU-1 started the six previously authorized seed-29 B1 arms at 00:36 PST while GPU-2 continued D-M1.
+
+## Amendment 11 D-M1 full ladder, 2026-12-03 PST
+
+Qwen Instruct scored 43.00%, 42.38%, 44.10% and 45.36% on 5,000 MATH questions at 512, 4,096, 16,384 and 65,536 training problems. The 16,384 target fell within its frozen ±2.5-point band. The 65,536 score exceeded its frozen linear forecast by 3.81 points. The requested 65,536 minus 512 contrast was +2.36 [1.06, 3.68] points; 620 IDs improved and 502 regressed. A separate question-ID bootstrap implementation reproduced the complete 10,000-draw digest. The top arm trained for 16,384 updates at 0.7833 s per update, kept its checkpoint and completed evaluation before GPU-2 became idle.
