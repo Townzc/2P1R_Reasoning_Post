@@ -1,0 +1,79 @@
+{
+  "group": "d_m1",
+  "seed": 17,
+  "model": "qwen_instruct",
+  "task": "math",
+  "endpoints": {
+    "p512_k1_e2": {
+      "correct": 2150,
+      "total": 5000,
+      "accuracy_pct": 43.0,
+      "completed_updates": 128,
+      "trainer_runtime_seconds": 101.0413,
+      "trainer_seconds_per_update": 0.78938515625,
+      "training_wall_seconds": 117.66236244514585,
+      "evaluation_wall_seconds": 408.9933563731611,
+      "train_peak_MiB": 76307,
+      "eval_peak_MiB": 70399
+    },
+    "p4096_k1_e2": {
+      "correct": 2119,
+      "total": 5000,
+      "accuracy_pct": 42.38,
+      "completed_updates": 1024,
+      "trainer_runtime_seconds": 804.4108,
+      "trainer_seconds_per_update": 0.785557421875,
+      "training_wall_seconds": 821.6639673933387,
+      "evaluation_wall_seconds": 368.9104402847588,
+      "train_peak_MiB": 80603,
+      "eval_peak_MiB": 70399
+    }
+  },
+  "D-1": {
+    "b_pp_per_doubling": -0.2066666666666658,
+    "band_pp": 2.5,
+    "targets": {
+      "16384": {
+        "observed_pct": null,
+        "linear_prediction_pct": 41.96666666666667,
+        "observed_minus_linear_pp": null,
+        "linear_absolute_error_pp": null,
+        "flat_prediction_pct": 42.38,
+        "flat_absolute_error_pp": null,
+        "hit": null
+      },
+      "65536": {
+        "observed_pct": null,
+        "linear_prediction_pct": 41.55333333333334,
+        "observed_minus_linear_pp": null,
+        "linear_absolute_error_pp": null,
+        "flat_prediction_pct": 42.38,
+        "flat_absolute_error_pp": null,
+        "hit": null
+      }
+    }
+  },
+  "D-2": {
+    "contrast": {
+      "n_questions": 5000,
+      "delta_pp": -0.5599999999999999,
+      "lower95_pp": -1.82,
+      "upper95_pp": 0.72,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": false,
+      "draws_sha256": "b4868bd20f1bd9d7bacf4fa1743cff64d4c71b459a1c975f8b872bfea9fe1b44"
+    },
+    "passed": true
+  },
+  "max_minus_512": {
+    "larger_problems": 65536,
+    "smaller_problems": 512,
+    "solutions_per_problem": 1,
+    "epochs": 2,
+    "contrast": null
+  },
+  "pending_endpoints": [
+    "p16384_k1_e2",
+    "p65536_k1_e2"
+  ]
+}

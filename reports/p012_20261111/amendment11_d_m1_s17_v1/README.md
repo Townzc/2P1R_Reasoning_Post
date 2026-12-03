@@ -1,14 +1,15 @@
 # Amendment 11 D-M1, seed 17
 
-1 of 4 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
+2 of 4 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
 
 The augmented pool requires at least two eligible distinct solutions per problem. The original main grid requires eight. Each packet binds its training data by SHA-256 to the [shared D0 data](../amendment11_d0_data_v1/INDEX.json).
 
 | Endpoint | Correct / total | Accuracy | Train (s) | Eval (s) | Train / eval peak (MiB) |
 |---|---:|---:|---:|---:|---:|
 | [qwen_instruct_math_p512_k1_e2](a11_d_m1_qwen_instruct_math_p512_k1_e2_s17_v1_greedy_v1.zip) | 2,150 / 5,000 | 43.00% | 117.66 | 408.99 | 76,307 / 70,399 |
+| [qwen_instruct_math_p4096_k1_e2](a11_d_m1_qwen_instruct_math_p4096_k1_e2_s17_v1_greedy_v1.zip) | 2,119 / 5,000 | 42.38% | 821.66 | 368.91 | 80,603 / 70,399 |
 
-Checkpoint storage for these trained endpoints: 1 on the original local data disk and 0 on the existing private mounted volume. [Per-run storage record](../amendment11_weight_storage.json).
+Of the trained endpoints in this report, 2 used the original local data disk and 0 used the existing private mounted volume. [Per-run storage record](../amendment11_weight_storage.json).
 
 ## First MATH training run
 
@@ -20,3 +21,18 @@ Both runs used 512 problems, one solution per problem, two epochs and 128 optimi
 | Original MATH L replay | 89.296 | 0.698 | 105.788 | 0.826 |
 
 On this first cell, augmented MATH took +13.15% longer per trainer update and +11.22% longer per update using total training wall time.
+
+## Ladder analysis
+
+[Analysis in the D-G1 format](D_M1_ANALYSIS.json). Differences use a 95% question-paired bootstrap conditional on seed 17.
+
+The maximum-size comparison pairs the 65,536- and 512-problem arms on all 5,000 MATH test IDs.
+
+| Contrast | Difference (pp) | 95% paired interval (pp) |
+|---|---:|---:|
+| D-2, augmented 4,096 − original P | -0.56 | [-1.82, +0.72] |
+
+| Problems | Linear forecast | Flat forecast | Observed | Absolute error, linear / flat (pp) |
+|---:|---:|---:|---:|---:|
+| 16,384 | 41.97% | 42.38% | Pending | Pending |
+| 65,536 | 41.55% | 42.38% | Pending | Pending |
