@@ -5338,3 +5338,7 @@ Codex reconciled all four A800 B0 endpoints against the original seed-17 input r
 ## P012 Amendment 11 minimum delivery for retrospective review — 2026-12-02 PST
 
 Codex assembled 17 seed-17 B0, B1 and D-G1 evidence archives and checked 59,233 scored responses, all 17 transport receipts and the science checkouts. Reanalysis of the public B1 packets reproduced the A800 CPU report for both primary measures and all paired contrasts. Qwen and Llama P minus L were −0.56 and +1.84 percentage points on 5,000 questions. B1-a missed its registered threshold. B1-b, B1-c and B1-d met theirs. The D-G1 result at 65,536 problems exceeded the frozen forecast by 4.80 points. All training weights were retained. The owner requested one retrospective review covering all three blocks.
+
+## P012 Amendment 11 LogiQA screening — 2026-12-02 PST
+
+The private CPU schema check passed for all 1,572 test records. Codex reproduced all 7,944 frozen student labels from the private original outputs, then reproduced the three screen criteria from public labels and the original 9B pilot labels. Qwen and Llama scored 330/1,572 and 114/1,572 under the required training-family templates. Both missed the 30% lower threshold, so B3 ended after screening. The release binds source-overlapping generations to row hashes and retains the full original records privately. The first E1 single-epoch run completed the corrected 64 optimizer updates.
