@@ -1,0 +1,114 @@
+{
+  "execution_reviewed": "4e0e91a1",
+  "audit_commit": "0da0986f395fbb92da0c3907ecbbb804f800da62",
+  "audit_path": "audit/claude/20261202g/AUDIT_DG2.json",
+  "audit_json_sha256": "ee7dfca076c41a473763cd7318dcbf90eaed06ac059e6c6c18c4952d358e5f50",
+  "accepted": 4,
+  "registered_endpoints_in_block": 5,
+  "rescored_responses": 5276,
+  "independent_label_disagreements": 0,
+  "reproduced_contrasts": {
+    "D-2 augmented 4096 - main-grid P (original platform)": {
+      "n_questions": 1319,
+      "delta_pp": -0.530705079605762,
+      "lower95_pp": -2.9567854435178167,
+      "upper95_pp": 1.9711902956785443,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": false,
+      "draws_sha256": "ca15b39c75d91faaa25e237d49ef77f40203a7fc65dbce2cee618b3f994022cc"
+    },
+    "D-3 (8192,2) - (16384,1)": {
+      "n_questions": 1319,
+      "delta_pp": 1.1372251705837757,
+      "lower95_pp": -1.288855193328279,
+      "upper95_pp": 3.5652009097801085,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": false,
+      "draws_sha256": "9c3d0d20e86904a93ce7b40fbb88e18ddae80e79ac2df630d4af0545497ce863"
+    },
+    "augmented 4096 - main-grid P (B0 replay)": {
+      "n_questions": 1319,
+      "delta_pp": -1.061410159211524,
+      "lower95_pp": -3.4874905231235784,
+      "upper95_pp": 1.3646702047005308,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": false,
+      "draws_sha256": "ef8fb7c58b0a45ef01a8228f26f2514b57dc7577d535e20a17a409fdbd275127"
+    },
+    "augmented 512 - main-grid L (original platform)": {
+      "n_questions": 1319,
+      "delta_pp": 0.9097801364670205,
+      "lower95_pp": -1.6679302501895377,
+      "upper95_pp": 3.489385898407857,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": false,
+      "draws_sha256": "aac384f1a59e235a461f2932e497e060980ce3f57a9341420a47eb7cf661c058"
+    },
+    "augmented 512 - main-grid L (B0 replay)": {
+      "n_questions": 1319,
+      "delta_pp": 0.8339651250947688,
+      "lower95_pp": -1.7437452615617892,
+      "upper95_pp": 3.411675511751327,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": false,
+      "draws_sha256": "59b6f276f149c47ee186ab4854a8bea042bf73d8aaa414f7b536a81efa39993e"
+    },
+    "4096 - 512": {
+      "n_questions": 1319,
+      "delta_pp": 2.7293404094010616,
+      "lower95_pp": 0.22554965883245057,
+      "upper95_pp": 5.231235784685367,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": true,
+      "draws_sha256": "4742747e1ffcc09b75f332dfb3ccf43d25feeeb176641313667ba9ca73cd4428"
+    },
+    "16384 - 4096": {
+      "n_questions": 1319,
+      "delta_pp": 1.819560272934041,
+      "lower95_pp": -0.6823351023502654,
+      "upper95_pp": 4.321455648218348,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": false,
+      "draws_sha256": "d3d47cf0fa18b3abb983f070235bf7f94e62f8e103f96dc7af41acca65db5dc2"
+    },
+    "16384 - 512": {
+      "n_questions": 1319,
+      "delta_pp": 4.548900682335103,
+      "lower95_pp": 1.8953752843062925,
+      "upper95_pp": 7.12661106899166,
+      "abs_delta_at_least_3pp": true,
+      "ci_excludes_zero": true,
+      "draws_sha256": "fef534b6d0efb1b83afee9e1a3a12ba3c58c21c8a81be093a87ddf41437e54be"
+    },
+    "(8192,2) - 4096": {
+      "n_questions": 1319,
+      "delta_pp": 2.9567854435178167,
+      "lower95_pp": 0.6065200909780136,
+      "upper95_pp": 5.307050796057619,
+      "abs_delta_at_least_3pp": false,
+      "ci_excludes_zero": true,
+      "draws_sha256": "67108cac1381c11799665d72ef1a901c59750bb1643bce869e6940aa98af469e"
+    },
+    "(8192,2) - 512": {
+      "n_questions": 1319,
+      "delta_pp": 5.686125852918878,
+      "lower95_pp": 3.0326004548900682,
+      "upper95_pp": 8.263836239575435,
+      "abs_delta_at_least_3pp": true,
+      "ci_excludes_zero": true,
+      "draws_sha256": "c97ed4266d1c3eb97002f159be5aff70fc98557ed34a9ff045505acbc7b503fb"
+    }
+  },
+  "reconciled_contrasts_at_audit_precision": 10,
+  "D1_16384": {
+    "observed_pct": 71.03866565579985,
+    "linear_prediction_pct": 71.03866565579985,
+    "flat_prediction_pct": 69.2191053828658,
+    "half_band_pp": 4,
+    "linear_and_flat_both_within_band": true
+  },
+  "D1_65536_frozen_prediction_pct": 72.85822592873389,
+  "D2": true,
+  "D3": true,
+  "interpretation": "At 16,384 problems both the frozen linear extrapolation and flat 4,096 anchor fall inside the registered GSM8K band. This seed cannot distinguish the two forecasts at that size."
+}
