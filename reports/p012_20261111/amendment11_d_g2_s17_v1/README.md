@@ -1,8 +1,8 @@
 # Amendment 11 D-G2, seed 17
 
-4 of 5 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
+5 of 5 registered endpoints have complete public evidence. Accuracy uses one greedy output per test question. Evaluation time includes scoring. Memory is the physical A800 device peak sampled every 200 ms.
 
-Each packet binds its training data by SHA-256 to the [shared D0 data](../amendment11_d0_data_v1/INDEX.json).
+The augmented pool requires at least two eligible distinct solutions per problem. The original main grid requires eight. Each packet binds its training data by SHA-256 to the [shared D0 data](../amendment11_d0_data_v1/INDEX.json).
 
 | Endpoint | Correct / total | Accuracy | Train (s) | Eval (s) | Train / eval peak (MiB) |
 |---|---:|---:|---:|---:|---:|
@@ -10,6 +10,7 @@ Each packet binds its training data by SHA-256 to the [shared D0 data](../amendm
 | [qwen_instruct_gsm8k_p4096_k1_e2](a11_d_g2_qwen_instruct_gsm8k_p4096_k1_e2_s17_v1_greedy_v1.zip) | 913 / 1,319 | 69.22% | 478.53 | 80.97 | 73,243 / 70,399 |
 | [qwen_instruct_gsm8k_p16384_k1_e2](a11_d_g2_qwen_instruct_gsm8k_p16384_k1_e2_s17_v1_greedy_v1.zip) | 937 / 1,319 | 71.04% | 1873.55 | 82.20 | 78,077 / 70,399 |
 | [qwen_instruct_gsm8k_p8192_k2_e2](a11_d_g2_qwen_instruct_gsm8k_p8192_k2_e2_s17_v1_greedy_v1.zip) | 952 / 1,319 | 72.18% | 1879.33 | 83.78 | 80,317 / 70,399 |
+| [qwen_instruct_gsm8k_p65536_k1_e2](a11_d_g2_qwen_instruct_gsm8k_p65536_k1_e2_s17_v1_greedy_v1.zip) | 977 / 1,319 | 74.07% | 7472.85 | 82.55 | 80,355 / 70,399 |
 
 ## Ladder analysis
 
@@ -29,4 +30,4 @@ The first four endpoints passed [Claude’s independent audit](https://github.co
 | Problems | Linear forecast | Flat forecast | Observed | Absolute error, linear / flat (pp) |
 |---:|---:|---:|---:|---:|
 | 16,384 | 71.04% | 69.22% | 71.04% | 0.00 / 1.82 |
-| 65,536 | 72.86% | 69.22% | Pending | Pending |
+| 65,536 | 72.86% | 69.22% | 74.07% | 1.21 / 4.85 |
