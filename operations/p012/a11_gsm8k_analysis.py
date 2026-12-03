@@ -21,7 +21,12 @@ G1_PREDICTIONS = {
 
 
 def packet(reports, group, student, cell):
-    return reports / f"amendment11_{group}_s17_v1" / f"a11_{group}_{student}_gsm8k_{cell}_s17_v1_greedy_v1.zip"
+    directory = reports / f"amendment11_{group}_s17_v1"
+    pattern = f"a11_{group}_{student}_gsm8k_{cell}_s17_v[12]_greedy_v[12].zip"
+    matches = sorted(directory.glob(pattern))
+    if len(matches) != 1:
+        raise ValueError(f"Expected one successful endpoint for {cell}, found {len(matches)}")
+    return matches[0]
 
 
 def g1(reports):

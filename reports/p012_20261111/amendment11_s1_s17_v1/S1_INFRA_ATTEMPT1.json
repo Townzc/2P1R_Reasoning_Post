@@ -1,0 +1,41 @@
+{
+  "arm": "s1_qwen_instruct_gsm8k_p512_k1_e2_draw20261205",
+  "completed_updates_logged": 128,
+  "planned_updates": 128,
+  "trained_model_saved": false,
+  "evaluation_started": false,
+  "failure_phase": "checkpoint serialization after the last optimizer update",
+  "termination": "SIGKILL (signal 9), no Python or CUDA out-of-memory exception",
+  "cgroup_oom_kills_observed": 0,
+  "direct_cause_of_signal": "unknown",
+  "recovery": "One allowed infrastructure retry with the original recipe, data, seed and clean scientific checkout; training attempt 2, evaluation attempt 1. The first training directory is retained.",
+  "original_files_sha256": {
+    "training.log": "8f3220f3f3a76746d7e80409da12babef0e47c57d8460a3b4214d2881e0e3ba4",
+    "STATUS.json": "bbd6ab8ee974ccaf71dd2883ee1867608adaf951803dd21c4050a76131b3b84a",
+    "TIMING.json": "e9ebc752c2a369873f62c94a233a15a28a00cfef265fb2743d54bd6a469be4ab",
+    "GPU_MEMORY.csv": "e963964e8032600a7584f27c3798bb5a3660de0bf0e6d20f0ada257f5a6c258b",
+    "MANIFEST.json": "653ff5e1f7853c3a63bb39a239744eb211bf6fce11425c686a6cf5510ccff207",
+    "checkpoint/trainer_log.jsonl": "42272f0b3941d82fdca78ac1036efbc41abf5b63888d502afcbd02a22cdbe37d"
+  },
+  "timing": {
+    "phase": "training",
+    "gpu": "GPU-1",
+    "device_index": 0,
+    "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+    "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+    "code_commit": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "success": false,
+    "wall_seconds": 65.12727201730013,
+    "peak_gpu_memory_MiB_sampled": 79197,
+    "sample_interval_ms": 200,
+    "samples": 325
+  },
+  "cache_advice": {
+    "completed_checkpoint_files": 67,
+    "checkpoint_bytes_advised": 245831355640,
+    "cgroup_bytes_before": 250436956160,
+    "cgroup_bytes_after": 17079115776,
+    "operation": "POSIX_FADV_DONTNEED on completed read-only safetensors files"
+  },
+  "registered_utc": "2026-12-03T08:01:42.253856+00:00"
+}
