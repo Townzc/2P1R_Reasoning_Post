@@ -5392,3 +5392,7 @@ The owner restarted the existing instance with one A800. Validated the science a
 ## Amendment 11 single-card execution admission, 2026-12-03 PST
 
 Claude accepted the seven-arm routing at d3f7e0ea. The owner authorized execution. Selected the suggested order, D-G1 at seed 29 followed by D-M2 at seed 17. The first 512-problem GSM8K training run started at 10:53 PST. The queue captures the original JSON bytes from stderr for each phase and records the remote Git commit for each D-1 forecast before admitting the 16,384-problem run. [Accepted scope and preflight](reports/p012_20261111/amendment11_single_gpu_review_v1/README.md).
+
+## Amendment 11 overnight results audit, 2026-12-03 PST
+
+Claude accepted all 24 overnight endpoints at `75f0e383`. Recomputed the ten requested descriptive contrasts from the archived seed-17 labels using the registered paired bootstrap. All ten differences and all twenty interval endpoints agreed to two decimals. Added them to the G1, S1, H1 and D-M1 analysis files. At 16,384 training problems the D-M1 flat forecast of 42.38% had an absolute error of 1.72 points, within the ±2.5-point band. [Reviewed batch](reports/p012_20261111/amendment11_overnight_review_v1/README.md).

@@ -30,6 +30,8 @@ On this first cell, augmented MATH took +13.15% longer per trainer update and +1
 
 The maximum-size comparison pairs the 65,536- and 512-problem arms on all 5,000 MATH test IDs.
 
+At 16,384 problems the flat forecast was 42.38% and the observed score was 44.10%. Its absolute error of 1.72 percentage points was within the registered ±2.5-point band.
+
 The maximum-size arm scored 45.36%, 3.81 points above the frozen linear forecast and outside its ±2.5-point band. The absolute error for the flat reference was 2.98 points.
 
 On the paired test IDs, 620 answers were correct only at 65,536 training problems and 502 only at 512. [Paired counts and independent bootstrap check](MAX_MINUS_512_RECONCILIATION.json).
@@ -38,6 +40,9 @@ On the paired test IDs, 620 answers were correct only at 65,536 training problem
 |---|---:|---:|
 | D-2, augmented 4,096 − original P | -0.56 | [-1.82, +0.72] |
 | 65,536 − 512 | +2.36 | [+1.06, +3.68] |
+| 65,536 − 4,096 | +2.98 | [+1.70, +4.26] |
+| 16,384 − 4,096 | +1.72 | [+0.46, +2.98] |
+| 4,096 − 512 | -0.62 | [-1.88, +0.66] |
 
 | Problems | Linear forecast | Flat forecast | Observed | Absolute error, linear / flat (pp) |
 |---:|---:|---:|---:|---:|

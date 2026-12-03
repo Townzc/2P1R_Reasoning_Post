@@ -106,6 +106,11 @@ def analyze(group, reports, available=False):
             "larger_problems": top, "smaller_problems": 512, "solutions_per_problem": 1, "epochs": 2,
             "contrast": contrast(labels[top, 1], labels[512, 1]) if (top, 1) in labels else None,
         }
+        result["additional_paired_contrasts"] = {
+            f"{high}_minus_{low}": contrast(labels[high, 1], labels[low, 1])
+            for high, low in ((65536, 4096), (16384, 4096), (4096, 512))
+            if (high, 1) in labels and (low, 1) in labels
+        }
     if pending:
         result["pending_endpoints"] = pending
     return result
@@ -151,6 +156,12 @@ def write_report(result, reports):
     elif group == "d_m1":
         wide = result["max_minus_512"]
         lines += [f"The maximum-size comparison pairs the {wide['larger_problems']:,}- and 512-problem arms on all 5,000 MATH test IDs.", ""]
+        middle = result["D-1"]["targets"]["16384"]
+        if middle["hit"] is not None:
+            band = result["D-1"]["band_pp"]
+            flat_band = "within" if middle["flat_absolute_error_pp"] <= band else "outside"
+            lines += [f"At 16,384 problems the flat forecast was {middle['flat_prediction_pct']:.2f}% and the observed score was {middle['observed_pct']:.2f}%. "
+                      f"Its absolute error of {middle['flat_absolute_error_pp']:.2f} percentage points was {flat_band} the registered ±{band:g}-point band.", ""]
         contrasts = [("D-2, augmented 4,096 − original P", result["D-2"]["contrast"])]
         if wide["contrast"] is not None:
             contrasts.append((f"{wide['larger_problems']:,} − 512", wide["contrast"]))
@@ -168,6 +179,9 @@ def write_report(result, reports):
                 assert counts["paired_bootstrap_draws_sha256"] == wide["contrast"]["draws_sha256"]
                 larger_only = counts[f"correct_only_at_{wide['larger_problems']}"]
                 lines += [f"On the paired test IDs, {larger_only} answers were correct only at {wide['larger_problems']:,} training problems and {counts['correct_only_at_512']} only at 512. [Paired counts and independent bootstrap check]({crosscheck.name}).", ""]
+        for key, paired in result["additional_paired_contrasts"].items():
+            high, low = key.split("_minus_")
+            contrasts.append((f"{int(high):,} − {int(low):,}", paired))
     else:
         contrasts = [("D-2, augmented 4,096 − original P", result["D-2"]["contrast"])]
     lines += ["| Contrast | Difference (pp) | 95% paired interval (pp) |", "|---|---:|---:|"]

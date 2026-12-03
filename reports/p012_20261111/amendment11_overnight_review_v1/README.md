@@ -2,6 +2,8 @@
 
 24 endpoint archives contain 68,466 greedy test responses. The reported training and evaluation times, peak device memory and both archive digests are listed per endpoint. [Evidence index](INDEX.json).
 
+Claude accepted all 24 endpoints and independently reproduced the five analyses. The G1, S1, H1 and D-M1 analysis files include ten additional paired comparisons requested during review. [Independent audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/75f0e383/audit/claude/20261203b/AUDIT_372630a1_A11_OVERNIGHT.md).
+
 | Block | Seed | Endpoints | Review material |
 |---|---:|---:|---|
 | G1 | 17 | 4 | [Frozen intermediate-dose predictions](../amendment11_g1_s17_v1/README.md) |

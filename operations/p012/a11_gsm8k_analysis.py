@@ -104,10 +104,35 @@ def h1(reports):
     return results
 
 
+def additional_contrasts(group, reports):
+    if group == "g1":
+        main = outcomes(packet(reports, "g1", "llama_base", "p2048_k8_e2"))
+        augmented = outcomes(packet(reports, "d_g1", "llama_base", "p16384_k1_e2"))
+        return {"main_p2048_k8_minus_augmented_p16384_k1": contrast(main, augmented)}
+
+    if group == "s1":
+        tier1 = reports / "tier1_qwen_instruct_gsm8k_s17_v1"
+        main_p = outcomes(tier1 / "P_evidence.zip")
+        files = {"original": tier1 / "L_evidence.zip"}
+        for redraw in (20261203, 20261204, 20261205):
+            files[str(redraw)] = packet(reports, "s1", "qwen_instruct", f"p512_k1_e2_draw{redraw}")
+        return {"qwen_instruct_main_P_minus_subset_L": {
+            name: contrast(main_p, outcomes(path)) for name, path in files.items()
+        }}
+
+    tier1 = reports / "tier1_llama_instruct_gsm8k_s17_v1"
+    low_rate_r = outcomes(packet(reports, "h1", "llama_instruct", "p512_k1_e16_lr3em06"))
+    return {
+        "R_3e-6_minus_L_1e-5": contrast(low_rate_r, outcomes(tier1 / "L_evidence.zip")),
+        "P_minus_R_at_1e-5": contrast(outcomes(tier1 / "P_evidence.zip"), outcomes(tier1 / "R_evidence.zip")),
+    }
+
+
 if __name__ == "__main__":
     groups = {"g1": g1, "s1": s1, "h1": h1}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=groups)
     parser.add_argument("--reports", type=Path, default=Path("reports/p012_20261111"))
     args = parser.parse_args()
-    print(json.dumps({"group": args.group, "seed": 17, "results": groups[args.group](args.reports)}, indent=2))
+    print(json.dumps({"group": args.group, "seed": 17, "results": groups[args.group](args.reports),
+                      "additional_paired_contrasts": additional_contrasts(args.group, args.reports)}, indent=2))
