@@ -27,6 +27,18 @@
       "evaluation_wall_seconds": 424.6489134840667,
       "train_peak_MiB": 77855,
       "eval_peak_MiB": 69985
+    },
+    "p16384_k1_e2": {
+      "correct": 1486,
+      "total": 5000,
+      "accuracy_pct": 29.72,
+      "completed_updates": 4096,
+      "trainer_runtime_seconds": 2346.0312,
+      "trainer_seconds_per_update": 0.5727615234375,
+      "training_wall_seconds": 2421.1524245627224,
+      "evaluation_wall_seconds": 409.03030597418547,
+      "train_peak_MiB": 76293,
+      "eval_peak_MiB": 69985
     }
   },
   "D-1": {
@@ -34,13 +46,13 @@
     "band_pp": 2.5,
     "targets": {
       "16384": {
-        "observed_pct": null,
+        "observed_pct": 29.72,
         "linear_prediction_pct": 27.179999999999996,
-        "observed_minus_linear_pp": null,
-        "linear_absolute_error_pp": null,
+        "observed_minus_linear_pp": 2.5400000000000027,
+        "linear_absolute_error_pp": 2.5400000000000027,
         "flat_prediction_pct": 27.58,
-        "flat_absolute_error_pp": null,
-        "hit": null
+        "flat_absolute_error_pp": 2.1400000000000006,
+        "hit": false
       },
       "65536": {
         "observed_pct": null,
@@ -66,7 +78,6 @@
     "passed": true
   },
   "pending_endpoints": [
-    "p16384_k1_e2",
     "p65536_k1_e2"
   ]
 }
