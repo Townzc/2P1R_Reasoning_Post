@@ -5342,3 +5342,9 @@ Codex assembled 17 seed-17 B0, B1 and D-G1 evidence archives and checked 59,233 
 ## P012 Amendment 11 LogiQA screening — 2026-12-02 PST
 
 The private CPU schema check passed for all 1,572 test records. Codex reproduced all 7,944 frozen student labels from the private original outputs, then reproduced the three screen criteria from public labels and the original 9B pilot labels. Qwen and Llama scored 330/1,572 and 114/1,572 under the required training-family templates. Both missed the 30% lower threshold, so B3 ended after screening. The release binds source-overlapping generations to row hashes and retains the full original records privately. The first E1 single-epoch run completed the corrected 64 optimizer updates.
+
+## P012 Amendment 11 D-G2 and the first D-M1 timing — 2026-12-02 PST
+
+Claude accepted all 17 minimum-delivery endpoints in 8fb36ac9 and the first four D-G2 endpoints in 0da0986f. Codex reproduced all ten contrasts in the D-G2 audit. The 65,536-problem run subsequently scored 977/1,319. The frozen linear and flat predictions had errors of 1.21 and 4.85 percentage points. At 16,384 problems both predictions were within the registered band. The reporting code for the D-M1 65,536-minus-512 paired interval was committed before the first D-M1 evaluation completed.
+
+The first D-M1 run scored 2,150/5,000. Its 128 trainer updates averaged 0.789 seconds against 0.698 seconds for the same-machine B0 MATH L replay. With 36 GiB free on the local data disk, Codex retained all 34 existing and in-flight training directories in place. Subsequent newly created runs use the already-mounted owner-private volume, with 196 GiB available. An isolated two-volume test and a device/inode check verified the directory handover. Both active jobs continued, and the original weights were retained.

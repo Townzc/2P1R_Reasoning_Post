@@ -8,6 +8,8 @@ The augmented pool requires at least two eligible distinct solutions per problem
 |---|---:|---:|---:|---:|---:|
 | [qwen_instruct_math_p512_k1_e2](a11_d_m1_qwen_instruct_math_p512_k1_e2_s17_v1_greedy_v1.zip) | 2,150 / 5,000 | 43.00% | 117.66 | 408.99 | 76,307 / 70,399 |
 
+Checkpoint storage for these trained endpoints: 1 on the original local data disk and 0 on the existing private mounted volume. [Per-run storage record](../amendment11_weight_storage.json).
+
 ## First MATH training run
 
 Both runs used 512 problems, one solution per problem, two epochs and 128 optimizer updates. The trainer runtime covers the training loop. The training wall time also includes launcher and model initialization overhead. [Original timing comparison](D_M1_FIRST_TIMING.json).
