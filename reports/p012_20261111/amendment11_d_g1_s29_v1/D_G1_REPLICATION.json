@@ -1,0 +1,103 @@
+{
+  "group": "d_g1",
+  "training_seeds": [
+    17,
+    29
+  ],
+  "results": {
+    "scores": {
+      "512": {
+        "17": {
+          "correct": 210,
+          "total": 1319,
+          "accuracy_pct": 15.921152388172858
+        },
+        "29": {
+          "correct": 220,
+          "total": 1319,
+          "accuracy_pct": 16.679302501895375
+        }
+      },
+      "4096": {
+        "17": {
+          "correct": 392,
+          "total": 1319,
+          "accuracy_pct": 29.71948445792267
+        },
+        "29": {
+          "correct": 380,
+          "total": 1319,
+          "accuracy_pct": 28.809704321455648
+        }
+      },
+      "16384": {
+        "17": {
+          "correct": 558,
+          "total": 1319,
+          "accuracy_pct": 42.304776345716455
+        },
+        "29": {
+          "correct": 533,
+          "total": 1319,
+          "accuracy_pct": 40.40940106141016
+        }
+      }
+    },
+    "D-1_seed29": {
+      "b_pp_per_doubling": 4.043467273186757,
+      "linear_prediction_pct": 36.89663886782916,
+      "flat_prediction_pct": 28.809704321455648,
+      "observed_pct": 40.40940106141016,
+      "linear_error_pp": 3.512762193580997,
+      "flat_error_pp": 11.59969673995451,
+      "hit": true
+    },
+    "D-2_seed29": {
+      "contrast_vs_original_seed17_P": {
+        "n_questions": 1319,
+        "delta_pp": -1.8953752843062925,
+        "lower95_pp": -4.473085670962851,
+        "upper95_pp": 0.6823351023502654,
+        "abs_delta_at_least_3pp": false,
+        "ci_excludes_zero": false,
+        "draws_sha256": "067943a9d5510ca2d73f527dc681929571e9865b9cfed7576fda8ef464fbdd9b"
+      },
+      "passed": true
+    },
+    "16384_minus_512": {
+      "by_seed": {
+        "17": {
+          "n_questions": 1319,
+          "delta_pp": 26.383623957543595,
+          "lower95_pp": 23.654283548142534,
+          "upper95_pp": 29.112964366944656,
+          "abs_delta_at_least_3pp": true,
+          "ci_excludes_zero": true,
+          "draws_sha256": "84883884ec61e411267f3a6fbf8095d2d73a72c7d2c34e66e1c866f470e3d88b"
+        },
+        "29": {
+          "n_questions": 1319,
+          "delta_pp": 23.730098559514783,
+          "lower95_pp": 21.00075815011372,
+          "upper95_pp": 26.459438968915844,
+          "abs_delta_at_least_3pp": true,
+          "ci_excludes_zero": true,
+          "draws_sha256": "35afc8145643ffc7dfcbd3cb51bba5240431cd9d7c1654dd8490d5763c0aed6d"
+        }
+      },
+      "seed_mean": {
+        "n_questions": 1319,
+        "delta_pp": 25.05686125852919,
+        "lower95_pp": 22.896133434420015,
+        "upper95_pp": 27.217589082638362,
+        "abs_delta_at_least_3pp": true,
+        "ci_excludes_zero": true,
+        "draws_sha256": "a1395349d7ee711a9339c47d85e171ad55d76ea6cc8617904dbd3f235da2eae1"
+      },
+      "same_nonzero_direction": true,
+      "noticeable": true,
+      "both_seed_intervals_exclude_zero": true,
+      "both_seed_abs_deltas_at_least_3pp": true
+    }
+  }
+}
