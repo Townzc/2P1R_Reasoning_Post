@@ -20,12 +20,20 @@ At 16,384 problems the observed score was 71.04% and the linear forecast was 71.
 
 The first four endpoints passed [Claude’s independent audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/0da0986f/audit/claude/20261202g/AUDIT_4e0e91a1_A11_D_G2.md). All ten audited contrasts agree at the reported precision. [Numerical reconciliation](FOUR_ENDPOINT_AUDIT.json).
 
+At 65,536 problems the flat forecast missed by 4.85 percentage points, outside the ±4-point band. The observed gain over 4,096 problems was +4.85 points (95% paired interval [+2.43, +7.28]). The full interval lies above zero.
+
+Claude accepted the fifth endpoint and independently reproduced the full ladder analysis. [Full audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/3a9dfe76/audit/claude/20261202h/AUDIT_b980a525_A11_D_G2_FULL.md), [reconciliation](FULL_AUDIT.json).
+
 | Contrast | Difference (pp) | 95% paired interval (pp) |
 |---|---:|---:|
 | D-2, augmented 4,096 − original P | -0.53 | [-2.96, +1.97] |
 | D-3, (8,192 × 2) − (16,384 × 1) | +1.14 | [-1.29, +3.57] |
 | 16,384 − 4,096 | +1.82 | [-0.68, +4.32] |
 | 16,384 − 512 | +4.55 | [+1.90, +7.13] |
+| 65,536 − 4,096 | +4.85 | [+2.43, +7.28] |
+| 65,536 − 16,384 | +3.03 | [+0.68, +5.46] |
+| 65,536 − 512 | +7.58 | [+5.00, +10.08] |
+| 65,536 − (8,192 × 2) | +1.90 | [-0.38, +4.09] |
 
 | Problems | Linear forecast | Flat forecast | Observed | Absolute error, linear / flat (pp) |
 |---:|---:|---:|---:|---:|

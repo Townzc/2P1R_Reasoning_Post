@@ -96,6 +96,11 @@ def analyze(group, reports, available=False):
             "16384_minus_4096": contrast(labels[16384, 1], labels[4096, 1]),
             "16384_minus_512": contrast(labels[16384, 1], labels[512, 1]),
         }
+        if (65536, 1) in labels:
+            for p, k in ((4096, 1), (16384, 1), (512, 1), (8192, 2)):
+                if (p, k) in labels:
+                    key = f"65536_minus_{p}" if k == 1 else "65536_minus_8192_k2"
+                    result["additional_paired_contrasts"][key] = contrast(labels[65536, 1], labels[p, k])
     if group == "d_m1":
         result["max_minus_512"] = {
             "larger_problems": top, "smaller_problems": 512, "solutions_per_problem": 1, "epochs": 2,
@@ -130,8 +135,19 @@ def write_report(result, reports):
             contrasts.append(("D-3, (8,192 × 2) − (16,384 × 1)", result["D-3"]["contrast"]))
             lines += ["The first four endpoints passed [Claude’s independent audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/0da0986f/audit/claude/20261202g/AUDIT_4e0e91a1_A11_D_G2.md). All ten audited contrasts agree at the reported precision. [Numerical reconciliation](FOUR_ENDPOINT_AUDIT.json).", ""]
         for key, paired in result.get("additional_paired_contrasts", {}).items():
-            hi, lo = map(int, key.split("_minus_"))
-            contrasts.append((f"{hi:,} − {lo:,}", paired))
+            hi, lo = key.split("_minus_")
+            low = "(8,192 × 2)" if lo == "8192_k2" else f"{int(lo):,}"
+            contrasts.append((f"{int(hi):,} − {low}", paired))
+        wide = result.get("additional_paired_contrasts", {}).get("65536_minus_4096")
+        if wide is not None:
+            top = result["D-1"]["targets"]["65536"]
+            lines.extend([
+                f"At 65,536 problems the flat forecast missed by {top['flat_absolute_error_pp']:.2f} percentage points, outside the ±{result['D-1']['band_pp']:g}-point band. "
+                f"The observed gain over 4,096 problems was {wide['delta_pp']:+.2f} points "
+                f"(95% paired interval [{wide['lower95_pp']:+.2f}, {wide['upper95_pp']:+.2f}]). The full interval lies above zero.", "",
+            ])
+            if (directory / "FULL_AUDIT.json").is_file():
+                lines += ["Claude accepted the fifth endpoint and independently reproduced the full ladder analysis. [Full audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/3a9dfe76/audit/claude/20261202h/AUDIT_b980a525_A11_D_G2_FULL.md), [reconciliation](FULL_AUDIT.json).", ""]
     elif group == "d_m1":
         wide = result["max_minus_512"]
         lines += [f"The maximum-size comparison pairs the {wide['larger_problems']:,}- and 512-problem arms on all 5,000 MATH test IDs.", ""]
