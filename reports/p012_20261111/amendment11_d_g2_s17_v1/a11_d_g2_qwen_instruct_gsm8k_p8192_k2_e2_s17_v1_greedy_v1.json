@@ -1,0 +1,77 @@
+{
+  "original_archive_sha256": "55f71d2dc104aedc58f6faf4ab8c4f40580581f2ccc3bdb37e7368ea81b016ca",
+  "public_archive_sha256": "bd5bac762d5aff9f5d808092b9490fe402e2d6f0d4b76cd6a24b8661ddbff893",
+  "transport": {
+    "scientific_git_head": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "transport_git_head": "5fee21ccdc7652337747c4c150dbecd5d26e34a6",
+    "transport_sha256": "9df9050d88ada3e4e1c41b5bfe5b9fce0752f3c11cafa30c351804f59c802cdc",
+    "physical_index": 1,
+    "expected_gpu_uuid": "GPU-0d8aa948-67d4-08a6-09fe-dc221efc3b6d",
+    "cuda_device_order": "PCI_BUS_ID",
+    "worker_cuda_visible_devices": "1",
+    "original_worker_argv": [
+      "/root/p012-a11-envs/eval/bin/python",
+      "-m",
+      "experiments.p012.evaluation",
+      "--config",
+      "/p012/runs/a11_d_g2_qwen_instruct_gsm8k_p8192_k2_e2_s17_v1_greedy_v1/config.json",
+      "--inputs",
+      "/p012/runs/a11_d_g2_qwen_instruct_gsm8k_p8192_k2_e2_s17_v1_greedy_v1/inputs.jsonl",
+      "--output",
+      "/p012/runs/a11_d_g2_qwen_instruct_gsm8k_p8192_k2_e2_s17_v1_greedy_v1/generation"
+    ]
+  },
+  "correct": 952,
+  "total": 1319,
+  "all": {
+    "responses": 1319,
+    "correct": 952,
+    "accuracy": 0.7217589082638363,
+    "length_cap_count": 24,
+    "length_cap_rate": 0.01819560272934041,
+    "loop_count": 17,
+    "capped_loop_count": 17,
+    "normally_terminated_count": 1295,
+    "normally_terminated_correct": 952,
+    "normally_terminated_accuracy": 0.7351351351351352
+  },
+  "math500": null,
+  "primary_accuracy": 0.7217589082638363,
+  "arm": "d_g2_qwen_instruct_gsm8k_p8192_k2_e2",
+  "git": {
+    "P012_CODE_COMMIT": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "git_head": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "git_status_porcelain": ""
+  },
+  "evaluation_wall_seconds_including_scoring": 83.77781557664275,
+  "train": {
+    "phase": "training",
+    "gpu": "GPU-2",
+    "device_index": 1,
+    "hardware": "GPU-0d8aa948-67d4-08a6-09fe-dc221efc3b6d, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+    "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+    "code_commit": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "success": true,
+    "wall_seconds": 1879.3337776847184,
+    "peak_gpu_memory_MiB_sampled": 80317,
+    "sample_interval_ms": 200,
+    "samples": 9378
+  },
+  "generation": {
+    "phase": "generation",
+    "gpu": "GPU-2",
+    "device_index": 1,
+    "hardware": "GPU-0d8aa948-67d4-08a6-09fe-dc221efc3b6d, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+    "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+    "code_commit": "5fd386d49beb7afde4c0bb89070299dd575e6000",
+    "success": true,
+    "wall_seconds": 81.38731900602579,
+    "peak_gpu_memory_MiB_sampled": 70399,
+    "sample_interval_ms": 200,
+    "samples": 405
+  },
+  "completed_updates": 4096,
+  "trainer_runtime_seconds": 1860.1547,
+  "trainer_seconds_per_update": 0.4541393310546875,
+  "training_wall_seconds_per_update": 0.4588217230675582
+}
