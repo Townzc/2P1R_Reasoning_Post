@@ -5396,3 +5396,7 @@ Claude accepted the seven-arm routing at d3f7e0ea. The owner authorized executio
 ## Amendment 11 overnight results audit, 2026-12-03 PST
 
 Claude accepted all 24 overnight endpoints at `75f0e383`. Recomputed the ten requested descriptive contrasts from the archived seed-17 labels using the registered paired bootstrap. All ten differences and all twenty interval endpoints agreed to two decimals. Added them to the G1, S1, H1 and D-M1 analysis files. At 16,384 training problems the D-M1 flat forecast of 42.38% had an absolute error of 1.72 points, within the ±2.5-point band. [Reviewed batch](reports/p012_20261111/amendment11_overnight_review_v1/README.md).
+
+## Amendment 11 B3 corrected screen, 2026-12-03 PST
+
+Following Addendum 3 at `7baaf2eb`, recomputed the post hoc screen on the original four untrained-student output files using CPU only. Published 7,944 six-field response records. The Qwen test score was 676/1,572 and 118/235 teacher-majority pilot problems met the difficulty criterion. Llama scored 204/1,572 and failed the corrected screen. B3-0 under the original rule remains false. Scientific change `085f5ffc` revalidates the stored corrected Qwen receipt against the original files before training. The 65,536-problem D-M2 run continued during this work. [CPU evidence and review diff](reports/p012_20261111/amendment11_b3_addendum3_screen_v1/README.md).
