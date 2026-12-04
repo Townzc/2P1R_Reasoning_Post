@@ -115,12 +115,12 @@ def pilot_scorer():
     return module.label
 
 
-def training_dir(family, arm):
-    return ROOT / "training" / f"a11_b3_{family}_{arm.lower()}_s17"
+def training_dir(family, arm, training_seed=17):
+    return ROOT / "training" / f"a11_b3_{family}_{arm.lower()}_s{training_seed}"
 
 
-def result_dir(family, arm, mode):
-    return ROOT / "runs" / f"a11_b3_{family}_{arm.lower()}_{mode}_s17"
+def result_dir(family, arm, mode, training_seed=17):
+    return ROOT / "runs" / f"a11_b3_{family}_{arm.lower()}_{mode}_s{training_seed}"
 
 
 def checked_snapshot(family):
@@ -133,17 +133,21 @@ def checked_snapshot(family):
     return path
 
 
-def generate(private, family, arm, mode):
+def generate(private, family, arm, mode, training_seed=17):
     from vllm import LLM, SamplingParams
     from transformers import GenerationConfig
     verify_versions({"vllm": "0.11.0", "torch": "2.8.0", "transformers": "4.56.2"})
     model = checked_snapshot(family)
     if arm != "base":
-        trained = training_dir(family, arm)
+        trained = training_dir(family, arm, training_seed)
+        manifest = read(trained / "MANIFEST.json")
+        cfg = manifest["effective_config"]
+        if (manifest["run_id"], cfg["seed"], cfg["data_seed"]) != (trained.name, training_seed, training_seed):
+            raise ValueError("Checkpoint training seed or run ID differs")
         model = trained / "checkpoint"
         verify_checkpoint(str(model), trained.name, sha256_file(trained / "CHECKPOINT_FILES.json"))
     rows, draws, limit, base, file_hash = inputs(private, mode)
-    output = result_dir(family, arm, mode)
+    output = result_dir(family, arm, mode, training_seed)
     tok = template_tokenizer(model, family)
     term = termination_tokens(tok, GenerationConfig.from_pretrained(model).eos_token_id, family)
     requests, parameters = [], []
@@ -174,7 +178,8 @@ def generate(private, family, arm, mode):
     save(output / "COMPLETE.json", {"model": MODELS[family], "arm": arm, "mode": mode, "input_sha256": file_hash,
           "source_sha256": sha256_file(Path(__file__)), "code_commit": execution_commit(),
           "raw_sha256": sha256_file(output / "raw.jsonl"), "labels_sha256": sha256_file(output / "labels.jsonl"),
-          "questions": len(rows), "draws": draws, "max_tokens": limit, "seed_base": base})
+          "questions": len(rows), "draws": draws, "max_tokens": limit, "seed_base": base,
+          **({"training_seed": training_seed} if training_seed != 17 else {})})
 
 
 def counts(lines, ids, draws):
@@ -189,9 +194,11 @@ def counts(lines, ids, draws):
     return {k: sum(v.values()) for k, v in by_id.items()}
 
 
-def outcomes(private, family, arm, mode):
-    directory = result_dir(family, arm, mode)
+def outcomes(private, family, arm, mode, training_seed=17):
+    directory = result_dir(family, arm, mode, training_seed)
     proof = read(directory / "COMPLETE.json")
+    if arm != "base" and proof.get("training_seed", 17) != training_seed:
+        raise ValueError("Evaluation belongs to a different training seed")
     rows, draws, _, _, file_hash = inputs(private, mode)
     if (proof["model"], proof["arm"], proof["mode"], proof["input_sha256"]) != (MODELS[family], arm, mode, file_hash):
         raise ValueError("Evaluation binding mismatch")
@@ -211,12 +218,12 @@ def frozen_classifier():
     return namespace["options"], namespace["classify"]
 
 
-def choice_rows(private, family, arm, mode):
-    strict = outcomes(private, family, arm, mode)
+def choice_rows(private, family, arm, mode, training_seed=17):
+    strict = outcomes(private, family, arm, mode, training_seed)
     rows, draws, _, _, _ = inputs(private, mode)
     options, classify = frozen_classifier()
     keyed = {r["id"]: (r["gold"], options(r["messages"][-1]["content"])) for r in rows}
-    directory = result_dir(family, arm, mode)
+    directory = result_dir(family, arm, mode, training_seed)
     result = []
     seen = set()
     with (directory / "raw.jsonl").open() as raw, (directory / "labels.jsonl").open() as labels:
@@ -312,7 +319,7 @@ def extension(private, family):
             "passed": contrast["delta_pp"] >= 3 and contrast["ci_excludes_zero"]}
 
 
-def full_sft(private, family, arm):
+def full_sft(private, family, arm, training_seed=17):
     dest = private / f"b3_addendum3_{family}"
     decision = read(dest / "SCREEN.json")
     if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
@@ -334,13 +341,13 @@ def full_sft(private, family, arm):
     size = full_lengths(rows, template_tokenizer(checked_snapshot(family), family))
     if size["over_training_cutoff"]:
         raise ValueError(f"{size['over_training_cutoff']} rows exceed the approved {TRAINING_CUTOFF} cutoff")
-    config = training_config(model["repo"], model["revision"], family, name, "inputs", "checkpoint", 17, cell)
+    config = training_config(model["repo"], model["revision"], family, name, "inputs", "checkpoint", training_seed, cell)
     config["cutoff_len"] = TRAINING_CUTOFF
     request = {"config": config, "model": model, "cell": arm, "versions": VERSIONS, "dose": grid_dose(cell),
                "length_report": size, "dataset": {"rows": len(rows), "name": name,
                    "jsonl": data.read_text(), "sha256": sha256_file(data)}}
     mapping = {name: {"file_name": "examples.jsonl", "columns": {"prompt": "problem", "response": "solution"}}}
-    train(training_dir(family, arm), request, json.dumps(mapping).encode(), 0, "GPU-1", sha256_file(data))
+    train(training_dir(family, arm, training_seed), request, json.dumps(mapping).encode(), 0, "GPU-1", sha256_file(data))
 
 
 def main():
@@ -349,9 +356,14 @@ def main():
     parser.add_argument("family", choices=MODELS)
     parser.add_argument("--arm", choices=("base", *ARMS), default="base")
     parser.add_argument("--mode", choices=("test", "pilot"), default="test")
+    parser.add_argument("--training-seed", type=int, choices=(17, 29), default=17,
+                        help="Seed of the trained checkpoint. Evaluation sampling uses the frozen request seeds.")
     parser.add_argument("--private", type=Path, required=True)
     parser.add_argument("--assets", type=Path, required=True)
     a = parser.parse_args()
+    if a.training_seed == 29 and (a.family != "qwen" or a.arm not in ("L", "P", "R")
+                                  or a.phase not in ("train", "infer", "worker") or a.mode != "test"):
+        parser.error("Addendum 5 registers seed 29 only for Qwen L, P and R on the test set")
     os.umask(0o077)
     if a.phase == "check":
         t = template_tokenizer(a.assets / MODELS[a.family].replace("/", "__"), a.family)
@@ -365,13 +377,13 @@ def main():
     elif a.phase == "train":
         if a.arm not in ARMS:
             parser.error("Choose a training arm")
-        full_sft(a.private, a.family, a.arm)
+        full_sft(a.private, a.family, a.arm, a.training_seed)
     elif a.mode == "pilot" and a.arm != "base":
         parser.error("Pilot sampling is restricted to the untrained student")
     elif a.phase == "worker":
-        generate(a.private, a.family, a.arm, a.mode)
+        generate(a.private, a.family, a.arm, a.mode, a.training_seed)
     else:
-        work = result_dir(a.family, a.arm, a.mode)
+        work = result_dir(a.family, a.arm, a.mode, a.training_seed)
         work.mkdir(parents=True, exist_ok=False)
         launch(work, "evaluation", [sys.executable, "-m", "experiments.p012.a11_logiqa", "worker", *sys.argv[2:]],
                0, "GPU-1")
