@@ -9,6 +9,8 @@ The single A800 produced 26 new seed-17 endpoints using the reviewed scientific 
 
 ## P1
 
+The independent audit accepted all 18 P1 endpoints and all four registered decisions. Its rescore agreed on all 60,000 MATH responses. One of the 7,914 GSM8K responses contained an arithmetic expression whose value the registered scorer accepted. The combined packet contains the same P1 files reviewed at `c6a3d4b7`. [P1 independent audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/0bd832d7f685c782cc43683c3860697e2383a0d2/audit/claude/20261203k/AUDIT_c6a3d4b7_A11_P1.md).
+
 The two-epoch recipe changes both the number of training questions and the number of updates. The 512- and 4,096-question endpoints on each curve come from the original main grid. The Qwen MATH case also has an A800 B0 check. The P1 tables give accuracy, length-limited responses, accuracy among normally finished answers, and mean output length. [Prefix counts and hashes](../amendment11_addendum4_review_v1/DATA.json).
 
 | Comparison | Difference and paired 95% interval (pp) |
