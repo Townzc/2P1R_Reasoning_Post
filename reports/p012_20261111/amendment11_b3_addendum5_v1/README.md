@@ -33,3 +33,4 @@ Each interval is a registered 95% paired bootstrap over question IDs. In the P â
 ## Follow-up results
 
 - [Block A endpoints, paired intervals and registered decisions](A_RESULTS.md).
+- [Block B endpoints, paired intervals and registered decisions](B_RESULTS.md).
