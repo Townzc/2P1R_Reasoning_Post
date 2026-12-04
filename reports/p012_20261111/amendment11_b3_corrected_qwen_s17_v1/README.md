@@ -7,6 +7,7 @@ These Qwen2.5-1.5B-Instruct endpoints used scientific commit `085f5ffc`, seed 17
 | Arm | Strict correct | Tolerant correct | Finished unboxed | At length limit | Valid box / finished | Train / eval (s) | Peak train / eval (MiB) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [L](L.zip) | 675/1,572 (42.94%) | 675/1,572 (42.94%) | 0 | 132 | 1,426/1,440 | 753.16 / 183.16 | 73,555 / 70,399 |
+| [P](P.zip) | 761/1,572 (48.41%) | 761/1,572 (48.41%) | 0 | 51 | 1,507/1,521 | 4724.24 / 166.27 | 78,937 / 70,399 |
 
 The first L attempt exhausted device memory during backward after 10 updates. The documented retry started from the frozen snapshot. Training times include the AdamW transfers to and from host memory. Each completed arm includes its AdamW state-transport receipt and A800 parity check. [First-attempt and CPU parity evidence](../amendment11_b3_memory_review_v1/README.md).
 
