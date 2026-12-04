@@ -32,4 +32,4 @@ The paired D-2 differences against the registered main-grid P reference were -1.
 
 All seven original archives, their public derivatives and the 14 routing receipts were hash-verified. The seven retained training directories used 32.57 GiB. At the final measurement the checkpoint volume had 52.31 GiB free and the local data disk had 22.82 GiB free. [Storage and provider state](CLOSEOUT.json).
 
-The owner added corrected B3 after the 65,536-problem D-M2 endpoint. At this capture the instance was running and corrected B3 training was awaiting Claude’s pre-review. [Corrected screen](../amendment11_b3_addendum3_screen_v1/README.md).
+The AutoDL console showed the single-A800 instance powered off at 16:09:31 PST. The seven-endpoint D batch was complete and Qwen B3 training was awaiting Claude’s pre-review. [Corrected screen and scientific diff](../amendment11_b3_addendum3_screen_v1/README.md).
