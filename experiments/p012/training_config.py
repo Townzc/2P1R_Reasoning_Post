@@ -36,7 +36,7 @@ CELLS.update({"A10_R8": (512, 1, 8)})
 # A11 includes 16k/65k-parent data. Keep the historic 4,096-parent freeze
 # iterator unchanged, while exposing the additional shapes to the trainer.
 A11_CELLS = {f"A11_P{p}_K{k}_E{e}": (p,k,e) for p,k,e in (
-    (512,1,1), (512,1,4), (1024,2,2), (1024,8,2), (2048,4,2),
+    (16,1,2), (32,1,2), (512,1,1), (512,1,4), (1024,2,2), (1024,8,2), (2048,4,2),
     (2048,8,2), (8192,2,2), (16384,1,2), (32768,1,2), (65536,1,2))}
 CONFIG_CELLS = CELLS | A11_CELLS
 

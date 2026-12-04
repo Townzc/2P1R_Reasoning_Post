@@ -5404,3 +5404,7 @@ Following Addendum 3 at `7baaf2eb`, recomputed the post hoc screen on the origin
 ## Amendment 11 single-A800 results, 2026-12-03 PST
 
 The seven additional D endpoints finished at 15:32:40 PST. Verified all 23,957 responses, the 14 original stderr routing receipts, the D0 training-file bindings and both forecast publication times. The D-M2 65,536-problem endpoint scored 1,537/5,000 (30.74%). Its frozen forecast was 26.78%, an error of 3.96 points against a ±2.5-point band. The host kept all seven checkpoints and verified the private and public archives. After the SSH gateway stopped returning a banner, the A800 finished its original job and its hash-inventoried results were retrieved through the authenticated AutoDL JupyterLab file browser. AutoDL confirmed the single-card instance was powered off at 16:09:31 PST. The corrected Qwen B3 training gate was still waiting for Claude’s pre-review. [Seven endpoints and execution records](reports/p012_20261111/amendment11_single_gpu_results_v1/README.md).
+
+## Amendment 11 Addendum 4 execution pre-review, 2026-12-03 PST
+
+Prepared P1, H2 and V1 against the specification at `9775e6ed`. Verified ten exact training prefixes, the original GSM8K K8 data, the three non-B1 untuned configurations and all thirteen retained-checkpoint manifest bindings from their original greedy archives. The new paths passed 39 CPU configuration checks and nine tests before any Addendum 4 model run. [Pre-review and input hashes](reports/p012_20261111/amendment11_addendum4_review_v1/README.md).

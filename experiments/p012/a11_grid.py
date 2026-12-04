@@ -14,6 +14,7 @@ import sys
 import time
 import zipfile
 
+from . import a11_addendum4_data as add4
 from .a11_grid_data import checked, read, REDRAWS
 from .a11_logiqa import VERSIONS
 from .evaluation import EvalConfig, execution_commit, sha256_file
@@ -96,6 +97,11 @@ def arms():
         result.extend(Arm("s1", model, "gsm8k", 512, redraw=s) for s in REDRAWS)
     for lr in (3e-6, 3e-5):
         result.extend(Arm("h1", "llama_instruct", "gsm8k", p, 1, e, lr=lr) for p, e in ((4096, 2), (512, 16)))
+    for model, task in add4.SETTINGS:
+        result.extend(Arm("p1", model, task, p) for p in (0, *add4.SIZES))
+    for p, k, e in ((512, 1, 2), (4096, 1, 2), (512, 8, 2), (512, 1, 16)):
+        rates = (3e-6, 1e-5, 3e-5) if (p, e) == (512, 2) else (1e-5,)
+        result.extend(Arm("h2", "llama_instruct", "gsm8k", p, k, e, lr=lr) for lr in rates)
     return {a.name: a for a in result}
 
 
@@ -112,6 +118,12 @@ def dataspec(a, private, d0_sha):
     if a.group == "b1":
         spec = read(REPORT / "amendment11_b1_v1/MANIFEST.json")["files"][str(a.p)]
         path = private / "b1" / a.datafile
+    elif a.group == "p1":
+        spec = read(add4.REVIEW / "DATA.json")["prefixes"][a.task]["files"][a.datafile]
+        path = add4.REVIEW / "prefixes" / a.task / a.datafile
+    elif a.group == "h2" and a.k == 8:
+        spec = read(add4.REVIEW / "DATA.json")["h2_k8"]
+        path = private / "c6_frozen_v1" / a.task / "K8.jsonl"
     elif a.group.startswith("d_"):
         if not d0_sha:
             raise ValueError("Supply the reviewed D0 STATS.json SHA-256")
@@ -319,6 +331,13 @@ def eval_request(a, run, reference_root):
             training_run_id=run.name,
             checkpoint_manifest_sha256=sha256_file(run / "CHECKPOINT_FILES.json"),
         )
+    if a.group in {"p1", "h2", "v1"}:
+        count = 1319 if a.task == "gsm8k" else 5000
+        ids = [json.loads(row)["id"] for row in raw.split(b"\n") if row]
+        if (len(ids) != count or len(set(ids)) != count or config["protocol"] != "omi2"
+                or config["template_family"] != a.family or not config["apply_chat_template"]
+                or (config["temperature"], config["n"], config["max_tokens"]) != (0, 1, 4096)):
+            raise ValueError("Addendum 4 requires the original full main-grid greedy reference")
     EvalConfig(**config).validate()
     return config, raw
 
@@ -378,6 +397,8 @@ def evaluate(a, args, run, git_info):
         "math500": termination["math500"],
         "primary_accuracy": score["accuracy"],
     }
+    if a.group == "p1":
+        outcome["mean_output_tokens"] = score["mean_completion_tokens"]
     if a.group == "b1":
         ids = {r["id"] for r in map(json.loads, inp.open()) if r["math500_id"] is not None}
         labels = [r for r in map(json.loads, (work / "scores/labels.jsonl").open()) if r["id"] in ids]
@@ -404,8 +425,12 @@ def evaluate(a, args, run, git_info):
             generation=read(work / "TIMING.json"),
         ),
     )
+    write_evidence(work, run if a.p else None)
+
+
+def write_evidence(work, run=None):
     with zipfile.ZipFile(work / "evidence.zip", "x", zipfile.ZIP_DEFLATED) as z:
-        for folder, prefix in [(work, "evaluation")] + ([(run, "training")] if a.p else []):
+        for folder, prefix in [(work, "evaluation")] + ([(run, "training")] if run else []):
             for f in sorted(folder.rglob("*")):
                 rel = f.relative_to(folder)
                 if not f.is_file() or f == work / "evidence.zip":
@@ -426,10 +451,12 @@ def evaluate(a, args, run, git_info):
 
 
 def main():
+    from . import a11_v1
     options = arms()
+    sampled = {"v1_" + key: spec for key, spec in read(add4.REVIEW / "V1_CHECKPOINTS.json").items()}
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("phase", choices=("list", "check", "train", "eval"))
-    p.add_argument("arm", nargs="?", choices=options)
+    p.add_argument("arm", nargs="?", choices=(*options, *sampled))
     p.add_argument("--seed", type=int, choices=(17, 29), default=17)
     p.add_argument("--attempt", type=int, choices=(1, 2), default=1)
     p.add_argument("--eval-attempt", type=int, choices=(1, 2), default=1)
@@ -445,10 +472,25 @@ def main():
     args = p.parse_args()
     os.umask(0o077)
     if args.phase == "list":
-        print("\n".join(options))
+        print("\n".join((*options, *sampled)))
         return
     if not args.arm:
         p.error("Choose a listed arm")
+    if args.arm in sampled:
+        if args.phase == "train" or args.seed != 17 or args.attempt != 1:
+            p.error("V1 evaluates the named retained checkpoint only")
+        spec = sampled[args.arm]
+        model = "llama_base" if spec["greedy_config"]["template_family"] == "llama3" else "qwen_instruct"
+        template = Arm("v1", model, spec["greedy_config"]["task"])
+        _, raw = eval_request(template, None, args.references)
+        cfg = a11_v1.sampled_config(spec, raw)
+        if args.phase == "check":
+            print(json.dumps({"arm": args.arm, "config": cfg, "questions": spec["questions"]}))
+        else:
+            verify_versions(EVAL_VERSIONS)
+            work = ROOT / "runs" / f"a11_{args.arm}_sampled_v{args.eval_attempt}"
+            a11_v1.evaluate(work, args.arm, cfg, spec, raw, provenance(), launch, write_evidence)
+        return
     a = options[args.arm]
     if args.seed == 29 and not (a.group == "b1" and a.p or a.group == "d_g1" and a.p in (512, 4096, 16384)):
         p.error("Seed 29 is limited to the registered secondary training runs")
