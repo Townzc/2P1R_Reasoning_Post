@@ -15,3 +15,7 @@ Before each training run the host checks space on both physical volumes. The che
 Each retirement has a separate record with the run name, checkpoint manifest SHA-256, individual shard hashes and sizes, published evidence digest, Git revision, reason and timestamps. The host retains the result archives, logs, manifests and scoring data. [Storage implementation](../../../operations/p012/a11_checkpoint_storage.py).
 
 For each trained P1 or H2 run the A800 reads the public execution branch, pins its Git revision, and compares the published archive, result metadata and two stderr routing receipts to the local files. The host also verifies the SHA-256 values inside the evidence before recording a publication acknowledgement. P1 then follows the separate retirement procedure. The native verifier was exercised against all four public L files at `d7b8d243`. [Public revision verification](../../../operations/p012/a11_published_checkpoints.py).
+
+## Addendum 5 capacity forecast
+
+At the original B3 closeout, the checkpoint volume had 34.96 GiB free. Using observed sizes, the eight H2 sets of weights are about 36.83 GiB and the five additional protected B3 training directories about 28.94 GiB. This projects a 30.81 GiB shortfall. The first eligible historical tier on the checkpoint volume holds 54.08 GiB across 11 runs. On this estimate it covers the shortfall and the 7 GiB Qwen admission threshold. Each actual admission and retirement uses the current volume readings. [Calculation and original source hashes](ADDENDUM5_FORECAST.json).
