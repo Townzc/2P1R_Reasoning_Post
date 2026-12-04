@@ -44,3 +44,7 @@ All B3 weights were retained (17.33 GiB). The checkpoint volume had 34.96 GiB fr
 After R was scored, the CPU archiver could not import the analysis package. We resumed the original closeout function with the frozen checkout on its Python path and verified the three existing archives. All GPU timings above come from their original runs.
 
 The same A800 started P1's untuned Qwen × MATH evaluation at 20:42:40 PST under the approved Addendum 4 checkout. [Original phase receipt](routing/P1_handoff.json).
+
+## Addendum 5 follow-up
+
+After reviewing the three seed-17 results, the owner authorized seed-29 L, P and R and seed-17 S2 and S4. Addendum 5 superseded the earlier S2/S4 stopping instruction and retained the B3-4 decision. The seven-field public records for these three completed arms include output token counts from the original generation files. [Follow-up and token counts](../amendment11_b3_addendum5_v1/README.md).

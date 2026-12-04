@@ -1,0 +1,13 @@
+# B3 Addendum 5
+
+The owner authorized two follow-ups after observing the seed-17 L, P and R results. Block A repeats these three arms with training seed 29. Block B compares S2 and S4 at seed 17 against the original arms. The original strict L accuracy was 42.94%, below the B3-4 threshold of 46.00%. P exceeded the untuned student's tolerant baseline by 5.41 percentage points and R exceeded it by 3.44 points. Addendum 5 supersedes the earlier stopping instruction and retains the B3-4 decision. [Addendum 5](https://github.com/Townzc/2P1R_Reasoning_Post/blob/faf95e07/audit/claude/20261203i/P012_AMENDMENT_11_ADDENDUM_5.md) · [Independent audit](https://github.com/Townzc/2P1R_Reasoning_Post/blob/faf95e07/audit/claude/20261203i/AUDIT_39a9662e_A11_B3.md).
+
+## Output lengths in the audited seed-17 runs
+
+| Arm | Greedy answers | Total generated tokens | Mean per answer | Minimum | Maximum |
+|---|---:|---:|---:|---:|---:|
+| [L](seed17/L_choices.jsonl) | 1,572 | 1,670,633 | 1,062.74 | 258 | 4,096 |
+| [P](seed17/P_choices.jsonl) | 1,572 | 1,495,131 | 951.10 | 417 | 4,096 |
+| [R](seed17/R_choices.jsonl) | 1,572 | 2,087,852 | 1,328.15 | 433 | 4,096 |
+
+For each response, `output_tokens` is the length of the original inference engine's generated token-ID list. The records contain the six previously released values and this integer. All 4,716 records matched their original question ID, draw index and six-field public row. Every length-limited response had exactly 4,096 output tokens. The manifest binds the new files to the previous public archives and private generation hashes. [Source bindings](seed17/TOKEN_MANIFEST.json) · [Token-count extraction](../../../operations/p012/a11_b3_output_tokens.py).
