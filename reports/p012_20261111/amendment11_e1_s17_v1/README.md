@@ -30,6 +30,8 @@ Of the trained endpoints in this report, 12 used the original local data disk an
 
 In both E1-a series the two-epoch point uses the original platform’s seed-17 L endpoint and the sixteen-epoch point uses its R endpoint. The one-, four- and eight-epoch points were measured on the A800. The separately reported A800 R′ replay supplies the loss curve.
 
+For Llama Instruct × GSM8K, H2 subsequently repeated L, P and R on the A800. The paired comparisons using those A800 reference endpoints are available alongside the replication results. [Same-platform E1 comparisons](../amendment11_h2_s17_v1/README.md#same-platform-e1-comparisons).
+
 | Paired contrast (pp, 95% interval) | Llama Instruct × GSM8K | Qwen Instruct × MATH |
 |---|---:|---:|
 | 1 epoch − 2 epochs, 512 problems | -3.71 [-6.37, -1.06] | -2.28 [-3.50, -1.08] |

@@ -228,6 +228,8 @@ def h2(reports):
            "full_test_selected_contrasts_descriptive": contrasts({arm: table[arm][b["selected_on_all"]] for arm, b in bounds.items()}),
            "predictions": predictions}
     if not predictions["H2-a"]:
+        from operations.p012.a11_e1_analysis import setting as e1_setting
+
         epochs = {2: table["L"][1e-5], 16: table["R"][1e-5]}
         for e in (1, 4, 8):
             ids, epochs[e] = greedy(archive(reports, "e1", "llama_instruct", "gsm8k", f"p512_k1_e{e}", 17))
@@ -237,6 +239,21 @@ def h2(reports):
         best = [e for e, c in sorted(counts.items()) if c == max(counts.values())]
         out["new_platform_E1_a"] = {"correct_at_epoch": counts, "questions": len(order), "best_epochs": best,
                                     "passed": bool({2, 4}.intersection(best)) and counts[8] < counts[2] and counts[16] < counts[2]}
+        h2_folder = reports / "amendment11_h2_s17_v1"
+        anchors = {arm: h2_folder / packets[arm][1e-5]["file"] for arm in ("L", "P", "R")}
+        replay = e1_setting(reports, "llama_instruct", "gsm8k", main_packets=anchors)
+        if replay["best_epochs"] != best or replay["E1-a"] != out["new_platform_E1_a"]["passed"]:
+            raise ValueError("E1 and H2 give different decisions on the A800 epoch series")
+        out["new_platform_E1_comparisons"] = {
+            "anchor_archive_sha256": {arm: packets[arm][1e-5]["sha256"] for arm in anchors},
+            "fixed_512_epochs_accuracy_pct": replay["fixed_512_epochs"],
+            "epoch_minus_two": {e: paired(epochs[e], epochs[2]) for e in (1, 4, 8, 16)},
+            "p2048_k1_e4_minus_L": replay["additional_paired_contrasts"]["p2048_k1_e4_minus_L"],
+            "R_prime_minus_H2_R": replay["R_prime_minus_R"],
+            "equal_budget_accuracy_pct": replay["equal_budget_accuracy_pct"],
+            "consecutive_equal_budget_changes": replay["consecutive_equal_budget_changes"],
+            "E1-a": replay["E1-a"], "E1-b": replay["E1-b"], "E1-c": replay["E1-c"],
+        }
     return out
 
 

@@ -54,9 +54,13 @@ def paired(high, low):
     return bootstrap_delta(differences(high, low))
 
 
-def setting(reports, model, task):
+def setting(reports, model, task, *, main_packets=None):
     original = reports / f"tier1_{model}_{task}_s17_v1"
-    main = {arm: outcomes(original / f"{arm}_evidence.zip") for arm in ("L", "P", "R")}
+    if main_packets is None:
+        main_packets = {arm: original / f"{arm}_evidence.zip" for arm in ("L", "P", "R")}
+    if set(main_packets) != {"L", "P", "R"}:
+        raise ValueError("E1 requires the L, P and R reference endpoints")
+    main = {arm: outcomes(path) for arm, path in main_packets.items()}
     group = reports / "amendment11_e1_s17_v1"
 
     def packet(problems, epochs):
