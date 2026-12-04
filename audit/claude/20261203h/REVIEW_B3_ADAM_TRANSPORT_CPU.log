@@ -1,0 +1,36 @@
+adapter sha256 0f4a912c33a0e2c503d708e2e32e3a23a6aa7c383a963020636f62cbb02960d5 | torch 2.5.1+cpu
+
+[1] the execution side's probe, rerun here
+  [ok] probe passes and reproduces the published receipt apart from the build tag {'device': 'cpu', 'torch': '2.5.1+cpu', 'bitwise_matches': 66, 'optimizer_steps': 6, 'expected_steps': 6, 'largest_parked_bytes': 6272, 'largest_parked_tensors': 4}
+
+[2] parity on the multi-tensor AdamW path (the default on CUDA), several parameter tensors, one frozen
+  [ok] foreach=True: 720 tensors over 20 updates are byte-identical to native AdamW (loss, parameters, clipped gradients, step counters, both moments) parked tensors 14 = 2 x 7 trainable tensors, bytes 35472
+  [ok] foreach=False: 720 tensors over 20 updates are byte-identical to native AdamW (loss, parameters, clipped gradients, step counters, both moments) parked tensors 14 = 2 x 7 trainable tensors, bytes 35472
+
+[3] the original moment tensors are released when parked, and restored before the next update
+  [ok] after the second update, no reference remains to the moment tensors the optimizer just used (their memory can be reclaimed) tracked 14 tensors, still referenced 0; the first update has no earlier state to track
+  [ok] each later update runs on a newly restored tensor 
+
+[4] failing closed
+  [ok] one update more than the registered dose stops the run RuntimeError: Unexpected B3 AdamW update
+  [ok] one update fewer than the registered dose is reported as an error at the end RuntimeError: Incomplete B3 AdamW update count
+  [ok] moments on an unexpected device stop the run ValueError: Unexpected moment device
+  [ok] another optimizer type is ignored and not counted None
+  [ok] the two global hooks are removed afterwards, including after errors 
+
+[5] through the real training loop (transformers Trainer + accelerate, the versions pinned for B3)
+      transformers 4.49.0 | accelerate 1.2.1
+  [ok] Trainer: 16 updates, every logged loss and every final weight tensor byte-identical to the run without the transport; hooks fired once per update through AcceleratedOptimizer -> AdamW parked 56 tensors = 2 x 28, 244992 bytes = 8 x 30624 parameters
+  [ok] ForeachTrainer: 16 updates, every logged loss and every final weight tensor byte-identical to the run without the transport; hooks fired once per update through AcceleratedOptimizer -> AdamW parked 56 tensors = 2 x 28, 244992 bytes = 8 x 30624 parameters
+
+[6] memory accounting from the published failure record
+      Qwen2.5-1.5B: 1543714304 parameters in 338 tensors (output layer tied to the embedding); weights in float32 5.75 GiB; both AdamW moments 11.50 GiB
+      one float32 tensor over the whole vocabulary for 8 rows of 4,080 tokens: 18.47 GiB (the failed request was 18.47 GiB; the longest L row is 4,080 tokens)
+      at the failure: weights 5.75 + moments 11.50 + two such tensors 36.95 + remainder 6.17 = 60.37 GiB allocated; the third such tensor did not fit (2.22 free + 16.15 fragmented < 18.47)
+      L and R (longest row 4,080)  peak without the transport 78.8 GiB; with the moments parked 67.3 GiB; headroom on a 79.25 GiB card 11.9 GiB
+      P (4,220)                    peak without the transport 81.0 GiB; with the moments parked 69.5 GiB; headroom on a 79.25 GiB card 9.8 GiB
+      S2 and S4 (4,227)            peak without the transport 81.1 GiB; with the moments parked 69.6 GiB; headroom on a 79.25 GiB card 9.7 GiB
+  [ok] accounting reproduces the reported request size 18.474 / 18.470
+      expected receipt for every B3 arm: largest_parked_tensors = 676, largest_parked_bytes = 12349714432
+
+checks passed: 13 of 13
