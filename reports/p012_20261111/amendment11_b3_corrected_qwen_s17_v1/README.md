@@ -8,7 +8,29 @@ These Qwen2.5-1.5B-Instruct endpoints used scientific commit `085f5ffc`, seed 17
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [L](L.zip) | 675/1,572 (42.94%) | 675/1,572 (42.94%) | 0 | 132 | 1,426/1,440 | 753.16 / 183.16 | 73,555 / 70,399 |
 | [P](P.zip) | 761/1,572 (48.41%) | 761/1,572 (48.41%) | 0 | 51 | 1,507/1,521 | 4724.24 / 166.27 | 78,937 / 70,399 |
+| [R](R.zip) | 729/1,572 (46.37%) | 730/1,572 (46.44%) | 3 | 70 | 1,495/1,502 | 4140.44 / 212.73 | 73,155 / 70,399 |
 
 The first L attempt exhausted device memory during backward after 10 updates. The documented retry started from the frozen snapshot. Training times include the AdamW transfers to and from host memory. Each completed arm includes its AdamW state-transport receipt and A800 parity check. [First-attempt and CPU parity evidence](../amendment11_b3_memory_review_v1/README.md).
 
+The A800 matched all 66 probe values byte for byte. L completed 128 updates at 5.06 seconds per update in the trainer loop and 5.88 seconds per update across the full training stage. Both measurements include the host-memory transfers. [A800 probe](../amendment11_b3_memory_review_v1/GPU_PARITY.json) · [L timing receipt](../amendment11_b3_memory_review_v1/L_TRAIN_SPEED.json).
+
 Each archive includes the six-field choices, original input and output digests, checkpoint manifest and timing. Generated text, prompts, question text and training examples stay in the private evidence. The phase receipts preserve the original stderr JSON lines. [Routing files](routing/).
+
+## Registered decisions under Addendum 3
+
+| Contrast | Strict difference (pp, 95% interval) | Tolerant difference (pp, 95% interval) |
+|---|---:|---:|
+| P − L | +5.47 [+2.74, +8.21] | +5.47 [+2.74, +8.21] |
+| R − L | +3.44 [+0.64, +6.30] | +3.50 [+0.70, +6.36] |
+
+| Prediction | Criterion | Result |
+|---|---|---|
+| B3-1 | P − L reaches +3 pp and excludes zero | Met |
+| B3-2 | R − L reaches −3 pp and excludes zero | Unmet |
+| B3-3 | At least 95% of finished responses have a valid box in each of L, P and R | Met |
+| B3-4 | L reaches 46.00% under strict scoring | Unmet |
+| B3-5 | At most 10% of responses reach the length limit in each of L and P | Met |
+
+The contrast decisions used strict scoring. The conditional S2/S4 training criterion was unmet. [Full calculations](ANALYSIS.json).
+
+L scored 42.94% under strict scoring. The registered 46.00% threshold is three percentage points above the untuned student's tolerant score. Addendum 3 stops S2 and S4 when L falls below this threshold, including when P beats L by at least three points. [Addendum 3, section 4](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7baaf2eb/audit/claude/20261203c/P012_AMENDMENT_11_ADDENDUM_3.md).
