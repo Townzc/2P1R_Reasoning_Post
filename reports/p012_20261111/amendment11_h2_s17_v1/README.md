@@ -24,17 +24,31 @@ All twelve cells use Llama-3.2-1B-Instruct × GSM8K on the A800. H2 supplies eig
 | K8 | 3e-06 | 3e-06 | 3e-06 | 55.12% | -0.15 [-1.97, +1.67] |
 | R | 3e-06 | 3e-06 | 3e-06 | 47.61% | -2.27 [-4.85, +0.23] |
 
-H2-a triggered a same-platform recalculation of E1-a for Llama Instruct on GSM8K.
+## Same-platform E1 comparisons
 
-| Epochs | A800 correct / questions |
+The central-rate R replication fell outside the two-point platform tolerance. The following Llama Instruct × GSM8K comparisons use the H2 A800 L, P and R endpoints at 1e-5 and the original A800 E1 endpoints.
+
+| Epochs | A800 correct / questions | Accuracy | Difference from 2 epochs (pp, 95% interval) |
+|---|---|---|---|
+| 1 | 572/1,319 | 43.37% | -2.50 [-5.16, +0.15] |
+| 2 | 605/1,319 | 45.87% | Reference |
+| 4 | 577/1,319 | 43.75% | -2.12 [-4.78, +0.53] |
+| 8 | 519/1,319 | 39.35% | -6.52 [-9.25, -3.79] |
+| 16 | 444/1,319 | 33.66% | -12.21 [-14.94, -9.47] |
+
+| Equal-budget training questions | A800 accuracy | Difference from preceding row (pp, 95% interval) |
+|---|---|---|
+| 4,096 | 51.40% | Reference |
+| 2,048 | 46.85% | -4.55 [-7.43, -1.74] |
+| 1,024 | 41.39% | -5.46 [-8.34, -2.58] |
+| 512 | 33.66% | -7.73 [-10.46, -5.00] |
+
+| Additional paired contrast | Difference (pp, 95% interval) |
 |---|---|
-| 1 | 572/1,319 |
-| 2 | 605/1,319 |
-| 4 | 577/1,319 |
-| 8 | 519/1,319 |
-| 16 | 444/1,319 |
+| (2,048, 1, 4) − A800 L | +0.99 [-1.90, +3.79] |
+| E1 R′ − H2 R | +1.44 [-1.29, +4.09] |
 
-The best epoch count was 2. The same-platform E1-a criterion was met.
+The highest A800 accuracy occurred at 2 epochs. The registered decisions were E1-a met, E1-b met, E1-c met. [Original E1 results and loss curves](../amendment11_e1_s17_v1/README.md).
 
 The cross-fit uses odd and even positions in the frozen test file. Each half selects the learning rate applied to the other half, with ties going to the smaller rate. Differences carry paired 95% bootstrap intervals. The JSON includes the separate full-test-selected upper bounds, fold selections and same-rate A800 versus original-platform differences.
 
