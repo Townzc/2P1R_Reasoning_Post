@@ -1,0 +1,88 @@
+
+[1] P1 training prefixes
+  [ok] gsm8k: main-grid L training file is the same for ['llama_base'] 
+  [ok] gsm8k: source hash equals the L archive file and the registered p512_k1 file 929ded680eef
+  [ok] gsm8k/llama_base: the L archive manifest binds this file 
+  [ok] gsm8k: 512 rows, 512 distinct problems 
+  [ok] gsm8k: p16 equals the first 16 rows byte for byte, index entry matches, nested 
+  [ok] gsm8k: p32 equals the first 32 rows byte for byte, index entry matches, nested 
+  [ok] gsm8k: p64 equals the first 64 rows byte for byte, index entry matches, nested 
+  [ok] gsm8k: p128 equals the first 128 rows byte for byte, index entry matches, nested 
+  [ok] gsm8k: p256 equals the first 256 rows byte for byte, index entry matches, nested 
+      row keys: ['gold', 'level', 'parent_id', 'problem', 'provenance', 'raw_problem', 'solution', 'solution_hash', 'task', 'training_tokens']
+      gsm8k/llama_base training tokens per row: full 512 mean 224 max 464 | first 16 mean 263 max 464, first 32 mean 246 max 464, first 64 mean 233 max 464, first 128 mean 227 max 464, first 256 mean 226 max 464
+  [ok] gsm8k/llama_base: no row above the 4,096-token limit 
+      rank correlation of file position with: training tokens -0.056; parent id (string order) -0.013
+      level: full 512 {None: 512}
+          first  16 {None: 16}
+          first  32 {None: 32}
+          first  64 {None: 64}
+          first 128 {None: 128}
+          first 256 {None: 256}
+  [ok] math: main-grid L training file is the same for ['qwen_instruct', 'llama_instruct'] 
+  [ok] math: source hash equals the L archive file and the registered p512_k1 file 591cdb97282a
+  [ok] math/qwen_instruct: the L archive manifest binds this file 
+  [ok] math/llama_instruct: the L archive manifest binds this file 
+  [ok] math: 512 rows, 512 distinct problems 
+  [ok] math: p16 equals the first 16 rows byte for byte, index entry matches, nested 
+  [ok] math: p32 equals the first 32 rows byte for byte, index entry matches, nested 
+  [ok] math: p64 equals the first 64 rows byte for byte, index entry matches, nested 
+  [ok] math: p128 equals the first 128 rows byte for byte, index entry matches, nested 
+  [ok] math: p256 equals the first 256 rows byte for byte, index entry matches, nested 
+      row keys: ['gold', 'level', 'parent_id', 'problem', 'provenance', 'raw_problem', 'solution', 'solution_hash', 'task', 'training_tokens']
+      math/qwen_instruct training tokens per row: full 512 mean 416 max 2097 | first 16 mean 385 max 951, first 32 mean 459 max 1230, first 64 mean 402 max 1230, first 128 mean 410 max 1230, first 256 mean 406 max 1230
+  [ok] math/qwen_instruct: no row above the 4,096-token limit 
+      math/llama_instruct training tokens per row: full 512 mean 388 max 1930 | first 16 mean 360 max 926, first 32 mean 432 max 1160, first 64 mean 376 max 1160, first 128 mean 385 max 1160, first 256 mean 379 max 1160
+  [ok] math/llama_instruct: no row above the 4,096-token limit 
+      rank correlation of file position with: training tokens +0.061; parent id (string order) -0.022
+      level: full 512 {'Level 1': 40, 'Level 2': 118, 'Level 3': 113, 'Level 4': 109, 'Level 5': 132}
+          first  16 {'Level 1': 1, 'Level 2': 5, 'Level 3': 3, 'Level 4': 1, 'Level 5': 6}
+          first  32 {'Level 1': 1, 'Level 2': 10, 'Level 3': 7, 'Level 4': 4, 'Level 5': 10}
+          first  64 {'Level 1': 4, 'Level 2': 20, 'Level 3': 15, 'Level 4': 9, 'Level 5': 16}
+          first 128 {'Level 1': 9, 'Level 2': 31, 'Level 3': 27, 'Level 4': 26, 'Level 5': 35}
+          first 256 {'Level 1': 18, 'Level 2': 63, 'Level 3': 59, 'Level 4': 53, 'Level 5': 63}
+
+[2] H2 training data (Llama-3.2-1B-Instruct x GSM8K)
+  [ok] K8: DATA.json binds the file inside the original K8 archive 
+  [ok] L and R: registered p512_k1 file equals the original L and R archive files 
+  [ok] P: registered p4096_k1 file equals the original P archive file 
+  [ok] K8: 512 problems x 8 distinct solutions, same 512 problems as L 
+  [ok] K8 and L rows carry llama3 token counts within 4,096 
+      original L : cell L, dose 128, lr 1e-05, seed 17, epochs 2
+      original P : cell P, dose 1024, lr 1e-05, seed 17, epochs 2
+      original K8: cell K8, dose 1024, lr 1e-05, seed 17, epochs 2
+      original R : cell R, dose 1024, lr 1e-05, seed 17, epochs 16
+
+[3] V1 checkpoint bindings
+  [ok] the thirteen endpoints are those listed in Addendum 4 section 3 
+  [ok] b0_l           binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 65.66 
+  [ok] b0_p           binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 70.28 
+  [ok] s1_20261203    binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 70.05 
+  [ok] s1_20261204    binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 67.70 
+  [ok] s1_20261205    binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 67.85 
+  [ok] d_g1_512_s17   binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 15.92 
+  [ok] d_g1_4096_s17  binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 29.72 
+  [ok] d_g1_16384_s17 binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 42.30 
+  [ok] d_g1_512_s29   binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 16.68 
+  [ok] d_g1_4096_s29  binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 28.81 
+  [ok] d_g1_16384_s29 binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 40.41 
+  [ok] d_m1_512       binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 43.00 
+  [ok] d_m1_65536     binding True | host-side manifest hash recorded at greedy time matches the public copy True | greedy protocol True | greedy accuracy 45.36 
+  [ok] sampled responses in total: 156072 (11 x 1,319 x 8 + 2 x 5,000 x 4 = 156,072) 
+  [ok] seed rule gives one distinct seed per question and draw within every endpoint 
+
+[4] code paths (CPU)
+      repository tests: ---------------------------------------------------------------------- | Ran 4 tests in 0.158s |  | OK
+  [ok] the four repository tests pass here 
+  [ok] P1 arms: 3 settings x (untrained + 16, 32, 64, 128, 256) 
+  [ok] H2 arms: L and K8 at three rates, P and R at 1e-5, all Llama Instruct x GSM8K 
+  [ok] no earlier arm was renamed or removed (56 before, 82 now); the 26 additions are exactly the P1 and H2 arms 
+  [ok] training recipe of every new cell equals the main-grid L recipe except epochs (R only); doses = P x K x E / 8 [4, 8, 16, 32, 64, 128, 1024]
+      recipe: batch 8, lr 1e-05 (overridden per arm), schedule cosine, warmup 0.0/0, full fine-tuning full, cutoff 4096, save no
+  [ok] every trained P1 and H2 arm reads exactly the intended bytes 
+  [ok] greedy request of every P1 and H2 arm equals the main-grid request of its setting (inputs, template, limits) 
+  [ok] sampled configuration differs from greedy only in temperature (0.7) and draws; top-p 1.0 and the 4,096-token limit are kept 
+  [ok] seed function matches the frozen rule 
+  [ok] end to end on CPU (1,319 questions x 8 draws through the worker writer, the original scorer and the per-question step): counts, seeds, order, stop flags and per-question fractions are right; mean of fractions equals the scorer accuracy exactly accuracy 0.0796 = half of greedy 0.1592
+
+checks passed: 53 of 53
