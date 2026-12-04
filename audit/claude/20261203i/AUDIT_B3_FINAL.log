@@ -1,0 +1,55 @@
+numpy 2.5.4
+
+[1] provenance, dose and bookkeeping
+  L: checks 31/31 | updates 128 | loss first 8 1.2303, last 64 0.7902 | training 753 s (5.88 s per update) | sampled peak 73555 MiB
+  P: checks 31/31 | updates 1024 | loss first 8 1.2245, last 64 0.7059 | training 4724 s (4.61 s per update) | sampled peak 78937 MiB
+  R: checks 31/31 | updates 1024 | loss first 8 1.2305, last 64 0.0013 | training 4140 s (4.04 s per update) | sampled peak 73155 MiB
+
+[2] scores recomputed from the six-field records
+  gold letters: {'A': 347, 'B': 384, 'C': 417, 'D': 424} | most common 27.0%
+  untuned  strict  330 (20.99%) | tolerant  676 (43.00%) | finished 1567, of which valid box  802 (51.2%), unboxed 736 | at length limit   5 (0.3%) | strict accuracy among finished 21.06%, tolerant 43.14% | boxed letters {'A': 195, 'B': 172, 'C': 176, 'D': 259}
+  L        strict  675 (42.94%) | tolerant  675 (42.94%) | finished 1440, of which valid box 1426 (99.0%), unboxed   0 | at length limit 132 (8.4%) | strict accuracy among finished 46.88%, tolerant 46.88% | boxed letters {'A': 299, 'B': 353, 'C': 344, 'D': 430}
+  P        strict  761 (48.41%) | tolerant  761 (48.41%) | finished 1521, of which valid box 1507 (99.1%), unboxed   0 | at length limit  51 (3.2%) | strict accuracy among finished 50.03%, tolerant 50.03% | boxed letters {'A': 302, 'B': 354, 'C': 369, 'D': 482}
+  R        strict  729 (46.37%) | tolerant  730 (46.44%) | finished 1502, of which valid box 1495 (99.5%), unboxed   3 | at length limit  70 (4.5%) | strict accuracy among finished 48.54%, tolerant 48.60% | boxed letters {'A': 318, 'B': 328, 'C': 390, 'D': 459}
+
+[3] paired contrasts (registered bootstrap)
+  P - L, strict                                                     +5.47 [ +2.74,  +8.21]  (n = 1572; only first 283, only second 197)
+  P - L, tolerant                                                   +5.47 [ +2.74,  +8.21]  (n = 1572; only first 283, only second 197)
+  R - L, strict                                                     +3.44 [ +0.64,  +6.30]  (n = 1572; only first 277, only second 223)
+  R - L, tolerant                                                   +3.50 [ +0.70,  +6.36]  (n = 1572; only first 278, only second 223)
+  P - R, strict                                                     +2.04 [ -0.76,  +4.83]  (n = 1572; only first 264, only second 232)
+  P - R, tolerant                                                   +1.97 [ -0.83,  +4.77]  (n = 1572; only first 264, only second 233)
+  L strict - untuned tolerant                                       -0.06 [ -2.93,  +2.86]  (n = 1572; only first 263, only second 264)
+  L tolerant - untuned tolerant                                     -0.06 [ -2.93,  +2.86]  (n = 1572; only first 263, only second 264)
+  P strict - untuned tolerant                                       +5.41 [ +2.61,  +8.21]  (n = 1572; only first 293, only second 208)
+  P tolerant - untuned tolerant                                     +5.41 [ +2.61,  +8.21]  (n = 1572; only first 293, only second 208)
+  R strict - untuned tolerant                                       +3.37 [ +0.45,  +6.30]  (n = 1572; only first 298, only second 245)
+  R tolerant - untuned tolerant                                     +3.44 [ +0.51,  +6.36]  (n = 1572; only first 299, only second 245)
+  on questions that both arms finished:
+    P - L, tolerant, both finished                                  +2.92 [ +0.07,  +5.76]  (n = 1406; only first 231, only second 190)
+    R - L, tolerant, both finished                                  +2.23 [ -0.65,  +5.18]  (n = 1390; only first 239, only second 208)
+    P - R, tolerant, both finished                                  +1.84 [ -1.09,  +4.78]  (n = 1465; only first 244, only second 217)
+    L - untuned, tolerant, both finished                            +2.71 [ -0.35,  +5.71]  (n = 1437; only first 261, only second 222)
+    P - untuned, tolerant, both finished                            +6.53 [ +3.69,  +9.36]  (n = 1517; only first 292, only second 193)
+    R - untuned, tolerant, both finished                            +4.60 [ +1.67,  +7.53]  (n = 1500; only first 298, only second 229)
+  split of the strict difference into finishing more answers and accuracy among finished answers:
+     P - L = +5.47: finishing +2.50, accuracy among finished +2.97
+     R - L = +3.44: finishing +1.88, accuracy among finished +1.55
+  what the other arms did on the questions one arm left unfinished:
+     L unfinished 132: P finished 115, correct 52; R finished 112, correct 39; untuned finished 130, correct 42
+     P unfinished  51: L finished 34, correct 7; R finished 37, correct 16; untuned finished 50, correct 15
+     R unfinished  70: L finished 50, correct 15; P finished 56, correct 20; untuned finished 67, correct 16
+
+[4] registered predictions (Addendum 3, section 4)
+  B3-1: met
+  B3-2: unmet
+  B3-3: met
+  B3-4: unmet
+  B3-5: met
+  R - L is positive with an interval above zero: True
+  execution-side analysis agrees (scores, four intervals, five verdicts): True | its S2/S4 decision: False
+
+[5] training loss
+  L mean loss over updates 1-64: 1.0768, 65-128: 0.7902
+  P mean loss over updates 1-64: 1.0890, 65-128: 0.9917, 193-256: 0.9647, 449-512: 0.9160, 961-1024: 0.7059
+  R mean loss over updates 1-64: 1.0761, 65-128: 0.7399, 193-256: 0.2465, 449-512: 0.0193, 961-1024: 0.0013
