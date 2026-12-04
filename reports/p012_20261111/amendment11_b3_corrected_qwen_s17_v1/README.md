@@ -34,3 +34,13 @@ Each archive includes the six-field choices, original input and output digests, 
 The contrast decisions used strict scoring. The conditional S2/S4 training criterion was unmet. [Full calculations](ANALYSIS.json).
 
 L scored 42.94% under strict scoring. The registered 46.00% threshold is three percentage points above the untuned student's tolerant score. Addendum 3 stops S2 and S4 when L falls below this threshold, including when P beats L by at least three points. [Addendum 3, section 4](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7baaf2eb/audit/claude/20261203c/P012_AMENDMENT_11_ADDENDUM_3.md).
+
+## Batch closeout
+
+The preceding D-M2 evaluation finished at 15:32:40 PST. Qwen L training started at 16:40:08 PST after the review and before the other B3 arms. The 3 endpoint archives cover 4,716 greedy test responses and 6 phase receipts. [Execution order, hashes and storage](CLOSEOUT.json).
+
+All B3 weights were retained (17.33 GiB). The checkpoint volume had 34.96 GiB free and the run data volume had 22.70 GiB free at closeout.
+
+After R was scored, the CPU archiver could not import the analysis package. We resumed the original closeout function with the frozen checkout on its Python path and verified the three existing archives. All GPU timings above come from their original runs.
+
+The same A800 started P1's untuned Qwen × MATH evaluation at 20:42:40 PST under the approved Addendum 4 checkout. [Original phase receipt](routing/P1_handoff.json).
