@@ -34,6 +34,6 @@ The eight new runs and four previously reviewed H1 runs give all twelve A800 cel
 | K8 − R | +7.51 [+4.78, +10.31] |
 
 H2-a unmet, H2-b unmet, H2-c met, H2-d met, H2-e unmet. [H2 decisions and per-rate contrasts](../amendment11_h2_s17_v1/H2_ANALYSIS.json).
-H2-a triggered a same-platform recalculation of E1-a for Llama Instruct on GSM8K. The H2 report includes the updated epoch curve.
+The central-rate R replication exceeded the two-point platform tolerance. For Llama Instruct on GSM8K the H2 report gives the A800 epoch curve, the paired R′ comparison and the equal-budget contrasts. [Same-platform E1 results](../amendment11_h2_s17_v1/README.md#same-platform-e1-comparisons).
 
 The 15 P1 checkpoints were retired individually after evidence publication. [Disk checks and individual receipt hashes](../amendment11_checkpoint_storage_v1/TRAINING_SPACE_P1.json) · [Preregistered contrasts and criteria](https://github.com/Townzc/2P1R_Reasoning_Post/blob/9775e6ed/audit/claude/20261203e/P012_AMENDMENT_11_ADDENDUM_4.md).
