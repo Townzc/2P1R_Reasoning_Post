@@ -29,3 +29,7 @@ The CUDA probe repeated all 66 byte-for-byte checks successfully. Before the fir
 | P − R | +2.04 [-0.76, +4.83] | 1465 | +1.91 [-1.02, +4.85] | +1.84 [-1.09, +4.78] |
 
 Each interval is a registered 95% paired bootstrap over question IDs. In the P − R comparison, one additional tolerant R answer was correct among the 1,465 questions both arms finished. The independent audit used tolerant scoring for its both-finished column. [Scores and both definitions](SEED17_ANALYSIS.json) · [Audit calculation](https://github.com/Townzc/2P1R_Reasoning_Post/blob/faf95e07/audit/claude/20261203i/audit_a11_b3_final.py#L143-L145).
+
+## Follow-up results
+
+- [Block A endpoints, paired intervals and registered decisions](A_RESULTS.md).
