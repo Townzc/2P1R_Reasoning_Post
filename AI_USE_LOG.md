@@ -5412,3 +5412,7 @@ Prepared P1, H2 and V1 against the specification at `9775e6ed`. Verified ten exa
 ## Amendment 11 Qwen B3 memory recovery, 2026-12-03 PST
 
 The first L training attempt exhausted the A800 during backward after 10 of 128 updates, with a sampled peak of 78,883 MiB. Preserved the failed attempt and published its log and status hashes. Prepared a separate operational adapter to store AdamW moment tensors in host memory between updates. A synthetic CPU run in the pinned host training environment matched the native optimizer for all 66 comparisons. The recovery packet requests review before the GPU parity probe and single L retry. [Failure and parity receipts](reports/p012_20261111/amendment11_b3_memory_review_v1/README.md).
+
+## Amendment 11 Addendum 4 checkpoint verification and analysis, 2026-12-03 PST
+
+Verified all thirteen V1 checkpoint directories against the original greedy evidence before sampling. The host read 204 final files including 72,883,913,936 weight bytes in 944.64 seconds. Reconciled the host receipt with the individual original archives. Implemented the registered P1 predictions, H2 cross-fitted learning-rate selection and V1 question-level fractional contrasts. All thirteen targeted tests passed, including the four new analysis tests. Claude approved the separate execution revision `7351c9bb` at `75b14bb6`. [Checkpoint inventory and analysis references](reports/p012_20261111/amendment11_addendum4_review_v1/README.md).

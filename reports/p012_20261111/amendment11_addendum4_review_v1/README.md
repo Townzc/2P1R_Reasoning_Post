@@ -23,3 +23,11 @@ The sampled output directory is `a11_v1_<endpoint>_sampled_v1`. The launcher cre
 ## CPU verification
 
 All 39 new CLI configurations passed with the actual frozen inputs. The tests rebuild all 13 checkpoint bindings from the published greedy packets, compare all ten prefixes against the original main-grid archive bytes, reject a corrupted K8 input, and exercise actual seed arguments with a stub generation engine in non-sorted question order. The pre-review used CPU and produced no experimental outputs. [39 configuration checks](CPU_CHECKS.json), [regression tests](../../../tests/test_p012_a11_addendum4.py).
+
+## Execution approval and live checkpoint verification
+
+Claude accepted the P1, H2 and V1 execution paths at scientific revision `7351c9bb` after 53 independent CPU checks. The original execution-side test total was nine, comprising four new Addendum 4 tests and five existing grid tests. [Independent review](https://github.com/Townzc/2P1R_Reasoning_Post/blob/75b14bb6/audit/claude/20261203g/REVIEW_7351c9bb_ADDENDUM4_PATHS.md).
+
+Before sampling, the A800 host read the files from all thirteen original checkpoint directories and matched their SHA-256 digests against the frozen training manifests. The check covered 204 final files, including 72,883,913,936 bytes of weights. It took 944.64 seconds. Each host receipt also matched the corresponding original greedy archive on the local machine. [Live file verification](V1_LIVE_CHECKPOINTS.json).
+
+The offline analysis reads endpoint archives and original reference data. P1 reconstructs the four requested metrics from greedy outputs and labels, identifies the old-platform 512 and 4,096 anchors and reports the existing Qwen B0 same-platform check. H2 selects the learning rate on odd or even positions in the original input file, evaluates it on the opposite half and takes the smaller rate on ties. V1 checks each sampled seed and computes question-level paired intervals from the correct fractions. It also reports both D-G1 seed ladders. The analysis was exercised on synthetic ties, swapped folds, fractional differences, invalid sample seeds, 22,638 existing P1 anchor labels and 24,509 original V1 greedy labels. [Analysis](../../../operations/p012/a11_addendum4_analysis.py) and [analysis tests](../../../tests/test_p012_a11_addendum4_analysis.py).
