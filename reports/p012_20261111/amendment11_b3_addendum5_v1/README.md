@@ -16,6 +16,10 @@ Among completed answers, the 99th percentile was 1,925 tokens for L, 2,497 for P
 
 Claude independently reproduced letter extraction on the 117 publicly readable generations from the original 7,944 screening answers. For the remaining 7,827 screening answers and the trained endpoints, the public materials support code review, hash checks and downstream recomputation from extracted choices. [Audit correction](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7df3393c/audit/claude/20261203i/AUDIT_39a9662e_A11_B3.md).
 
+## Seed-29 L memory admission
+
+The CUDA probe repeated all 66 byte-for-byte checks successfully. Before the first L fit, the container had 7.98 GiB available against the 32 GiB requirement, and the launcher stopped before creating a training directory. The host was holding 111.26 GiB of file cache in the container. A read-only cache advisory on the eight completed H2 weight shards released their cached pages. At the successful training admission the available capacity was 44.90 GiB. The existing queue started the first L fit from its frozen initialization with the approved science and training entry. [Initial measurement](preflight/L29/L29_RAM_STOP.json) · [Cache advisory](preflight/L29/L29_FILE_CACHE_H2.json) · [Admission](preflight/L29/routing/L29_HOST_RAM.json) · [A800 probe](preflight/L29/GPU_PARITY.json) · [Training route](preflight/L29/routing/L29_train.json).
+
 ## Seed-17 paired comparisons
 
 | Difference | All 1,572, strict (pp) | Both finished | Both finished, strict (pp) | Both finished, tolerant (pp) |
