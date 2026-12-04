@@ -11,3 +11,13 @@ The owner authorized two follow-ups after observing the seed-17 L, P and R resul
 | [R](seed17/R_choices.jsonl) | 1,572 | 2,087,852 | 1,328.15 | 433 | 4,096 |
 
 For each response, `output_tokens` is the length of the original inference engine's generated token-ID list. The records contain the six previously released values and this integer. All 4,716 records matched their original question ID, draw index and six-field public row. Every length-limited response had exactly 4,096 output tokens. The manifest binds the new files to the previous public archives and private generation hashes. [Source bindings](seed17/TOKEN_MANIFEST.json) · [Token-count extraction](../../../operations/p012/a11_b3_output_tokens.py).
+
+## Seed-17 paired comparisons
+
+| Difference | All 1,572, strict (pp) | Both finished | Both finished, strict (pp) | Both finished, tolerant (pp) |
+|---|---:|---:|---:|---:|
+| P − L | +5.47 [+2.74, +8.21] | 1406 | +2.92 [+0.07, +5.76] | +2.92 [+0.07, +5.76] |
+| R − L | +3.44 [+0.64, +6.30] | 1390 | +2.23 [-0.65, +5.18] | +2.23 [-0.65, +5.18] |
+| P − R | +2.04 [-0.76, +4.83] | 1465 | +1.91 [-1.02, +4.85] | +1.84 [-1.09, +4.78] |
+
+Each interval is a registered 95% paired bootstrap over question IDs. In the P − R comparison, one additional tolerant R answer was correct among the 1,465 questions both arms finished. The independent audit used tolerant scoring for its both-finished column. [Scores and both definitions](SEED17_ANALYSIS.json) · [Audit calculation](https://github.com/Townzc/2P1R_Reasoning_Post/blob/faf95e07/audit/claude/20261203i/audit_a11_b3_final.py#L143-L145).
