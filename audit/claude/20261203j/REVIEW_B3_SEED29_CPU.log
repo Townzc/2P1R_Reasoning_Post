@@ -1,0 +1,46 @@
+[1] identity of the two candidates
+  [ok] science checkout is the candidate commit and clean 
+  [ok] transport checkout is the candidate commit and clean 
+  [ok] science candidate changes one file relative to the accepted head 
+  [ok] transport candidate adds one file and leaves the memory adapter and the device transport untouched 
+
+[2] science candidate
+  [ok] only seven functions differ; every other function and every module-level statement is unchanged ['choice_rows', 'full_sft', 'generate', 'main', 'outcomes', 'result_dir', 'training_dir']
+  [ok] training request: with seed 17 it equals the audited request exactly; with seed 29 only the two seed fields differ; dose and data file unchanged 
+  [ok] run directories: seed-17 names equal the audited run names; seed-29 names differ only in the suffix 
+  [ok] train with seed 29 reaches the trainer with seed 29 for L, P and R 
+  [ok] without the option every arm, including S2 and S4, still trains with seed 17 
+  [ok] evaluation worker receives the checkpoint seed 
+  [ok] evaluation launcher uses a seed-29 result directory and passes the seed on to the worker ('a11_b3_qwen_r_test_s29', 'evaluation', ['-m', 'experiments.p012.a11_logiqa', 'worker', 'qwen', '--arm', 'R', '--training-seed', '29', '--private', 'p', '--assets', 'a'], 0, 'GPU-1', True)
+  [ok] evaluation without the option keeps the seed-17 directory 
+  [ok] ten unregistered uses of a second seed are refused before anything runs 
+  [ok] scoring refuses an evaluation whose recorded checkpoint seed differs from the requested one ['Evaluation belongs to a different training seed', 'Evaluation belongs to a different training seed']
+
+[3] transport candidate
+  [ok] entry pins the science candidate, the reviewed adapter hash and exactly the three registered cells 
+  [ok] the run check accepts the three seed-29 runs after a YAML round trip and returns 128, 1,024, 1,024 
+  [ok] the run check refuses every altered configuration, manifest or directory 45 of 45
+  [ok] run as on the host (both checkouts clean, declared commits set): the entry passes its guards, loads the hash-checked adapter from its own directory, selects seed 29 and hands the trainer command to its worker with the allocator option; other phases, devices or commands are refused 
+  [ok] eight misuses of the entry stop before any training starts []
+  [ok] worker with a trainer that makes no update: the run is reported incomplete and the receipt is still written with both hashes, the seed and the expected dose RuntimeError: Incomplete B3 AdamW update count
+  [ok] worker with a trainer that takes one AdamW step on the CPU: the hook is active around the trainer and stops on the unexpected device ValueError: Unexpected moment device
+  [ok] worker without the allocator option refuses to start KeyError: 'PYTORCH_CUDA_ALLOC_CONF'
+  [ok] the checkouts are still clean after these runs 
+
+[4] output lengths added to the audited seed-17 records
+  [ok] L: removing the new field reproduces the audited file byte for byte; hashes in the manifest bind the audited archive and the private original 
+  [ok] L: every answer at the length limit has exactly 4,096 tokens finished answers with 4,096 tokens: 0
+  [ok] P: removing the new field reproduces the audited file byte for byte; hashes in the manifest bind the audited archive and the private original 
+  [ok] P: every answer at the length limit has exactly 4,096 tokens finished answers with 4,096 tokens: 0
+  [ok] R: removing the new field reproduces the audited file byte for byte; hashes in the manifest bind the audited archive and the private original 
+  [ok] R: every answer at the length limit has exactly 4,096 tokens finished answers with 4,096 tokens: 0
+  arm | total tokens | mean | min | max || finished answers: median, 90th, 99th percentile, longest | finished with at least 3,000 tokens | 3,500
+  L | 1670633 | 1062.74 | 258 | 4096 || 725, 1043, 1925, 3178 | 3 | 0
+  P | 1495131 | 951.10 | 417 | 4096 || 746, 1194, 2497, 4084 | 3 | 2
+  R | 2087852 | 1328.15 | 433 | 4096 || 908, 2248, 3661, 4094 | 57 | 24
+  strict accuracy of finished answers by output length:
+     L  0-599: 58% (n=238) | 600-899: 48% (n=929) | 900-1299: 33% (n=209) | 1300-1999: 31% (n=52) | 2000-2999: 11% (n=9) | 3000-4096: 67% (n=3)
+     P  0-599: 66% (n=222) | 600-899: 54% (n=928) | 900-1299: 34% (n=252) | 1300-1999: 29% (n=83) | 2000-2999: 24% (n=33) | 3000-4096: 0% (n=3)
+     R  0-599: 58% (n=85) | 600-899: 54% (n=653) | 900-1299: 46% (n=349) | 1300-1999: 47% (n=207) | 2000-2999: 37% (n=151) | 3000-4096: 28% (n=57)
+
+checks passed: 29 of 29
