@@ -1,0 +1,50 @@
+{
+  "arm": "Qwen2.5-1.5B-Instruct LogiQA L",
+  "attempt": 1,
+  "code_commit": "085f5ffcce3604ed25d5574d0760fc6c6021a50d",
+  "training_approval": "4d71485293663349c31573229a830cc1ad1a6fd6",
+  "seed": 17,
+  "cutoff_len": 4352,
+  "physical_batch": 8,
+  "gradient_accumulation_steps": 1,
+  "phase_events": [
+    {
+      "utc": "2026-12-04T00:40:08.181402+00:00",
+      "arm": "L",
+      "phase": "train",
+      "state": "starting"
+    },
+    {
+      "utc": "2026-12-04T00:40:51.227006+00:00",
+      "arm": "L",
+      "phase": "train",
+      "state": "failed",
+      "returncode": 1
+    }
+  ],
+  "completed_updates": 10,
+  "planned_updates": 128,
+  "operation": "backward",
+  "error": "torch.OutOfMemoryError",
+  "device_GiB": {
+    "requested": 18.47,
+    "capacity": 79.25,
+    "free": 2.22,
+    "process_in_use": 77.03,
+    "torch_allocated": 60.37,
+    "torch_reserved_unallocated": 16.15
+  },
+  "train_wall_seconds": 28.575225800275803,
+  "peak_MiB": 78883,
+  "final_checkpoint": false,
+  "evaluated": false,
+  "source_file_sha256": {
+    "training.log": "689e8ed35d3408ea444cc0b82b2ee43172781b3ad0784758ea58a5ee216931ff",
+    "STATUS.json": "c150e41792dd0cb1042877c0dd378801800f714a47438998d38298b2f34655c9",
+    "TIMING.json": "5388fac3167386d31451db6232bb509e4ca222720a087233025496839a565754",
+    "MANIFEST.json": "eb509aab189c3cf948c1a5d219e0abc11c2090c84174b1ccb747d46f87f2eea1",
+    "GPU_MEMORY.csv": "ae1bfb17040afbf0306837e566bf11f23cef84ee2914513942d5495397aa3b45",
+    "checkpoint/trainer_log.jsonl": "e224e13f87e6705c435413170b599992b604939f965c7a651a0a04d39903b5e1"
+  },
+  "routing_receipt_sha256": "37fc5ff3d610fe44f80cac2ff561c3cd356a8f0225a2f9da883df5d9b6c8a20d"
+}

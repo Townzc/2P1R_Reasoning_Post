@@ -5408,3 +5408,7 @@ The seven additional D endpoints finished at 15:32:40 PST. Verified all 23,957 r
 ## Amendment 11 Addendum 4 execution pre-review, 2026-12-03 PST
 
 Prepared P1, H2 and V1 against the specification at `9775e6ed`. Verified ten exact training prefixes, the original GSM8K K8 data, the three non-B1 untuned configurations and all thirteen retained-checkpoint manifest bindings from their original greedy archives. The new paths passed 39 CPU configuration checks and nine tests before any Addendum 4 model run. [Pre-review and input hashes](reports/p012_20261111/amendment11_addendum4_review_v1/README.md).
+
+## Amendment 11 Qwen B3 memory recovery, 2026-12-03 PST
+
+The first L training attempt exhausted the A800 during backward after 10 of 128 updates, with a sampled peak of 78,883 MiB. Preserved the failed attempt and published its log and status hashes. Prepared a separate operational adapter to store AdamW moment tensors in host memory between updates. A synthetic CPU run in the pinned host training environment matched the native optimizer for all 66 comparisons. The recovery packet requests review before the GPU parity probe and single L retry. [Failure and parity receipts](reports/p012_20261111/amendment11_b3_memory_review_v1/README.md).
