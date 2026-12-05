@@ -1,0 +1,39 @@
+{
+  "arm": "h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em06",
+  "checkpoint_manifest_sha256": "0d6e3a234e5ef9d92de88a909588e5c20f857b1ca181fdec08a282752c51aa8e",
+  "review": "17efc04d7d5b019ca2dde92f6f34d5a7a7130781",
+  "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+  "evidence_sha256": "50e5e7aef3b21872286be2a378d6c0d2a8321e0908b3504bb47788f2b57035e3",
+  "phase_route_sha256": {
+    "eval": "49d47ef7d90165ad6e9c1b13e703281abd9a53ce1eb75053b165d8a8e9a1ef7a"
+  },
+  "result": {
+    "arm": "h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em06",
+    "git": {
+      "P012_CODE_COMMIT": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "git_head": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "git_status_porcelain": ""
+    },
+    "primary_metric": "mean_question_correct_fraction",
+    "primary_accuracy": 0.5263457164518575,
+    "questions": 1319,
+    "responses": 10552,
+    "draws_per_question": 8,
+    "mean_output_tokens": 178.21360879454133,
+    "evaluation_wall_seconds_including_scoring": 274.41485334932804,
+    "generation": {
+      "phase": "generation",
+      "gpu": "GPU-1",
+      "device_index": 0,
+      "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+      "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+      "code_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "success": true,
+      "wall_seconds": 266.88495776057243,
+      "peak_gpu_memory_MiB_sampled": 69987,
+      "sample_interval_ms": 200,
+      "samples": 1333
+    },
+    "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw"
+  }
+}
