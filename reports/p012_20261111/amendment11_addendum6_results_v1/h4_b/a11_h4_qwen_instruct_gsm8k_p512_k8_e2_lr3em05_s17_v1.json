@@ -1,0 +1,102 @@
+{
+  "arm": "h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05",
+  "seed": 17,
+  "attempt": 1,
+  "mode": "train",
+  "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+  "review": "17efc04d7d5b019ca2dde92f6f34d5a7a7130781",
+  "native_evidence_sha256": {
+    "greedy": "5c29963f9eb9223017f33c6d776e6fda19d92c258d99b72223ddfe7f317eceff"
+  },
+  "train_run_id": "a11_h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1",
+  "checkpoint_manifest_sha256": "02c9db0a384ac21d214722a136a9f4f9409fdd399d4fbea922a78ae3807dadf9",
+  "phase_records": {
+    "train": {
+      "phase": "train",
+      "arm": "h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05",
+      "seed": 17,
+      "attempt": 1,
+      "eval_attempt": 1,
+      "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "started_utc": "2026-12-05T15:20:28.893149+00:00",
+      "completed_utc": "2026-12-05T15:29:33.540234+00:00",
+      "returncode": 0,
+      "training_free_before_bytes": 46784692224,
+      "evaluation_free_before_bytes": 31478378496,
+      "first_loss": 0.5744
+    },
+    "greedy": {
+      "phase": "greedy",
+      "arm": "h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05",
+      "seed": 17,
+      "attempt": 1,
+      "eval_attempt": 1,
+      "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "started_utc": "2026-12-05T15:29:45.524015+00:00",
+      "completed_utc": "2026-12-05T15:31:11.056110+00:00",
+      "returncode": 0,
+      "training_free_before_bytes": 40587034624,
+      "evaluation_free_before_bytes": 31478358016
+    }
+  },
+  "results": {
+    "greedy": {
+      "all": {
+        "responses": 1319,
+        "correct": 661,
+        "accuracy": 0.5011372251705838,
+        "length_cap_count": 13,
+        "length_cap_rate": 0.009855951478392721,
+        "loop_count": 12,
+        "capped_loop_count": 12,
+        "normally_terminated_count": 1306,
+        "normally_terminated_correct": 661,
+        "normally_terminated_accuracy": 0.5061255742725881
+      },
+      "math500": null,
+      "primary_accuracy": 0.5011372251705838,
+      "arm": "h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05",
+      "git": {
+        "P012_CODE_COMMIT": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_head": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_status_porcelain": ""
+      },
+      "evaluation_wall_seconds_including_scoring": 83.18203067407012,
+      "train": {
+        "phase": "training",
+        "gpu": "GPU-1",
+        "device_index": 0,
+        "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+        "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+        "code_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "success": true,
+        "wall_seconds": 519.5859011337161,
+        "peak_gpu_memory_MiB_sampled": 80093,
+        "sample_interval_ms": 200,
+        "samples": 2560
+      },
+      "generation": {
+        "phase": "generation",
+        "gpu": "GPU-1",
+        "device_index": 0,
+        "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+        "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+        "code_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "success": true,
+        "wall_seconds": 80.83324221521616,
+        "peak_gpu_memory_MiB_sampled": 70399,
+        "sample_interval_ms": 200,
+        "samples": 403
+      }
+    }
+  },
+  "file_sha256": {
+    "routing/h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_train_v1.json": "02ceb76701f3463294c003361f67937383ba01dcbb0e5e8f41159d34a150526a",
+    "routing/h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_train_v1.stderr": "9d1669915ba4cbbf638c8051611f0b5b752a2414b8d08a846b6e6deb5ba59fe7",
+    "timing/h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_train_v1.json": "aa0ece4c9bde5dd8d78bc81559ad1853be5d8c8fd47a9e2271ffe2555f96d689",
+    "routing/h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_greedy_v1.json": "0aa57722281b36ec6d233527e37091287fca541adba7c3796656eb3ae7fdc0db",
+    "routing/h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_greedy_v1.stderr": "59e93bdc01d58a9f2165c9f88a952add502510f7119a240a4eaead30f17f3c29",
+    "timing/h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_greedy_v1.json": "b5e95b7b2a4592ff94cdfccdf8ff217d2a9d36d91f0d8c36dd6a9701dfea7ccd",
+    "a11_h4_qwen_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_greedy_v1.zip": "5c29963f9eb9223017f33c6d776e6fda19d92c258d99b72223ddfe7f317eceff"
+  }
+}
