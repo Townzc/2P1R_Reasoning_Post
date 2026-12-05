@@ -1,0 +1,92 @@
+== 1. Structure, provenance and re-scoring of the eight H2 packets ==
+  a11_h2_llama_instruct_gsm8k_p512_k1_e2_lr3em06_s17_v1_greedy_v1 checks 33/33  {'updates': 128, 'loss_first8': 0.526, 'loss_last64': 0.2445, 'cosine_max_rel_dev': 0.0, 'length_capped': 12, 'mean_output_tokens': 188.0, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'learning_rate', 'output_dir'] | train s 116 | rescored 653 reported 653 | disagreements 0
+  a11_h2_llama_instruct_gsm8k_p512_k1_e2_s17_v1_greedy_v1    checks 33/33  {'updates': 128, 'loss_first8': 0.492, 'loss_last64': 0.1504, 'cosine_max_rel_dev': 0.0, 'length_capped': 7, 'mean_output_tokens': 171.9, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'output_dir'] | train s 104 | rescored 604 reported 605 | disagreements 1
+  a11_h2_llama_instruct_gsm8k_p512_k1_e2_lr3em05_s17_v1_greedy_v1 checks 33/33  {'updates': 128, 'loss_first8': 0.571, 'loss_last64': 0.1917, 'cosine_max_rel_dev': 0.0, 'length_capped': 1, 'mean_output_tokens': 150.3, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'learning_rate', 'output_dir'] | train s 104 | rescored 387 reported 387 | disagreements 0
+  a11_h2_llama_instruct_gsm8k_p4096_k1_e2_s17_v1_greedy_v1   checks 33/33  {'updates': 1024, 'loss_first8': 0.492, 'loss_last64': 0.1619, 'cosine_max_rel_dev': 0.0, 'length_capped': 4, 'mean_output_tokens': 159.2, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'output_dir'] | train s 363 | rescored 678 reported 678 | disagreements 0
+  a11_h2_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1_greedy_v1 checks 33/33  {'updates': 1024, 'loss_first8': 0.529, 'loss_last64': 0.2192, 'cosine_max_rel_dev': 0.0, 'length_capped': 20, 'mean_output_tokens': 210.3, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'learning_rate', 'output_dir'] | train s 368 | rescored 727 reported 727 | disagreements 0
+  a11_h2_llama_instruct_gsm8k_p512_k8_e2_s17_v1_greedy_v1    checks 33/33  {'updates': 1024, 'loss_first8': 0.476, 'loss_last64': 0.1939, 'cosine_max_rel_dev': 0.0, 'length_capped': 13, 'mean_output_tokens': 187.2, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'output_dir'] | train s 383 | rescored 602 reported 602 | disagreements 0
+  a11_h2_llama_instruct_gsm8k_p512_k8_e2_lr3em05_s17_v1_greedy_v1 checks 33/33  {'updates': 1024, 'loss_first8': 0.557, 'loss_last64': 0.2123, 'cosine_max_rel_dev': 0.0, 'length_capped': 3, 'mean_output_tokens': 153.0, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'learning_rate', 'output_dir'] | train s 389 | rescored 375 reported 375 | disagreements 0
+  a11_h2_llama_instruct_gsm8k_p512_k1_e16_s17_v1_greedy_v1   checks 33/33  {'updates': 1024, 'loss_first8': 0.493, 'loss_last64': 0.0001, 'cosine_max_rel_dev': 0.0, 'length_capped': 3, 'mean_output_tokens': 147.5, 'science_head': '7351c9bb', 'launcher_sha': '3dc377f51837', 'data_file_sha_ok': True}
+      recipe keys that differ from the main-grid cell: ['dataset', 'dataset_dir', 'output_dir'] | train s 391 | rescored 444 reported 444 | disagreements 0
+checks passed: 264 of 264; failures: none
+responses re-scored: 10552; label disagreements: 1 [('a11_h2_llama_instruct_gsm8k_p512_k1_e2_s17_v1_greedy_v1', ('gsm8k/test/0919', '240 - 150', '90', 'math_verify_fallback'))]
+
+== 2. Twelve-cell table (my scoring), accuracy % ==
+  arm | 3e-06 | 1e-05 | 3e-05
+  L   | 49.51 (653) | 45.79 (604) | 29.34 (387)
+  P   | 53.90 (711) | 51.40 (678) | 42.30 (558)
+  K8  | 55.12 (727) | 45.64 (602) | 28.43 (375)
+  R   | 47.61 (628) | 33.66 (444) | 18.04 (238)
+execution-side per-cell correct counts equal mine: False | keys seen: ['3e-06', '1e-05', '3e-05']
+
+== 3. Same-rate contrasts (pp, 95% interval) ==
+  3e-06  P  - L    +4.40 [ +1.67,  +7.13]  execution side equal: True
+  3e-06  P  - K8   -1.21 [ -3.71,  +1.36]  execution side equal: True
+  3e-06  P  - R    +6.29 [ +3.56,  +9.02]  execution side equal: True
+  3e-06  L  - R    +1.90 [ -0.76,  +4.62]  execution side equal: True
+  3e-06  K8 - R    +7.51 [ +4.78, +10.31]  execution side equal: True
+  1e-05  P  - L    +5.61 [ +2.88,  +8.42]  execution side equal: False
+  1e-05  P  - K8   +5.76 [ +3.03,  +8.57]  execution side equal: True
+  1e-05  P  - R   +17.74 [+14.86, +20.55]  execution side equal: True
+  1e-05  L  - R   +12.13 [ +9.40, +14.86]  execution side equal: False
+  1e-05  K8 - R   +11.98 [ +9.17, +14.78]  execution side equal: True
+  3e-05  P  - L   +12.96 [+10.16, +15.77]  execution side equal: True
+  3e-05  P  - K8  +13.87 [+11.14, +16.68]  execution side equal: True
+  3e-05  P  - R   +24.26 [+21.53, +26.99]  execution side equal: True
+  3e-05  L  - R   +11.30 [ +8.72, +13.87]  execution side equal: True
+  3e-05  K8 - R   +10.39 [ +7.81, +12.89]  execution side equal: True
+
+== 4. Cross-fitted learning-rate selection (odd / even positions; ties to the smaller rate) ==
+  L   selected on odd -> even: 3e-06; on even -> odd: 3e-06; cross-fitted accuracy 49.51%; full-test best 3e-06; execution side equal: True
+  P   selected on odd -> even: 3e-06; on even -> odd: 3e-06; cross-fitted accuracy 53.90%; full-test best 3e-06; execution side equal: True
+  K8  selected on odd -> even: 3e-06; on even -> odd: 3e-06; cross-fitted accuracy 55.12%; full-test best 3e-06; execution side equal: True
+  R   selected on odd -> even: 3e-06; on even -> odd: 3e-06; cross-fitted accuracy 47.61%; full-test best 3e-06; execution side equal: True
+  cross-fitted P  - L    +4.40 [ +1.67,  +7.13]  noticeable: True  inside +-3: False  execution side equal: True
+  cross-fitted P  - K8   -1.21 [ -3.71,  +1.36]  noticeable: False  inside +-3: False  execution side equal: True
+  cross-fitted P  - R    +6.29 [ +3.56,  +9.02]  noticeable: True  inside +-3: False  execution side equal: True
+  cross-fitted L  - R    +1.90 [ -0.76,  +4.62]  noticeable: False  inside +-3: False  execution side equal: True
+  cross-fitted K8 - R    +7.51 [ +4.78, +10.31]  noticeable: True  inside +-3: False  execution side equal: True
+
+== 5. A800 minus original platform at 1e-5 (same data, same seed) ==
+  L   A800 45.79  original 47.08  diff -1.29 [-2.73, +0.15]  changed questions 93  execution side equal: False
+  P   A800 51.40  original 51.71  diff -0.30 [-2.20, +1.59]  changed questions 168  execution side equal: True
+  K8  A800 45.64  original 45.79  diff -0.15 [-1.97, +1.67]  changed questions 150  execution side equal: True
+  R   A800 33.66  original 35.94  diff -2.27 [-4.85, +0.23]  changed questions 298  execution side equal: True
+
+== 6. Registered predictions (Addendum 4) ==
+  mine: {'H2-a': False, 'H2-b': False, 'H2-c': True, 'H2-d': True, 'H2-e': False} | execution side: {'H2-a': False, 'H2-b': False, 'H2-c': True, 'H2-d': True, 'H2-e': False} | equal: True
+
+== 7. Descriptive: termination and output length per cell ==
+  L   3e-06  at limit  12  no box  18  accuracy among finished 49.96%  mean tokens 188
+  L   1e-05  at limit   7  no box   9  accuracy among finished 46.04%  mean tokens 172
+  L   3e-05  at limit   1  no box   5  accuracy among finished 29.36%  mean tokens 150
+  P   3e-06  at limit  21  no box  22  accuracy among finished 54.78%  mean tokens 213
+  P   1e-05  at limit   4  no box   4  accuracy among finished 51.56%  mean tokens 159
+  P   3e-05  at limit   2  no box   2  accuracy among finished 42.37%  mean tokens 150
+  K8  3e-06  at limit  20  no box  20  accuracy among finished 55.97%  mean tokens 210
+  K8  1e-05  at limit  13  no box  12  accuracy among finished 46.09%  mean tokens 187
+  K8  3e-05  at limit   3  no box   3  accuracy among finished 28.50%  mean tokens 153
+  R   3e-06  at limit   8  no box  13  accuracy among finished 47.90%  mean tokens 176
+  R   1e-05  at limit   3  no box   8  accuracy among finished 33.74%  mean tokens 148
+  R   3e-05  at limit   2  no box   5  accuracy among finished 18.07%  mean tokens 137
+
+== 8. Same-platform E1 comparisons with the H2 endpoints at 1e-5 ==
+   1 epochs  572/1319 43.37%  minus 2 epochs -2.43 [-5.08, +0.23]
+   4 epochs  577/1319 43.75%  minus 2 epochs -2.05 [-4.70, +0.68]
+   8 epochs  519/1319 39.35%  minus 2 epochs -6.44 [-9.17, -3.71]
+  16 epochs  444/1319 33.66%  minus 2 epochs -12.13 [-14.86, -9.40]
+  equal budget  2048 problems 46.85%  minus preceding -4.55 [-7.43, -1.74]
+  equal budget  1024 problems 41.39%  minus preceding -5.46 [-8.34, -2.58]
+  equal budget   512 problems 33.66%  minus preceding -7.73 [-10.46, -5.00]
+  (2048,1,4) - L  +1.06 [-1.74, +3.87]
+  E1 R' - H2 R   +1.44 [-1.29, +4.09]
+  execution side keys: {'anchor_archive_sha256': '...', 'fixed_512_epochs_accuracy_pct': '...', 'epoch_minus_two': '...', 'p2048_k1_e4_minus_L': '...', 'R_prime_minus_H2_R': '...', 'equal_budget_accuracy_pct': '...', 'consecutive_equal_budget_changes': '...', 'E1-a': True, 'E1-b': True, 'E1-c': True}
+  execution side epoch table: {"1": 43.366186504927974, "2": 45.86808188021228, "4": 43.745261561789235, "8": 39.34799090219864, "16": 33.661865049279754}
+  execution side equal budget: [51.40257771038666, 46.85367702805156, 41.394996209249435, 33.661865049279754]
