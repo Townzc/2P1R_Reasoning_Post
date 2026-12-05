@@ -1,0 +1,148 @@
+{
+ "checks": [
+  {
+   "check": "72 registered arms with unique names, all GSM8K, device 0, no loss-curve flag",
+   "passed": true
+  },
+  {
+   "check": "every (arm, seed) cell, its disposition and its sampling scope equal the protocol table",
+   "passed": true
+  },
+  {
+   "check": "52 new unconditional fits, 24 conditional slots, 8 retained, 2 reused, 2 untuned",
+   "passed": true
+  },
+  {
+   "check": "30 unconditional sampled endpoints (24 H3, 2 U1, 4 T1) and 8 conditional ones",
+   "passed": true
+  },
+  {
+   "check": "new names do not collide with earlier arms; earlier arms keep their count",
+   "passed": true
+  },
+  {
+   "check": "grid functions outside the declared diff are unchanged (AST-identical)",
+   "passed": true
+  },
+  {
+   "check": "train / greedy / sampled routes are admitted exactly for the registered cells (72 arms x 2 seeds x 3 phases)",
+   "passed": true
+  },
+  {
+   "check": "the entry pins the generation transport accepted earlier",
+   "passed": true
+  },
+  {
+   "check": "through the real argument parser: seed 29 only for H3 arms, --sampled only inside the sampling scope and never for earlier arms",
+   "passed": true
+  },
+  {
+   "check": "seven hashes in the code equal the seven in the protocol text",
+   "passed": true
+  },
+  {
+   "check": "each registered hash is the training file inside a published archive of that shape",
+   "passed": true
+  },
+  {
+   "check": "problem order: every file uses the first P problems of the 4,096-problem order",
+   "passed": true
+  },
+  {
+   "check": "row counts: P x K rows, exactly K per problem, rows of a problem contiguous",
+   "passed": true
+  },
+  {
+   "check": "nesting: the single-solution files are prefixes of one another",
+   "passed": true
+  },
+  {
+   "check": "nesting: first solution of K8, K4 and K2 rows is the single-solution row of that problem",
+   "passed": true
+  },
+  {
+   "check": "nesting: first two solutions of K4 equal K2 on the first 1,024 problems; first four of K8 equal K4 on the first 512",
+   "passed": true
+  },
+  {
+   "check": "no row above the 4,096-token limit for either tokenizer family",
+   "passed": true
+  },
+  {
+   "check": "the 12 main-grid recipe archives (three students x L, P, K8, R) carry the same four training files",
+   "passed": true
+  },
+  {
+   "check": "every pinned archive hash in SOURCES.json equals the published file",
+   "passed": true
+  },
+  {
+   "check": "host data receipt lists the same seven files (hash, bytes, rows)",
+   "passed": true
+  },
+  {
+   "check": "the data binding accepts the seven files and refuses a one-bit change",
+   "passed": true
+  },
+  {
+   "check": "my 88 check rows, regenerated from published archives, equal the published CHECKS.json rows",
+   "passed": true
+  },
+  {
+   "check": "each requested recipe differs from the original recipe of the same student and shape only in learning rate (and the two seed fields for seed 29)",
+   "passed": true
+  },
+  {
+   "check": "doses: L has 128 updates, every other trained shape 1,024; reference archives have the same shape and file",
+   "passed": true
+  },
+  {
+   "check": "against the H2 run the only differences are the two seed fields and the dataset label",
+   "passed": true
+  },
+  {
+   "check": "38 sampled requests; each differs from its greedy request only in temperature (0.7) and draws (8)",
+   "passed": true
+  },
+  {
+   "check": "each sampled request equals the configuration recorded in a published V1 packet of the same template family, apart from the model identity fields; same template bytes",
+   "passed": true
+  },
+  {
+   "check": "seed rule, draw generation, per-question scoring and the evaluate wrapper are unchanged from the reviewed V1 worker",
+   "passed": true
+  },
+  {
+   "check": "draw seeds are 20261203 + 8 x position + draw, all distinct over 1,319 x 8",
+   "passed": true
+  },
+  {
+   "check": "same seed rule string as the published V1 packets",
+   "passed": true
+  },
+  {
+   "check": "H3 opens 3e-7 only when 1e-6 is strictly above 3e-6; H4 opens 3e-7 or 1e-4 only on a strict maximum at that edge (all small cases)",
+   "passed": true
+  },
+  {
+   "check": "replay of the twelve H1/H2 endpoints equals the published H2 analysis and the packet copy",
+   "passed": true
+  },
+  {
+   "check": "all 24 predictions: the reviewed analysis and my separate implementation agree on every synthetic scenario",
+   "passed": true
+  },
+  {
+   "check": "cross-fitted contrasts (points, intervals, classes) agree to 1e-9 for the pooled anchor (greedy and sampled) and both single-seed students",
+   "passed": true
+  },
+  {
+   "check": "odd / even and whole-test selections agree for every arm",
+   "passed": true
+  },
+  {
+   "check": "a missing registered endpoint leaves the dependent results pending instead of dropping the rate",
+   "passed": true
+  }
+ ]
+}
