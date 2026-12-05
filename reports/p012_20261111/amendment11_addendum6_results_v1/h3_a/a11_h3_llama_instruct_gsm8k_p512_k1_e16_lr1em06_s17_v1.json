@@ -1,0 +1,155 @@
+{
+  "arm": "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06",
+  "seed": 17,
+  "attempt": 1,
+  "mode": "train",
+  "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+  "review": "17efc04d7d5b019ca2dde92f6f34d5a7a7130781",
+  "native_evidence_sha256": {
+    "greedy": "80957706f347b38825468d5d9f3db244cdf3b8acb9255e74f40967fd0d96816a",
+    "sampled": "d7d56a359a453aa920f577db06a54313fb283ccee79ffc21b50dafacd5f62270"
+  },
+  "train_run_id": "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1",
+  "checkpoint_manifest_sha256": "d70a2c81248bd380cb94f261431cefddb78c612fbfd8681fe9cfce4ccb2b73a7",
+  "phase_records": {
+    "train": {
+      "phase": "train",
+      "arm": "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06",
+      "seed": 17,
+      "attempt": 1,
+      "eval_attempt": 1,
+      "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "started_utc": "2026-12-05T05:27:39.617762+00:00",
+      "completed_utc": "2026-12-05T05:34:09.712328+00:00",
+      "returncode": 0,
+      "training_free_before_bytes": 8281300992,
+      "evaluation_free_before_bytes": 33013719040,
+      "first_loss": 0.5956,
+      "smoke": {
+        "expected": 0.5956,
+        "observed": 0.5956,
+        "tolerance": 0.0002,
+        "pass": true
+      }
+    },
+    "greedy": {
+      "phase": "greedy",
+      "arm": "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06",
+      "seed": 17,
+      "attempt": 1,
+      "eval_attempt": 1,
+      "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "started_utc": "2026-12-05T05:34:15.971923+00:00",
+      "completed_utc": "2026-12-05T05:35:22.488436+00:00",
+      "returncode": 0,
+      "training_free_before_bytes": 3319169024,
+      "evaluation_free_before_bytes": 33013698560
+    },
+    "sampled": {
+      "phase": "sampled",
+      "arm": "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06",
+      "seed": 17,
+      "attempt": 1,
+      "eval_attempt": 1,
+      "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "started_utc": "2026-12-05T05:35:25.846610+00:00",
+      "completed_utc": "2026-12-05T05:39:38.917357+00:00",
+      "returncode": 0,
+      "training_free_before_bytes": 3319169024,
+      "evaluation_free_before_bytes": 33008177152
+    }
+  },
+  "results": {
+    "greedy": {
+      "all": {
+        "responses": 1319,
+        "correct": 567,
+        "accuracy": 0.42987111448066717,
+        "length_cap_count": 9,
+        "length_cap_rate": 0.006823351023502654,
+        "loop_count": 4,
+        "capped_loop_count": 4,
+        "normally_terminated_count": 1310,
+        "normally_terminated_correct": 567,
+        "normally_terminated_accuracy": 0.43282442748091604
+      },
+      "math500": null,
+      "primary_accuracy": 0.42987111448066717,
+      "arm": "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06",
+      "git": {
+        "P012_CODE_COMMIT": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_head": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_status_porcelain": ""
+      },
+      "evaluation_wall_seconds_including_scoring": 65.749665312469,
+      "train": {
+        "phase": "training",
+        "gpu": "GPU-1",
+        "device_index": 0,
+        "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+        "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+        "code_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "success": true,
+        "wall_seconds": 362.53794016316533,
+        "peak_gpu_memory_MiB_sampled": 37407,
+        "sample_interval_ms": 200,
+        "samples": 1789
+      },
+      "generation": {
+        "phase": "generation",
+        "gpu": "GPU-1",
+        "device_index": 0,
+        "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+        "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+        "code_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "success": true,
+        "wall_seconds": 63.05222997441888,
+        "peak_gpu_memory_MiB_sampled": 69985,
+        "sample_interval_ms": 200,
+        "samples": 315
+      }
+    },
+    "sampled": {
+      "arm": "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06",
+      "git": {
+        "P012_CODE_COMMIT": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_head": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_status_porcelain": ""
+      },
+      "primary_metric": "mean_question_correct_fraction",
+      "primary_accuracy": 0.4060841546626232,
+      "questions": 1319,
+      "responses": 10552,
+      "draws_per_question": 8,
+      "mean_output_tokens": 185.45451099317665,
+      "evaluation_wall_seconds_including_scoring": 250.82314825430512,
+      "generation": {
+        "phase": "generation",
+        "gpu": "GPU-1",
+        "device_index": 0,
+        "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+        "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+        "code_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "success": true,
+        "wall_seconds": 241.76820427179337,
+        "peak_gpu_memory_MiB_sampled": 69987,
+        "sample_interval_ms": 200,
+        "samples": 1207
+      },
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw"
+    }
+  },
+  "file_sha256": {
+    "routing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_train_v1.json": "3c16436b1e2132d022d650884e8a9e6bcb8543219bf14b25b4b2f44547798af5",
+    "routing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_train_v1.stderr": "654809716b0bcf76a200bdf9daaf385052761aefb7fa1c05eb0b2b210077630f",
+    "timing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_train_v1.json": "030c777e3221d82f12db861b0079139dfeadfd30a72ed63be726f2a5cfc9f8da",
+    "routing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_greedy_v1.json": "b03e7ab02a951a398f6f5a1701af4af56dad3e7203e45de575ffea775f2d8565",
+    "routing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_greedy_v1.stderr": "c4602ef528d87ae99bf6eab62ce56587b81d48c0e1524f58e58651a791994d2b",
+    "timing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_greedy_v1.json": "87f826ced4ef243dafd016c3374bc8759046363f89ce10fcabe2b1fe4bac018f",
+    "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_greedy_v1.zip": "80957706f347b38825468d5d9f3db244cdf3b8acb9255e74f40967fd0d96816a",
+    "routing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_sampled_v1.json": "fc7df35870279678a180bb0b2415753b73170b98f79536f9b77d0711daae6f81",
+    "routing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_sampled_v1.stderr": "6519a3d6a9e304067340dc15b1766af653fdc6fc611db1190349e95d5cd97845",
+    "timing/h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_sampled_v1.json": "1ec79e5786da08907af27dc721ee190e61b6aae22b36a9e177ec74ba23281d90",
+    "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1_sampled_v1.zip": "d7d56a359a453aa920f577db06a54313fb283ccee79ffc21b50dafacd5f62270"
+  }
+}
