@@ -1,0 +1,52 @@
+{
+  "arm": "h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06",
+  "seed": 17,
+  "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+  "mode": "train",
+  "first_training_loss": 0.6894,
+  "smoke": {
+    "expected": 0.6894,
+    "observed": 0.6894,
+    "tolerance": 0.0002,
+    "pass": true
+  },
+  "metrics": {
+    "greedy": {
+      "responses": 1319,
+      "length_cap_count": 17,
+      "no_boxed_answer_count": 19,
+      "normally_ended": 1302,
+      "normally_ended_correct": 713,
+      "normally_ended_accuracy_pct": 54.76190476190476,
+      "mean_output_tokens": 200.855193328279,
+      "last_64_optimizer_steps_mean_loss": 0.2797734375,
+      "questions": 1319,
+      "correct": 713,
+      "accuracy_pct": 54.05610310841546
+    },
+    "sampled": {
+      "responses": 10552,
+      "length_cap_count": 54,
+      "no_boxed_answer_count": 110,
+      "normally_ended": 10498,
+      "normally_ended_correct": 5280,
+      "normally_ended_accuracy_pct": 50.29529434177939,
+      "mean_output_tokens": 175.22687642153147,
+      "last_64_optimizer_steps_mean_loss": 0.2797734375,
+      "questions": 1319,
+      "draws_per_question": 8,
+      "correct": 5280,
+      "accuracy_pct": 50.03790750568613
+    }
+  },
+  "evidence": {
+    "greedy": {
+      "archive": "h3_a/a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s17_v1_greedy_v1.zip",
+      "sha256": "6ac4770a3ff148a66a64f8140b1a7a387fa1dd21eeb6acd3c5bf15a2423c4b00"
+    },
+    "sampled": {
+      "archive": "h3_a/a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s17_v1_sampled_v1.zip",
+      "sha256": "3adfb07166a2277f6478c173852c35becbf171c3ebddb5a150bb82ae8b758f57"
+    }
+  }
+}
