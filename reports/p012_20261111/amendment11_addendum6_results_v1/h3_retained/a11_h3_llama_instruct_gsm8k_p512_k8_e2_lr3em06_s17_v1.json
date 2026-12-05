@@ -1,0 +1,65 @@
+{
+  "arm": "h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06",
+  "seed": 17,
+  "attempt": 1,
+  "mode": "retained_h1_h2",
+  "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+  "review": "17efc04d7d5b019ca2dde92f6f34d5a7a7130781",
+  "native_evidence_sha256": {
+    "sampled": "d7bc1aa8cbc5c96a548b45ab152e98b5eabfe94709ad57d191d486910e25400f"
+  },
+  "train_run_id": "a11_h2_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1",
+  "checkpoint_manifest_sha256": "9a218ca6fd014f9fc5eee72f556dc373d575913aab5b18751183573b0665339f",
+  "phase_records": {
+    "sampled": {
+      "phase": "sampled",
+      "arm": "h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06",
+      "seed": 17,
+      "attempt": 1,
+      "eval_attempt": 1,
+      "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+      "started_utc": "2026-12-05T08:49:57.274474+00:00",
+      "completed_utc": "2026-12-05T08:56:01.669978+00:00",
+      "returncode": 0,
+      "training_free_before_bytes": 17844363264,
+      "evaluation_free_before_bytes": 32219795456
+    }
+  },
+  "results": {
+    "sampled": {
+      "arm": "h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06",
+      "git": {
+        "P012_CODE_COMMIT": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_head": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "git_status_porcelain": ""
+      },
+      "primary_metric": "mean_question_correct_fraction",
+      "primary_accuracy": 0.5144048521607278,
+      "questions": 1319,
+      "responses": 10552,
+      "draws_per_question": 8,
+      "mean_output_tokens": 167.72033737680061,
+      "evaluation_wall_seconds_including_scoring": 362.23549472913146,
+      "generation": {
+        "phase": "generation",
+        "gpu": "GPU-1",
+        "device_index": 0,
+        "hardware": "GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b, NVIDIA A800-SXM4-80GB, 81920 MiB, 580.126.09",
+        "python": "3.11.14 (main, Oct 31 2025, 23:04:14) [Clang 21.1.4 ]",
+        "code_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+        "success": true,
+        "wall_seconds": 354.6581237912178,
+        "peak_gpu_memory_MiB_sampled": 69987,
+        "sample_interval_ms": 200,
+        "samples": 1771
+      },
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw"
+    }
+  },
+  "file_sha256": {
+    "routing/h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1_sampled_v1.json": "8f26ee8f9ab97cdbe59b2e0f676398b32a245823a803fff94a04c0b51f250f92",
+    "routing/h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1_sampled_v1.stderr": "8b1f0f60da6da89ae7b0e1c4d68146f380074b3703464e979381c2ca4e1f15f4",
+    "timing/h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1_sampled_v1.json": "ca5dec04c09b089f54b1b99291b3f9c9107496af65dfca21cc7d970ced44351e",
+    "a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1_sampled_v1.zip": "d7bc1aa8cbc5c96a548b45ab152e98b5eabfe94709ad57d191d486910e25400f"
+  }
+}
