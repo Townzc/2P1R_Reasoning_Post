@@ -2,6 +2,18 @@
 
 All blocks used the approved scientific commit `0b780449f8b186b219151d4c3ec4c64dadb51067`.
 
+The 66 endpoints comprise 54 new training runs, eight retained H1/H2 checkpoints, two untuned models and two reused B0 results. L used 512 questions with one solution each for two epochs. P used 4,096 questions with one solution each, and K8 used 512 questions with eight solutions each, both for two epochs. R repeated L's data for 16 epochs.
+
+## Findings
+
+On Llama Instruct, P and K8 were equivalent after cross-fitted learning-rate selection. Their paired 95% intervals fell inside the registered ±3 percentage-point band for both greedy and sampled accuracy. At a fixed learning rate of 1e-5, P exceeded K8 by 6.48 points in greedy accuracy (95% CI +4.36 to +8.57). Spending the same training budget on new questions also improved greedy accuracy over repeating the same questions. The cross-fitted P − R difference was +6.60 points (+4.51 to +8.72). L − R was indeterminate under greedy scoring and equivalent under sampling. At a fixed 1e-5, the greedy L − R difference reached +11.45 points (+9.36 to +13.53). [H3 results](h3_retained/README.md)
+
+On the other two models, P exceeded K8 by 6.14 points for Llama base and 3.56 points for Qwen Instruct. Both differences reached the single-seed threshold. The two Instruct models therefore gave different decisions for P − K8. On Qwen, P scored 73.46% and K8 scored 69.90% after cross-fitting. K8's odd-question fold selected 1e-6 and its even-question fold selected 3e-6. Each H4 model used seed 17. [Llama base](h4_a/README.md) · [Qwen Instruct](h4_b/README.md)
+
+The untuned greedy baselines were 4.62% for Llama Instruct and 59.44% for Qwen Instruct. Training L at 3e-6 raised Llama Instruct by 44.88 points (+42.00 to +47.76). For T1, the four two-epoch allocations scored 53.90–55.12% at 3e-6. At 1e-5, the 1,024-question, four-solution allocation exceeded K8 by 6.82 points (+4.17 to +9.63). At 3e-6, P exceeded the 1,024-question, one-solution, eight-epoch allocation by 8.72 points (+5.99 to +11.37). T1 used seed 17. [Untuned models](u1/README.md) · [T1 results](t1/README.md)
+
+Only H3 P triggered the lower learning rate of 3e-7, for both seeds. All eight H4 boundary decisions closed within the original four-rate grid. [H3 decisions](h3_x/README.md) · [Llama base decisions](h4_a_x/README.md) · [Qwen decisions](h4_b_x/README.md)
+
 ## Cross-fitted comparisons
 
 Differences use opposite-fold learning rate selection. Confidence intervals use 10,000 paired resamples of the 1,319 questions.
@@ -54,5 +66,7 @@ Differences use opposite-fold learning rate selection. Confidence intervals use 
 | [H4-B boundary](h4_b_x/README.md) | 0 |
 
 The evidence index contains 56 new greedy evaluations and 32 sampled evaluations. The final reconciliation binds 62 checkpoint retirements to their evidence releases.
+
+A separate CPU pass matched all 411,528 new question/draw records to their labels and checked accuracy, length caps, normal endings and mean output length. Replaying the frozen analysis reproduced the published JSON byte for byte. The A800 rehashed all 88 native archives before shutdown. [Final verification and power state](FINAL_VERIFICATION.json) · [Native archive and volume checks](CLOSEOUT_STORAGE.json)
 
 [Full analysis](ANALYSIS.json) · [Prediction decisions](PREDICTIONS.json) · [Evidence index](INDEX.json) · [Closeout](CLOSEOUT.json)
