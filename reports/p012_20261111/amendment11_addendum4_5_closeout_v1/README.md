@@ -25,3 +25,5 @@ The AutoDL instance console showed the A800 powered off at the observation recor
 The provider console showed 74.03% of the system disk and 91.55% of the data disk in use.
 
 The return directory displayed the uploaded public ACK. The Jupyter connection closed before the separate native shutdown-request file could be retrieved. The power verification records the provider console observation.
+
+After the owner restarted the instance on December 4, the original request was recovered. The host requested shutdown at 08:35:18 PST, 25.494 seconds before the console observation. It recorded an empty GPU process list and confirmed the public ACK. The hashes match the previously published capture of 39 endpoints, the ACK and all 15 individual P1 retirement receipts. [Original shutdown request](A11_ADD4_SHUTDOWN_REQUEST.json).
