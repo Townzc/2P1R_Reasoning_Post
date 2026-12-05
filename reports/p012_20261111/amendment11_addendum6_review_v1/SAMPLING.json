@@ -1,0 +1,3867 @@
+{
+  "implementation": {
+    "v1_science": "7351c9bb",
+    "identical_source_sha256": {
+      "sampled_config": "cabc32f4d8a047e94126f0f7b9f139f0bc72b3402492401315fd5eb3e21bd4f6",
+      "sample_seed": "b5f02653bcdce6977278292f6dc45a69e02b07e6b01f81d8718f290d061a608e",
+      "generate_draws": "6de89296d61da941f4b3f5398f7a301cb2a6f61ac44f87c4be7c8a5f3fc52524",
+      "question_scores": "7c3a735115a9685f3fa840c0ebd07000f80e40a78546a492924a2f7e0d7a2bb0"
+    },
+    "per_request_sampling_params_in_both": {
+      "n": "1",
+      "temperature": "config.temperature",
+      "top_p": "config.top_p",
+      "top_k": "config.top_k",
+      "max_tokens": "config.max_tokens",
+      "seed": "seed",
+      "stop": "list(config.stop_strings) or None",
+      "stop_token_ids": "sorted(stop_ids)",
+      "ignore_eos": "False",
+      "include_stop_str_in_output": "False"
+    },
+    "engine_arguments": {
+      "model": {
+        "v1": "config.model",
+        "addendum6": "weights"
+      },
+      "revision": {
+        "v1": "None",
+        "addendum6": "None"
+      },
+      "tokenizer_revision": {
+        "v1": "None",
+        "addendum6": "None"
+      },
+      "dtype": {
+        "v1": "config.dtype",
+        "addendum6": "config.dtype"
+      },
+      "generation_config": {
+        "v1": "'vllm'",
+        "addendum6": "'vllm'"
+      },
+      "max_model_len": {
+        "v1": "config.max_model_len",
+        "addendum6": "config.max_model_len"
+      },
+      "trust_remote_code": {
+        "v1": "False",
+        "addendum6": "False"
+      },
+      "gpu_memory_utilization": {
+        "v1": "0.85",
+        "addendum6": "0.85"
+      },
+      "seed": {
+        "v1": "config.seed",
+        "addendum6": "config.seed"
+      }
+    }
+  },
+  "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+  "question_draw_seeds": 10552,
+  "ordered_seed_sha256": "37c3d7b6e49d0637a73978de8850110e715e96b73af5e4e9fce9f39e2ce99cd6",
+  "sampler": "experiments.p012.a11_v1.generate_draws",
+  "requests": {
+    "u1_llama_instruct_gsm8k_base_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "meta-llama/Llama-3.2-1B-Instruct",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": null,
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": null,
+          "equal": false
+        }
+      }
+    },
+    "u1_qwen_instruct_gsm8k_base_s17": {
+      "v1_reference": "b0_l",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_b0_gsm8k_l_s17_v1",
+          "addendum6": "Qwen/Qwen2.5-1.5B-Instruct",
+          "equal": false
+        },
+        "revision": {
+          "v1": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+          "addendum6": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+          "equal": true
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "qwen",
+          "addendum6": "qwen",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/qwen.jinja",
+          "addendum6": "templates/qwen.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_b0_gsm8k_l_s17_v1",
+          "addendum6": null,
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "e9d5b223b21e0338e994adbee93c164d86c30b8996cced5041c0b28e4160de7e",
+          "addendum6": null,
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_lr1em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr1em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr1em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_lr1em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr1em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr1em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h2_llama_instruct_gsm8k_p512_k1_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h2_llama_instruct_gsm8k_p512_k1_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "a24b402a602e783f2ff78ec8a5dc214e71e6520e0e3a6eab451c1942f93e3b6d",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_lr3em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr3em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr3em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h2_llama_instruct_gsm8k_p512_k1_e2_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h2_llama_instruct_gsm8k_p512_k1_e2_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "8420c249539dc6f22f78062fc8ca805e4dcaaf5e47d76a4d6370c2547ceb2173",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e2_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e2_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_lr3em07_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr3em07_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr3em07_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e2_lr3em07_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr3em07_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e2_lr3em07_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_lr1em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr1em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr1em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_lr1em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr1em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr1em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h1_llama_instruct_gsm8k_p4096_k1_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h1_llama_instruct_gsm8k_p4096_k1_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0d6e3a234e5ef9d92de88a909588e5c20f857b1ca181fdec08a282752c51aa8e",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h2_llama_instruct_gsm8k_p4096_k1_e2_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h2_llama_instruct_gsm8k_p4096_k1_e2_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "769424c1cef1407ff226f5c9572c5b9f5f61e5b484d29334dabd982853909a99",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p4096_k1_e2_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p4096_k1_e2_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em07_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em07_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em07_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em07_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em07_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p4096_k1_e2_lr3em07_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr1em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h2_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h2_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "9a218ca6fd014f9fc5eee72f556dc373d575913aab5b18751183573b0665339f",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr3em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h2_llama_instruct_gsm8k_p512_k8_e2_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h2_llama_instruct_gsm8k_p512_k8_e2_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "7472fd5c54adead333d024d60a106016168f7d82d43e455bb477229bb40f5cd0",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k8_e2_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k8_e2_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_lr3em07_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr3em07_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr3em07_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k8_e2_lr3em07_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr3em07_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k8_e2_lr3em07_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr1em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h1_llama_instruct_gsm8k_p512_k1_e16_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h1_llama_instruct_gsm8k_p512_k1_e16_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "3c5b9ab78323299f9622504e16c82c004431d78b3798511817dbad6c4f2c83f5",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_lr3em06_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr3em06_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr3em06_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h2_llama_instruct_gsm8k_p512_k1_e16_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h2_llama_instruct_gsm8k_p512_k1_e16_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "d1df16fbb034c600b88e9dfe58458143933a3ceb5eb590c930f90a2a56f25fb9",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e16_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e16_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_lr3em07_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr3em07_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr3em07_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "h3_llama_instruct_gsm8k_p512_k1_e16_lr3em07_s29": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr3em07_s29_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_h3_llama_instruct_gsm8k_p512_k1_e16_lr3em07_s29_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "t1_llama_instruct_gsm8k_p2048_k2_e2_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_t1_llama_instruct_gsm8k_p2048_k2_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_t1_llama_instruct_gsm8k_p2048_k2_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "t1_llama_instruct_gsm8k_p1024_k4_e2_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_t1_llama_instruct_gsm8k_p1024_k4_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_t1_llama_instruct_gsm8k_p1024_k4_e2_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "t1_llama_instruct_gsm8k_p2048_k1_e4_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_t1_llama_instruct_gsm8k_p2048_k1_e4_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_t1_llama_instruct_gsm8k_p2048_k1_e4_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    },
+    "t1_llama_instruct_gsm8k_p1024_k1_e8_lr3em06_s17": {
+      "v1_reference": "d_g1_512_s17",
+      "fields": {
+        "model": {
+          "v1": "checkpoint:a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "checkpoint:a11_t1_llama_instruct_gsm8k_p1024_k1_e8_lr3em06_s17_v1",
+          "equal": false
+        },
+        "revision": {
+          "v1": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+          "addendum6": "9213176726f574b556790deb65791e0c5aa438b6",
+          "equal": false
+        },
+        "protocol": {
+          "v1": "omi2",
+          "addendum6": "omi2",
+          "equal": true
+        },
+        "task": {
+          "v1": "gsm8k",
+          "addendum6": "gsm8k",
+          "equal": true
+        },
+        "template_family": {
+          "v1": "llama3",
+          "addendum6": "llama3",
+          "equal": true
+        },
+        "max_tokens": {
+          "v1": 4096,
+          "addendum6": 4096,
+          "equal": true
+        },
+        "max_model_len": {
+          "v1": 8192,
+          "addendum6": 8192,
+          "equal": true
+        },
+        "temperature": {
+          "v1": 0.7,
+          "addendum6": 0.7,
+          "equal": true
+        },
+        "top_p": {
+          "v1": 1.0,
+          "addendum6": 1.0,
+          "equal": true
+        },
+        "top_k": {
+          "v1": -1,
+          "addendum6": -1,
+          "equal": true
+        },
+        "dtype": {
+          "v1": "bfloat16",
+          "addendum6": "bfloat16",
+          "equal": true
+        },
+        "n": {
+          "v1": 8,
+          "addendum6": 8,
+          "equal": true
+        },
+        "seed": {
+          "v1": 17,
+          "addendum6": 17,
+          "equal": true
+        },
+        "batch_size": {
+          "v1": 1319,
+          "addendum6": 1319,
+          "equal": true
+        },
+        "apply_chat_template": {
+          "v1": true,
+          "addendum6": true,
+          "equal": true
+        },
+        "chat_template_file": {
+          "v1": "templates/llama3.jinja",
+          "addendum6": "templates/llama3.jinja",
+          "equal": true
+        },
+        "stop_strings": {
+          "v1": [],
+          "addendum6": [],
+          "equal": true
+        },
+        "training_run_id": {
+          "v1": "a11_d_g1_llama_base_gsm8k_p512_k1_e2_s17_v1",
+          "addendum6": "a11_t1_llama_instruct_gsm8k_p1024_k1_e8_lr3em06_s17_v1",
+          "equal": false
+        },
+        "checkpoint_manifest_sha256": {
+          "v1": "eb52607afeb0e506fd15df4ab4632bcc08cc44ebb6deb4d615d560dec4c0508f",
+          "addendum6": "0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": false
+        }
+      }
+    }
+  }
+}

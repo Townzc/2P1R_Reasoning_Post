@@ -74,6 +74,34 @@ def generate_draws(config, rows, prompts, engine, make_params, termination, outp
             timing.flush()
 
 
+def sampling_weights(config, spec):
+    if config.training_run_id is None:
+        from huggingface_hub import snapshot_download
+        from .a11_grid import Arm, MODEL_IDS, model_spec
+        from .local_b0 import ROOT
+
+        models = [m for m in ("llama_instruct", "qwen_instruct") if MODEL_IDS[m] == config.model]
+        if len(models) != 1 or config.task != "gsm8k" or config.checkpoint_manifest_sha256 is not None:
+            raise ValueError("Unregistered untuned sampling request")
+        arm = Arm("u1", models[0], config.task)
+        model = model_spec(arm)
+        if model["revision"] != config.revision or arm.family != config.template_family:
+            raise ValueError("Untuned revision or template differs")
+        snapshot = Path(snapshot_download(config.model, revision=config.revision,
+                                          cache_dir=str(ROOT / "hf"), local_files_only=True))
+        for f in model["files"]:
+            path = snapshot / f["path"]
+            if path.stat().st_size != f["bytes"] or sha256_file(path) != f["sha256"]:
+                raise ValueError("Untuned snapshot file differs")
+        return str(snapshot), {"checkpoint_manifest_sha256": None, "repo": config.model,
+                               "initialization_revision": config.revision, "files": model["files"]}
+    checkpoint = verify_checkpoint(config.model, config.training_run_id, config.checkpoint_manifest_sha256)
+    if (checkpoint["initialization_revision"] != config.revision
+            or checkpoint["training_manifest_sha256"] != spec["members_sha256"]["training/MANIFEST.json"]):
+        raise ValueError("Retained weights differ from the training cited in the greedy archive")
+    return config.model, checkpoint
+
+
 def run_worker(work):
     from transformers import GenerationConfig
     from vllm import LLM, SamplingParams
@@ -84,10 +112,7 @@ def run_worker(work):
     if json.loads((work / "config.json").read_bytes()) != cfg:
         raise ValueError("Sampled request differs from its frozen greedy reference")
     config = EvalConfig(**cfg)
-    checkpoint = verify_checkpoint(config.model, config.training_run_id, config.checkpoint_manifest_sha256)
-    if (checkpoint["initialization_revision"] != config.revision
-            or checkpoint["training_manifest_sha256"] != spec["members_sha256"]["training/MANIFEST.json"]):
-        raise ValueError("Retained weights differ from the training cited in the greedy archive")
+    weights, checkpoint = sampling_weights(config, spec)
     rows = [json.loads(line) for line in data.split(b"\n") if line]
     if (len(rows) != spec["questions"] or len({r["id"] for r in rows}) != len(rows)
             or config.batch_size < len(rows)):
@@ -95,12 +120,12 @@ def run_worker(work):
     output = work / "generation"
     output.mkdir(exist_ok=False)
     start = time.monotonic()
-    engine = LLM(model=config.model, revision=None, tokenizer_revision=None, dtype=config.dtype,
+    engine = LLM(model=weights, revision=None, tokenizer_revision=None, dtype=config.dtype,
                  generation_config="vllm", max_model_len=config.max_model_len, trust_remote_code=False,
                  gpu_memory_utilization=0.85, seed=config.seed)
     tokenizer = engine.get_tokenizer()
     tokenizer.chat_template = Path(config.chat_template_file).read_text()
-    eos = GenerationConfig.from_pretrained(config.model).eos_token_id
+    eos = GenerationConfig.from_pretrained(weights).eos_token_id
     termination = termination_tokens(tokenizer, eos, config.template_family)
     prompts = [{"prompt_token_ids": render_prompt_tokens(row, tokenizer, config)} for row in rows]
     if any(len(p["prompt_token_ids"]) + config.max_tokens > config.max_model_len for p in prompts):

@@ -15,6 +15,7 @@ import time
 import zipfile
 
 from . import a11_addendum4_data as add4
+from . import a11_addendum6 as add6
 from .a11_grid_data import checked, read, REDRAWS
 from .a11_logiqa import VERSIONS
 from .evaluation import EvalConfig, execution_commit, sha256_file
@@ -102,6 +103,7 @@ def arms():
     for p, k, e in ((512, 1, 2), (4096, 1, 2), (512, 8, 2), (512, 1, 16)):
         rates = (3e-6, 1e-5, 3e-5) if (p, e) == (512, 2) else (1e-5,)
         result.extend(Arm("h2", "llama_instruct", "gsm8k", p, k, e, lr=lr) for lr in rates)
+    result.extend(add6.registered(Arm))
     return {a.name: a for a in result}
 
 
@@ -115,6 +117,8 @@ def provenance():
 
 
 def dataspec(a, private, d0_sha):
+    if a.group in add6.GROUPS:
+        return add6.data.bound_data(private, a.p, a.k)
     if a.group == "b1":
         spec = read(REPORT / "amendment11_b1_v1/MANIFEST.json")["files"][str(a.p)]
         path = private / "b1" / a.datafile
@@ -249,23 +253,34 @@ def losses(state, weights):
     return result
 
 
+def arm_recipe(a, model, seed):
+    cell = SHAPES[a.p, a.k, a.e]
+    dataset = "trainrows"
+    if a.group in add6.GROUPS:
+        dataset = read(add6.REVIEW / "SOURCES.json")["training_recipes"][add6.recipe_key(a)]["dataset_name"]
+    config = training_config(
+        model["repo"], model["revision"], a.family, dataset, "inputs", "checkpoint", seed, cell
+    )
+    config["learning_rate"] = a.lr
+    return cell, config
+
+
 def train_arm(a, args, run, git_info):
     path, spec = dataspec(a, args.private, args.d0_stats_sha)
-    rows = [json.loads(line) for line in path.open()]
+    blob = path.read_bytes()
+    if hashlib.sha256(blob).hexdigest() != spec["sha256"]:
+        raise ValueError("Training bytes changed after the data check")
+    rows = [json.loads(line) for line in blob.splitlines()]
     if len(rows) != spec["rows"]:
         raise ValueError("Frozen dataset row count differs")
     model = model_spec(a)
-    cell = SHAPES[a.p, a.k, a.e]
-    config = training_config(
-        model["repo"], model["revision"], a.family, "trainrows", "inputs", "checkpoint", args.seed, cell
-    )
-    config["learning_rate"] = a.lr
+    cell, config = arm_recipe(a, model, args.seed)
     encode = lengths_and_encoder(a, model) if a.group == "b1" or a.loss_curve else None
     maximum = max((encode(r)[0] if a.group == "b1" else r["training_tokens"][a.family]) for r in rows)
     if maximum > 4096:
         raise ValueError("Frozen 4096-token limit exceeded")
     mapping = {
-        "trainrows": {"file_name": "examples.jsonl", "columns": {"prompt": "problem", "response": "solution"}}
+        config["dataset"]: {"file_name": "examples.jsonl", "columns": {"prompt": "problem", "response": "solution"}}
     }
     weights = None
     if a.loss_curve:
@@ -286,9 +301,12 @@ def train_arm(a, args, run, git_info):
         "versions": VERSIONS,
         "dose": grid_dose(cell),
         "length_report": {"maximum_full_tokens": maximum, "over_cutoff_rows": 0},
-        "dataset": dict(spec, name="trainrows", jsonl=path.read_text()),
+        "dataset": dict(spec, name=config["dataset"], jsonl=blob.decode("utf-8")),
     }
-    train(run, request, json.dumps(mapping).encode(), a.device, f"GPU-{a.device + 1}", spec["sha256"])
+    train_kwargs = {}
+    if a.group == "h4" and a.lr == add6.HIGH:
+        train_kwargs["watch_nonfinite"] = True
+    train(run, request, json.dumps(mapping).encode(), a.device, f"GPU-{a.device + 1}", spec["sha256"], **train_kwargs)
     save(
         run / "A11_BINDING.json",
         dict(git_info, arm=a.name, dataset_sha256=spec["sha256"], d0_stats_sha256=args.d0_stats_sha),
@@ -331,7 +349,7 @@ def eval_request(a, run, reference_root):
             training_run_id=run.name,
             checkpoint_manifest_sha256=sha256_file(run / "CHECKPOINT_FILES.json"),
         )
-    if a.group in {"p1", "h2", "v1"}:
+    if a.group in {"p1", "h2", "v1"} | add6.GROUPS:
         count = 1319 if a.task == "gsm8k" else 5000
         ids = [json.loads(row)["id"] for row in raw.split(b"\n") if row]
         if (len(ids) != count or len(set(ids)) != count or config["protocol"] != "omi2"
@@ -463,6 +481,7 @@ def main():
     p.add_argument("--private", type=Path, default=ROOT / "private")
     p.add_argument("--references", type=Path, default=REPORT)
     p.add_argument("--d0-stats-sha")
+    p.add_argument("--sampled", action="store_true", help="Use the Addendum 6 sampling scope for eval or check")
     p.add_argument(
         "--e1-one-epoch-updates",
         type=int,
@@ -476,6 +495,9 @@ def main():
         return
     if not args.arm:
         p.error("Choose a listed arm")
+    if args.sampled and (args.arm not in options or options[args.arm].group not in add6.GROUPS
+                         or args.phase not in ("eval", "check") or not add6.samples(options[args.arm])):
+        p.error("Sampling is limited to registered H3, U1 and 3e-6 T1 evaluations")
     if args.arm in sampled:
         if args.phase == "train" or args.seed != 17 or args.attempt != 1:
             p.error("V1 evaluates the named retained checkpoint only")
@@ -492,8 +514,13 @@ def main():
             a11_v1.evaluate(work, args.arm, cfg, spec, raw, provenance(), launch, write_evidence)
         return
     a = options[args.arm]
-    if args.seed == 29 and not (a.group == "b1" and a.p or a.group == "d_g1" and a.p in (512, 4096, 16384)):
+    if args.seed == 29 and not (a.group == "b1" and a.p or a.group == "d_g1" and a.p in (512, 4096, 16384)
+                               or add6.secondary_seed(a)):
         p.error("Seed 29 is limited to the registered secondary training runs")
+    if a.group in add6.GROUPS:
+        from . import a11_addendum6_run as runner
+        if runner.dispatch(a, args):
+            return
     if args.phase == "check":
         details = dataspec(a, args.private, args.d0_stats_sha)[1] if a.p else {}
         ref, _ = eval_request(replace(a, p=0), None, args.references)

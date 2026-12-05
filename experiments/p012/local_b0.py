@@ -100,7 +100,7 @@ def launch(work, phase, command, device, gpu_name):
         raise RuntimeError("No GPU memory sample was captured")
 
 
-def train(work, tr, dataset_info, device, role, packet_hash):
+def train(work, tr, dataset_info, device, role, packet_hash, *, watch_nonfinite=False):
     import yaml
     from huggingface_hub import snapshot_download
 
@@ -129,8 +129,10 @@ def train(work, tr, dataset_info, device, role, packet_hash):
          "versions": versions, "llamafactory_commit": LI_COMMIT, "launcher_sha256": sha256_file(Path(__file__))})
     success = False
     try:
-        launch(work, "training", [str(Path(sys.executable).with_name("llamafactory-cli")), "train",
-                                 str(work / "config.yaml")], device, role)
+        command = [str(Path(sys.executable).with_name("llamafactory-cli")), "train"]
+        if watch_nonfinite:
+            command = [sys.executable, "-m", "experiments.p012.a11_addendum6_loss"]
+        launch(work, "training", [*command, str(work / "config.yaml")], device, role)
         checkpoint = work / "checkpoint"
         state = json.loads((checkpoint / "trainer_state.json").read_text())
         if state["global_step"] != tr["dose"]["expected_updates"] or not list(checkpoint.glob("*.safetensors")):

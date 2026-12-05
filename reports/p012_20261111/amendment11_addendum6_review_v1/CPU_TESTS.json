@@ -1,0 +1,77 @@
+{
+  "status": "passed",
+  "mode": "CPU preflight and replay of released responses",
+  "cuda_visible_devices": "",
+  "new_model_training_runs": 0,
+  "new_model_generation_runs": 0,
+  "python": "3.12.14",
+  "packages": {
+    "pytest": "8.4.2",
+    "numpy": "2.5.4"
+  },
+  "tests": {
+    "passed": 109,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": {
+      "test_p012_a11_addendum4": 4,
+      "test_p012_a11_addendum4_analysis": 4,
+      "test_p012_a11_addendum6": 11,
+      "test_p012_a11_grid": 5,
+      "test_p012_checkpoints": 8,
+      "test_p012_evaluation": 28,
+      "test_p012_generation": 1,
+      "test_p012_registered": 13,
+      "test_p012_scoring": 20,
+      "test_p012_training_config": 15
+    },
+    "addendum6_test_cases": [
+      "test_all_frozen_predictions_and_scope_on_synthetic_labels",
+      "test_conditional_trigger_is_strict_and_per_arm",
+      "test_crossfit_pools_before_selection_and_reuses_rates",
+      "test_fresh_and_untuned_sampled_routes_require_a_scored_greedy_packet",
+      "test_last_64_steps_include_every_optimizer_update",
+      "test_loss_and_disk_guards",
+      "test_new_bindings_refuse_a_changed_byte",
+      "test_registered_boundary_results_and_nonfinite_failure",
+      "test_seed_admission_and_routes_through_real_parser",
+      "test_strict_equivalence_and_direction_agreement",
+      "test_untuned_worker_hashes_snapshot_and_tuned_worker_binds_manifest"
+    ],
+    "command": "python -m pytest -q -p no:cacheprovider tests/test_p012_a11_addendum4.py tests/test_p012_a11_addendum4_analysis.py tests/test_p012_a11_addendum6.py tests/test_p012_a11_grid.py tests/test_p012_checkpoints.py tests/test_p012_evaluation.py tests/test_p012_generation.py tests/test_p012_registered.py tests/test_p012_scoring.py tests/test_p012_training_config.py"
+  },
+  "native_cpu_data_receipt_sha256": "f508ef9837521d8312887937978ed7682d19f2c5159c999631402908a1f3e506",
+  "native_data_files": 7,
+  "original_K4_and_A8_archive_members": 2,
+  "grid_check_commands": 88,
+  "phase_entry_check_matches_grid": "t1_llama_instruct_gsm8k_p2048_k2_e2_lr3em06",
+  "sampling_configurations": 38,
+  "unconditional_sampled_endpoints": 30,
+  "possible_conditional_sampled_endpoints": 8,
+  "v1_draw_seeds_per_endpoint": 10552,
+  "identical_v1_functions": [
+    "generate_draws",
+    "question_scores",
+    "sample_seed",
+    "sampled_config"
+  ],
+  "h1_h2_replay": {
+    "endpoints": 12,
+    "crossfit_contrasts": 5,
+    "fixed_rate_contrasts": 15,
+    "full_test_selected_contrasts": 5,
+    "new_platform_minus_original_contrasts": 4,
+    "point_interval_draw_digest_match": true
+  },
+  "historical_endpoint_diagnostics": 16,
+  "registered_predictions_exercised_on_fixtures": 24,
+  "new_predictions_pending": 24,
+  "implementation_patch": {
+    "parent": "1acd97b9c9fa068f3e5801688d4e6f6c043b09de",
+    "files": 12,
+    "applies_to_parent": true,
+    "reconstructed_blobs_match_index": true,
+    "sha256": "833e7609e6eb89f22bff894660d75ad768c50bc80f4e589f575629a1d5069a4e"
+  }
+}
