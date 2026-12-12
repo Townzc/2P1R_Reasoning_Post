@@ -1,0 +1,40 @@
+published and accepted (Addendum 8): {'m2 llama_instruct math': 3, 'm2 qwen_instruct math': 1}; LogiQA cells 1
+
+=== M2: MATH, second seed (candidates 1e-6 and 3e-6; greedy, 5,000 questions) ===
+  llama_instruct: 3 of 8 seed-29 cells published
+    L  seed 17 / seed 29   1e-06: 27.94 /   -     3e-06: 31.18 / 31.16 (-0.02)      1e-05 (seed 17 only): 26.00
+    P  seed 17 / seed 29   1e-06: 32.02 /   -     3e-06: 31.98 / 31.98 (+0.00)      1e-05 (seed 17 only): 27.96
+    K8 seed 17 / seed 29   1e-06: 32.08 /   -     3e-06: 31.62 / 31.50 (-0.12)      1e-05 (seed 17 only): 25.32
+    R  seed 17 / seed 29   1e-06: 22.70 /   -     3e-06: 24.88 /   -        1e-05 (seed 17 only): 18.96
+  qwen_instruct: 1 of 8 seed-29 cells published
+    L  seed 17 / seed 29   1e-06: 44.36 /   -     3e-06: 45.80 /   -        1e-05 (seed 17 only): 43.16
+    P  seed 17 / seed 29   1e-06: 45.72 /   -     3e-06: 45.54 /   -        1e-05 (seed 17 only): 43.48
+    K8 seed 17 / seed 29   1e-06: 45.14 /   -     3e-06: 46.04 /   -        1e-05 (seed 17 only): 40.46
+    R  seed 17 / seed 29   1e-06: 38.74 / 39.62 (+0.88)   3e-06: 35.28 /   -        1e-05 (seed 17 only): 32.70
+  cells within 2.0 points of seed 17: 4 of 4 published (needs 13 of 16)
+  predictions decided so far: {}
+
+=== E2: epoch ladder at 512 problems, one solution each (seed 17, greedy) ===
+  gsm8k llama_instruct lr 3e-06   E2  49.51 (653)  E4     -     E8     -     E16 47.61 (628)
+  gsm8k llama_base     lr 1e-05   E2  15.47 (204)  E4     -     E8     -     E16 13.50 (178)
+  gsm8k qwen_instruct  lr 3e-06   E2  67.02 (884)  E4     -     E8     -     E16 65.66 (866)
+  math  llama_instruct lr 3e-06   E2  31.18 (1559)  E4     -     E8     -     E16 24.88 (1244)
+  math  qwen_instruct  lr 3e-06   E2  45.80 (2290)  E4     -     E8     -     E16 35.28 (1764)
+  GSM8K new cells within 3 points of L at the same rate: 0 of 0 published (needs 5 of 6)
+  predictions decided so far (numeric): {}
+
+=== E2 on LogiQA: Qwen Instruct at 1e-5, seed 17 (strict) ===
+  L (2 epochs) 675 (42.94%)   E4 -   E8 -   R (16 epochs) 729 (46.37%)   P at 1e-5 761 (48.41%)
+  predictions decided so far (LogiQA ladder): {}
+
+=== L2: LogiQA, Llama-3.2-1B-Instruct (strict) — 1 cells published ===
+    L  s17 1e-05: 35.69% (561; at limit 38; tolerant 561)   [Qwen 42.94%]
+    P  -
+    R  -
+  the P cell at 1e-5 is not in yet: the continuation conditions are undecided
+
+=== S5: Qwen2.5 0.5B and 3B on GSM8K (seed 17; greedy, sampled in brackets) ===
+  1.5B reference (Qwen2.5-1.5B-Instruct, seed 17, rates 1e-6/3e-6/1e-5): P - L +6.44 [+4.17, +8.79] threshold_met
+  qwen_05b_instruct: 0 fits published; untuned greedy not in yet
+  qwen_3b_instruct: 0 fits published; untuned greedy not in yet
+  predictions decided so far: {}

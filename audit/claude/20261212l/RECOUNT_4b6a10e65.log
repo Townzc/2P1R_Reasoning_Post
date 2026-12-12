@@ -1,0 +1,14 @@
+endpoints published: 4 numeric, 1 LogiQA; newly checked this run: 0
+issues: none | index protocol: ok | across cells: none
+first-step loss groups (same student, file, seed): 0 with more than one cell, all equal within each group: True
+MATH re-scored with my extraction and math-verify 0.8.0: 20000 greedy responses, 0 differ []
+
+M2
+  llama_instruct    math  ( 512,1, 2) lr 3e-06   s29  greedy 31.16% (1558)  capped 615  first loss 0.7145  final 0.335  peak 72211 MiB  card 0  commit 39337ea2  train  125s eval  370s  20:25-20:34  retired: yes (11s after release commit)
+  llama_instruct    math  ( 512,8, 2) lr 3e-06   s29  greedy 31.50% (1575)  capped 541  first loss 0.6092  final 0.304  peak 76691 MiB  card 0  commit 39337ea2  train  575s eval  346s  20:52-21:08  retired: yes (13s after release commit)
+  llama_instruct    math  (4096,1, 2) lr 3e-06   s29  greedy 31.98% (1599)  capped 567  first loss 0.5373  final 0.313  peak 76813 MiB  card 0  commit 39337ea2  train  591s eval  358s  20:34-20:51  retired: yes (13s after release commit)
+  qwen_instruct     math  ( 512,1,16) lr 1e-06   s29  greedy 39.62% (1981)  capped 175  first loss 0.6097  final 0.155  peak 74889 MiB  card 1  commit 39337ea2  train  787s eval  232s  20:25-20:43  retired: yes (13s after release commit)
+
+LogiQA (strict)
+  l2_llama3 L  lr 1e-05 s17 [l2_1]  strict 35.69% (561)  tolerant 561  at limit 38  first loss 1.3302  final 0.810  card 1  commit 12deec33  train 10 min eval 2 min  20:43-20:56  retired: yes (9s after release commit)
+      continuation conditions on this cell: finished 97.58% (>=80), valid box among finished 98.76% (>=95), strict 35.69% (>=30), most frequent letter D 32.61% (<=45) -> all four hold   letters {'A': 339, 'B': 320, 'D': 494, 'C': 362}
