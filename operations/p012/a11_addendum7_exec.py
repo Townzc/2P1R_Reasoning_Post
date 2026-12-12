@@ -13,8 +13,12 @@ from operations.p012.a11_gpu_exec import device_uuid
 DEVICES = {0: "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb", 1: "GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08"}
 
 
-def route(phase, a, seed, attempt, eval_attempt):
+def route(phase, a, seed, attempt, eval_attempt, device=0):
     mode = reg.disposition(a, seed)
+    if device not in DEVICES:
+        raise ValueError("Unknown physical device")
+    if device == 1:
+        grid.route_device(a, seed, device)
     if a.device != 0 or phase not in {"train", "greedy", "sampled", "check"}:
         raise ValueError("Invalid numeric grid route")
     if phase != "check" and mode == "reuse_b0":
@@ -26,6 +30,8 @@ def route(phase, a, seed, attempt, eval_attempt):
     else:
         cmd = [sys.executable, "-m", "experiments.p012.a11_grid", phase]
     cmd += [a.name, "--seed", str(seed), "--attempt", str(attempt), "--eval-attempt", str(eval_attempt)]
+    if device == 1:
+        cmd += ["--addendum7-device", "1"]
     return cmd + (["--sampled"] if phase == "sampled" else [])
 
 
@@ -43,24 +49,25 @@ def main():
     parser.add_argument("--seed", type=int, choices=(17, 29), required=True)
     parser.add_argument("--attempt", type=int, choices=(1, 2), default=1)
     parser.add_argument("--eval-attempt", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--device", type=int, choices=(0, 1), default=0)
     parser.add_argument("--references", type=Path, default=grid.REPORT)
     parser.add_argument("--private", type=Path, default=grid.ROOT / "private")
     parser.add_argument("--receipt", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     a = cells[args.arm]
-    cmd = route(args.phase, a, args.seed, args.attempt, args.eval_attempt)
+    cmd = route(args.phase, a, args.seed, args.attempt, args.eval_attempt, args.device)
     cmd += ["--references", str(args.references), "--private", str(args.private)]
     if args.phase != "check":
         science = grid.provenance()["git_head"]
-        uuid = verify_device(a.device)
+        uuid = verify_device(args.device)
         if grid.sha256_file(TRANSPORT) != TRANSPORT_SHA:
             raise ValueError("The reviewed generation transport changed")
         os.environ["P012_TRANSPORT_COMMIT"] = science
         tag = f"{reg.key(a, args.seed)}_v{args.attempt}_{args.phase}_v{args.eval_attempt}"
         receipt = args.receipt or grid.ROOT / "routes" / (tag + ".json")
         receipt.parent.mkdir(parents=True, exist_ok=True)
-        record = {"phase": args.phase, "arm": args.arm, "seed": args.seed, "physical_index": a.device,
+        record = {"phase": args.phase, "arm": args.arm, "seed": args.seed, "physical_index": args.device,
                   "expected_gpu_uuid": uuid, "attempt": args.attempt, "eval_attempt": args.eval_attempt,
                   "git_head": science, "entry_sha256": grid.sha256_file(Path(__file__)),
                   "generation_transport_sha256": TRANSPORT_SHA if args.phase != "train" else None}

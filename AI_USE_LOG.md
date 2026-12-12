@@ -5432,3 +5432,7 @@ Codex extended the numerical grid to the registered MATH cells, bound both devic
 ## Amendment 11 Addendum 7, launch and evidence checks, 2026-12-11 PST
 
 Both packets received acceptance before execution. Codex ran the requested cross-platform F1 check, verified both CUDA routes and independently recounted the first 25,314 responses across the three active evaluation paths. The LogiQA public records contain only the seven approved fields. The host retained all private responses. [Execution record](reports/p012_20261111/amendment11_addendum7_results_v1/README.md) · [Verification](reports/p012_20261111/amendment11_addendum7_results_v1/verification/README.md)
+
+## Amendment 11 Addendum 7, packet C, 2026-12-12 PST
+
+Codex prepared the M1 device-routing revision requested at `37afa522a`. The 131 CPU tests passed. Both device arguments reproduced the 32 M1 check outputs from packet B byte for byte. All 38 earlier numeric checks, the H4 replay and the B3 replay matched. This review adds no cells or training runs. The original A and B queues continue during review.

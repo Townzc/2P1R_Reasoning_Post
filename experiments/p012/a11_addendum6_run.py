@@ -115,9 +115,10 @@ def dispatch(a, args, reg=reg):
             if any((root / "training").glob(f"a11_{reg.key(a, args.seed)}_v*/NONFINITE_LOSS.json")):
                 raise ValueError("H4 upper-bound loss failed scientifically; retry forbidden")
         storage = reg.check_space(a.model, root / "training", root / "runs")
+    device = grid.route_device(a, args.seed, getattr(args, "addendum7_device", None))
     print(json.dumps({"arm": a.name, "seed": args.seed, "phase": "sampled" if args.sampled else args.phase,
                       "attempt": args.attempt, "eval_attempt": args.eval_attempt, "scientific_head": science,
-                      "registered_device": a.device, "disposition": mode, "storage": storage}), file=sys.stderr, flush=True)
+                      "registered_device": device, "disposition": mode, "storage": storage}), file=sys.stderr, flush=True)
     if not args.sampled:
         return False
     grid.verify_versions(grid.EVAL_VERSIONS)

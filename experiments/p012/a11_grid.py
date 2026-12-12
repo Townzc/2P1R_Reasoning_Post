@@ -269,6 +269,16 @@ def arm_recipe(a, model, seed):
     return cell, config
 
 
+def route_device(a, seed, requested):
+    """Keep every original route unless a registered M1 run explicitly takes card 1."""
+    if requested is None:
+        return a.device
+    if requested != 1 or a.group != "m1":
+        raise ValueError("Only M1 may use the alternate numeric route")
+    add7.disposition(a, seed)  # Reused B0 arms remain check-only under dispatch.
+    return requested
+
+
 def train_arm(a, args, run, git_info):
     path, spec = dataspec(a, args.private, args.d0_stats_sha)
     blob = path.read_bytes()
@@ -310,7 +320,8 @@ def train_arm(a, args, run, git_info):
     train_kwargs = {}
     if a.group == "h4" and a.lr == add6.HIGH:
         train_kwargs["watch_nonfinite"] = True
-    train(run, request, json.dumps(mapping).encode(), a.device, f"GPU-{a.device + 1}", spec["sha256"], **train_kwargs)
+    device = route_device(a, args.seed, getattr(args, "addendum7_device", None))
+    train(run, request, json.dumps(mapping).encode(), device, f"GPU-{device + 1}", spec["sha256"], **train_kwargs)
     save(
         run / "A11_BINDING.json",
         dict(git_info, arm=a.name, dataset_sha256=spec["sha256"], d0_stats_sha256=args.d0_stats_sha),
@@ -365,6 +376,9 @@ def eval_request(a, run, reference_root):
 
 
 def evaluate(a, args, run, git_info):
+    device = route_device(a, args.seed, getattr(args, "addendum7_device", None))
+    if a.group == "m1" and read(run / "TIMING.json")["device_index"] != device:
+        raise ValueError("Training and evaluation must use the same physical device")
     verify_versions(EVAL_VERSIONS)
     if a.p:
         _, spec = dataspec(a, args.private, args.d0_stats_sha)
@@ -408,8 +422,8 @@ def evaluate(a, args, run, git_info):
             "--output",
             str(work / "generation"),
         ],
-        a.device,
-        f"GPU-{a.device + 1}",
+        device,
+        f"GPU-{device + 1}",
     )
     score = score_generation(inp, work / "generation", work / "scores", li_math_verify=a.group == "b1")
     termination = summarize(inp, work / "generation", work / "scores")
@@ -485,6 +499,7 @@ def main():
     p.add_argument("--private", type=Path, default=ROOT / "private")
     p.add_argument("--references", type=Path, default=REPORT)
     p.add_argument("--d0-stats-sha")
+    p.add_argument("--addendum7-device", type=int, choices=(1,), help="Use the second A800 for M1")
     p.add_argument("--sampled", action="store_true", help="Use the Addendum 6 sampling scope for eval or check")
     p.add_argument(
         "--e1-one-epoch-updates",
@@ -494,6 +509,13 @@ def main():
     )
     args = p.parse_args()
     os.umask(0o077)
+    if args.addendum7_device is not None:
+        if args.phase == "list" or args.arm not in options:
+            p.error("An alternate device requires a registered numeric arm")
+        try:
+            route_device(options[args.arm], args.seed, args.addendum7_device)
+        except ValueError as exc:
+            p.error(str(exc))
     if args.phase == "list":
         print("\n".join((*options, *sampled)))
         return
