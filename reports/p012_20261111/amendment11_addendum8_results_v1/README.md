@@ -3,3 +3,17 @@
 [Protocol](https://github.com/Townzc/2P1R_Reasoning_Post/blob/9a5e80486c38bc9c796adfd2612bea408f902f61/audit/claude/20261212h/P012_AMENDMENT_11_ADDENDUM_8.md) · [Review A](../amendment11_addendum8_review_a_v1/README.md) · [Review B](../amendment11_addendum8_review_b_v1/README.md) · [Review C](../amendment11_addendum8_review_c_v1/README.md)
 
 Each published endpoint records its review target, physical device, training identity where applicable and evaluation hashes. New weights are retired only after matching the host files and the published Git objects. The raw LogiQA text stays private. Only cleared rows enter the analysis. Reports and reconciliation records follow as each block finishes.
+
+## Review and reproduction
+
+| Packet | Scientific commit | Verdict | CPU tests | Native checks across both GPUs |
+| --- | --- | --- | --- | --- |
+| [A](../amendment11_addendum8_review_a_v1/README.md) | 39337ea243bc | [Accepted](https://github.com/Townzc/2P1R_Reasoning_Post/blob/2f1923614147681d77ee98eb0a2752a61938ddbb/audit/claude/20261212i/VERDICT_ADDENDUM8_A.json) | 139 | 52 |
+| [B](../amendment11_addendum8_review_b_v1/README.md) | 12deec33d9f8 | [Accepted](https://github.com/Townzc/2P1R_Reasoning_Post/blob/71439ff56a04af4491169591e963485b2f535422/audit/claude/20261212j/VERDICT_ADDENDUM8_B.json) | 148 | 40 |
+| [C](../amendment11_addendum8_review_c_v1/README.md) | 4b02471d4dc3 | [Accepted](https://github.com/Townzc/2P1R_Reasoning_Post/blob/45f031c3269a6b582e9d90c3b165904bd24f14c0/audit/claude/20261212k/VERDICT_ADDENDUM8_C.json) | 155 | 60 |
+
+Each packet runs at its own accepted commit. The [CPU recount](verification/recount.py) checks the per-cell evidence, including GPU identity, phase ordering, first loss, data and scoring hashes, and retirement records. The [numeric label replay](verification/rescore.py) regenerates labels from response text. [Independent comparison checks](verification/check_tables.py) reconstruct selections, bootstrap draws and predictions after the block reports appear.
+
+Built with Qwen. Qwen2.5-3B-Instruct is used under the [Qwen Research License Agreement](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/aa8e72537993ba99e69dfaafa59ed015b17504d1/LICENSE) for noncommercial research and evaluation. This release excludes weights and optimizer states.
+
+[Numeric evidence index](INDEX.json)
