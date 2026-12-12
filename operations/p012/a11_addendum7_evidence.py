@@ -91,6 +91,14 @@ def load(block, reports, index=None, root=None):
     elif block == "f1":
         a = grid.Arm("h3", reg.ANCHOR, "gsm8k", *reg.SHAPES["P"], lr=3e-6)
         add(a, 17, historical(reports, a))
+    elif block == "m1":
+        for a in reg.registered(grid.Arm):
+            if a.group != "m1" or reg.disposition(a, 17) != "reuse_b0":
+                continue
+            path = within(reports, reg.historical(a, 17))
+            with ZipFile(path) as z:
+                science = json.loads(z.read("training/MANIFEST.json"))["code_commit"]
+            add(a, 17, unpack(a, 17, {"greedy": path}, science))
     if index is not None:
         cells = {reg.key(a, 29 if a.group == "h5" else 17): a for a in reg.registered(grid.Arm)}
         for name, row in index["endpoints"].items():

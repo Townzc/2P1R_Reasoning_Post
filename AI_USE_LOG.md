@@ -5424,3 +5424,7 @@ Applied the owner's retention order, bound 63 historical checkpoints to publishe
 ## Amendment 11 Addendum 7, packet A, 2026-12-11 PST
 
 Codex implemented the H5, F1 and T2 registration and analysis under the frozen revision `e1002b92`. All 38 training checks and 30 V1 sampling comparisons passed. The replay matched both published H4 seed-17 tables and 32 endpoint diagnostics. The CPU suite passed 117 tests. [Review A](reports/p012_20261111/amendment11_addendum7_review_a_v1/README.md)
+
+## Amendment 11 Addendum 7, packet B, 2026-12-11 PST
+
+Codex extended the numerical grid to the registered MATH cells, bound both devices and added the B4 learning-rate and conditional seed entries. The CPU suite passed 125 tests. The new analysis matched both seeds in the B3 paired analysis. On-host re-extraction reproduced all 11,004 released choice records, and the unmodified B3 offload adapter passed 66 CPU parity comparisons. [Review B](reports/p012_20261111/amendment11_addendum7_review_b_v1/README.md)

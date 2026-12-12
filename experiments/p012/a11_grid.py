@@ -120,7 +120,7 @@ def provenance():
 
 def dataspec(a, private, d0_sha):
     if a.group in add7.GROUPS:
-        return add7.data.bound_data(private, a)
+        return (add7.m1 if a.task == "math" else add7.data).bound_data(private, a)
     if a.group in add6.GROUPS:
         return add6.data.bound_data(private, a.p, a.k)
     if a.group == "b1":

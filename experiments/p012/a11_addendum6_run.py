@@ -66,7 +66,7 @@ def describe(a, seed, private, references, reg=reg):
             ident = f"a11_{reg.key(a, seed)}_v1"
             greedy.update(model=str(grid.ROOT / "training" / ident / "checkpoint"), training_run_id=ident,
                           checkpoint_manifest_sha256="0" * 64)
-        spec = {"greedy_config": greedy, "questions": 1319, "draws": 8,
+        spec = {"greedy_config": greedy, "questions": row["questions"], "draws": 1 if a.task == "math" else 8,
                 "members_sha256": {"evaluation/inputs.jsonl": row["input_sha256"]},
                 "training_run_id": greedy["training_run_id"], "checkpoint_manifest_sha256": greedy["checkpoint_manifest_sha256"],
                 "template_sha256": sha256_file(grid.SOURCE / "templates" / (a.family + ".jinja"))}

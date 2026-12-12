@@ -25,6 +25,7 @@ def recipe_path(a, reports):
 
 
 def sources(cells, reports, private, native):
+    data = reg.m1 if native["task"] == "math" else reg.data
     recipes = {}
     files = {}
     for a in cells:
@@ -36,18 +37,18 @@ def sources(cells, reports, private, native):
             raw = z.read("training/MANIFEST.json")
             t = json.loads(raw)
             blob = z.read("training/inputs/examples.jsonl")
-            spec = reg.data.file_spec(blob, a.task, a.p, a.k)
+            spec = data.file_spec(blob, a.task, a.p, a.k)
             if (spec["sha256"], grid.MODEL_IDS[a.model], grid.model_spec(a)["revision"]) != (
                     t["dataset"]["sha256"], t["model"]["repo"], t["model"]["revision"]):
                 raise ValueError("Main-grid or A8 file, model or revision differs")
-            reg.data.previous.write_once(private / reg.data.relative_source(a.task, a.p, a.k), blob)
+            reg.data.previous.write_once(private / data.relative_source(a.task, a.p, a.k), blob)
             files[f"p{a.p}_k{a.k}"] = spec
             recipes[key] = {**record(path, reports), "dataset_name": t["config"]["dataset"],
                             "training_manifest_sha256": sha256(raw).hexdigest()}
-    expected = {f"p{p}_k{k}": digest for (p, k), digest in reg.data.HASHES[native["task"]].items()}
+    expected = {f"p{p}_k{k}": digest for (p, k), digest in (reg.m1.HASHES if native["task"] == "math" else reg.data.HASHES["gsm8k"]).items()}
     if (native["protocol"] != reg.data.PROTOCOL or not files.items() <= native["files"].items()
             or {name: row["sha256"] for name, row in native["files"].items()} != expected
-            or native["verifier_sha256"] != grid.sha256_file(Path(reg.data.__file__))):
+            or native["verifier_sha256"] != grid.sha256_file(Path(data.__file__))):
         raise ValueError("Native CPU receipt and released training members differ")
     return {"protocol": reg.data.PROTOCOL, "training_recipes": recipes}
 
@@ -100,9 +101,29 @@ def packet_a(reports, private):
           "requests": comparison})
 
 
+def packet_b(reports, private):
+    root = reg.REVIEW_B
+    cells = [a for a in reg.registered(grid.Arm) if a.group == "m1"]
+    src = sources(cells, reports, private, read(root / "DATA.json"))
+    src["greedy"] = {}
+    for a in cells:
+        if reg.disposition(a, 17) == "reuse_b0":
+            label = "L" if a.p == 512 else "P"
+            path = reports / "amendment11_b0_results_v1" / f"math_{label}_evidence.zip"
+            src["greedy"][reg.key(a, 17)] = record(path, reports)
+    write(root, "SOURCES.json", src)
+    rows = [check(a, 17, reports, private) for a in cells]
+    counts = Counter(r["disposition"] for r in rows)
+    if counts != {"train": 22, "conditional": 8, "reuse_b0": 2} or any(
+            r["questions"] != 5000 or "sampling_configuration" in r for r in rows):
+        raise ValueError("M1 dose or scope differs")
+    write(root, "CHECKS.json", {"counts": dict(counts), "checks": rows})
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--references", type=Path, default=grid.REPORT)
     p.add_argument("--private", type=Path, required=True)
+    p.add_argument("--packet", choices=("a", "b"), default="a")
     args = p.parse_args()
-    packet_a(args.references, args.private)
+    (packet_a if args.packet == "a" else packet_b)(args.references, args.private)

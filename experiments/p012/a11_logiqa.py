@@ -133,17 +133,17 @@ def checked_snapshot(family):
     return path
 
 
-def generate(private, family, arm, mode):
+def generate(private, family, arm, mode, b4=None):
     from vllm import LLM, SamplingParams
     from transformers import GenerationConfig
     verify_versions({"vllm": "0.11.0", "torch": "2.8.0", "transformers": "4.56.2"})
     model = checked_snapshot(family)
     if arm != "base":
-        trained = training_dir(family, arm)
+        trained = b4.train_dir if b4 else training_dir(family, arm)
         model = trained / "checkpoint"
         verify_checkpoint(str(model), trained.name, sha256_file(trained / "CHECKPOINT_FILES.json"))
     rows, draws, limit, base, file_hash = inputs(private, mode)
-    output = result_dir(family, arm, mode)
+    output = b4.result_dir if b4 else result_dir(family, arm, mode)
     tok = template_tokenizer(model, family)
     term = termination_tokens(tok, GenerationConfig.from_pretrained(model).eos_token_id, family)
     requests, parameters = [], []
@@ -174,7 +174,8 @@ def generate(private, family, arm, mode):
     save(output / "COMPLETE.json", {"model": MODELS[family], "arm": arm, "mode": mode, "input_sha256": file_hash,
           "source_sha256": sha256_file(Path(__file__)), "code_commit": execution_commit(),
           "raw_sha256": sha256_file(output / "raw.jsonl"), "labels_sha256": sha256_file(output / "labels.jsonl"),
-          "questions": len(rows), "draws": draws, "max_tokens": limit, "seed_base": base})
+          "questions": len(rows), "draws": draws, "max_tokens": limit, "seed_base": base,
+          **({"b4": b4.binding, "checkpoint_manifest_sha256": sha256_file(trained / "CHECKPOINT_FILES.json")} if b4 else {})})
 
 
 def counts(lines, ids, draws):
@@ -189,8 +190,8 @@ def counts(lines, ids, draws):
     return {k: sum(v.values()) for k, v in by_id.items()}
 
 
-def outcomes(private, family, arm, mode):
-    directory = result_dir(family, arm, mode)
+def outcomes(private, family, arm, mode, b4=None):
+    directory = b4.result_dir if b4 else result_dir(family, arm, mode)
     proof = read(directory / "COMPLETE.json")
     rows, draws, _, _, file_hash = inputs(private, mode)
     if (proof["model"], proof["arm"], proof["mode"], proof["input_sha256"]) != (MODELS[family], arm, mode, file_hash):
@@ -211,12 +212,12 @@ def frozen_classifier():
     return namespace["options"], namespace["classify"]
 
 
-def choice_rows(private, family, arm, mode):
-    strict = outcomes(private, family, arm, mode)
+def choice_rows(private, family, arm, mode, b4=None):
+    strict = outcomes(private, family, arm, mode, b4)
     rows, draws, _, _, _ = inputs(private, mode)
     options, classify = frozen_classifier()
     keyed = {r["id"]: (r["gold"], options(r["messages"][-1]["content"])) for r in rows}
-    directory = result_dir(family, arm, mode)
+    directory = b4.result_dir if b4 else result_dir(family, arm, mode)
     result = []
     seen = set()
     with (directory / "raw.jsonl").open() as raw, (directory / "labels.jsonl").open() as labels:
@@ -312,7 +313,7 @@ def extension(private, family):
             "passed": contrast["delta_pp"] >= 3 and contrast["ci_excludes_zero"]}
 
 
-def full_sft(private, family, arm):
+def full_sft(private, family, arm, b4=None):
     dest = private / f"b3_addendum3_{family}"
     decision = read(dest / "SCREEN.json")
     if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
@@ -336,11 +337,18 @@ def full_sft(private, family, arm):
         raise ValueError(f"{size['over_training_cutoff']} rows exceed the approved {TRAINING_CUTOFF} cutoff")
     config = training_config(model["repo"], model["revision"], family, name, "inputs", "checkpoint", 17, cell)
     config["cutoff_len"] = TRAINING_CUTOFF
+    if b4:
+        verified = b4.check()
+        if sha256_file(data) != verified["data"]["sha256"] or size != verified["data"]["length_report"]:
+            raise ValueError("B4 input or token lengths differ from the B3 receipt")
+        config = verified["config"]
     request = {"config": config, "model": model, "cell": arm, "versions": VERSIONS, "dose": grid_dose(cell),
                "length_report": size, "dataset": {"rows": len(rows), "name": name,
                    "jsonl": data.read_text(), "sha256": sha256_file(data)}}
     mapping = {name: {"file_name": "examples.jsonl", "columns": {"prompt": "problem", "response": "solution"}}}
-    train(training_dir(family, arm), request, json.dumps(mapping).encode(), 0, "GPU-1", sha256_file(data))
+    device = b4.device if b4 else 0
+    train(b4.train_dir if b4 else training_dir(family, arm), request, json.dumps(mapping).encode(),
+          device, f"GPU-{device+1}", sha256_file(data))
 
 
 def main():
@@ -351,8 +359,18 @@ def main():
     parser.add_argument("--mode", choices=("test", "pilot"), default="test")
     parser.add_argument("--private", type=Path, required=True)
     parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--learning-rate", type=float, choices=(1e-6, 3e-6, 3e-5))
+    parser.add_argument("--training-seed", type=int, choices=(17, 29), default=17)
+    parser.add_argument("--device", type=int, choices=(0, 1))
+    parser.add_argument("--attempt", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--eval-attempt", type=int, choices=(1, 2), default=1)
     a = parser.parse_args()
     os.umask(0o077)
+    if a.learning_rate is not None:
+        from .a11_b4 import dispatch
+        return dispatch(a)
+    if a.training_seed != 17 or a.device is not None or a.attempt != 1 or a.eval_attempt != 1:
+        parser.error("The new device and retry options require a registered B4 rate")
     if a.phase == "check":
         t = template_tokenizer(a.assets / MODELS[a.family].replace("/", "__"), a.family)
         for name in sorted({v[1] for v in ARMS.values()}):

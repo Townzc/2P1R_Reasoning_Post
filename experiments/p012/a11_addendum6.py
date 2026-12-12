@@ -105,13 +105,14 @@ def greedy_packet(a, seed, references, runs, attempt=None, eval_attempt=None, *,
 
 def validate_greedy(a, seed, packet, base_config, raw, science, *, lookup=historical, hashes=data.HASHES):
     """Bind a sampled request or boundary decision to its exact, fully scored greedy predecessor."""
+    questions = 5000 if a.task == "math" else 1319
     old = lookup(a, seed)
     if old and sha256_file(packet) != old["sha256"]:
         raise ValueError("Historical greedy archive differs from the reviewed bytes")
     with ZipFile(packet) as z:
         generation = json.loads(z.read("evaluation/generation/MANIFEST.json"))
         cfg = generation["config"]
-        if (generation["input_rows"] != 1319 or generation["input_sha256"] != sha256(raw).hexdigest()
+        if (generation["input_rows"] != questions or generation["input_sha256"] != sha256(raw).hexdigest()
                 or z.read("evaluation/inputs.jsonl") != raw
                 or generation["chat_template_sha256"] != sha256_file(SOURCE / "templates" / (a.family + ".jinja"))):
             raise ValueError("Greedy test bytes, order or template differ")
@@ -165,7 +166,7 @@ def validate_greedy(a, seed, packet, base_config, raw, science, *, lookup=histor
             raise ValueError("Greedy scoring evidence differs")
         ids = [json.loads(line)["id"] for line in raw.splitlines()]
         verdicts = [json.loads(line) for line in labels.splitlines()]
-        if (len(verdicts) != 1319 or len(set(ids)) != 1319 or {r["id"] for r in verdicts} != set(ids)
+        if (len(verdicts) != questions or len(set(ids)) != questions or {r["id"] for r in verdicts} != set(ids)
                 or any(type(r["correct"]) is not bool or r["draw"] != 0 for r in verdicts)):
             raise ValueError("Incomplete or invalid greedy labels")
         count = sum(r["correct"] for r in verdicts)
@@ -174,7 +175,7 @@ def validate_greedy(a, seed, packet, base_config, raw, science, *, lookup=histor
             raise ValueError("Greedy accuracy differs from original labels")
     return count, {"archive_sha256": sha256_file(packet), "members_sha256": members, "greedy_config": cfg,
                    "training_run_id": cfg["training_run_id"], "checkpoint_manifest_sha256": cfg["checkpoint_manifest_sha256"],
-                   "template_sha256": generation["chat_template_sha256"], "questions": len(ids), "draws": 8}
+                   "template_sha256": generation["chat_template_sha256"], "questions": len(ids), "draws": 1 if a.task == "math" else 8}
 
 
 def check_condition(a, references, runs, base_config, raw, science):

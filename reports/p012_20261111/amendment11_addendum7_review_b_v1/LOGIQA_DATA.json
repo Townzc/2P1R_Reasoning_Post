@@ -1,0 +1,72 @@
+{
+  "task": "logiqa",
+  "questions": 1572,
+  "evaluation_sha256": "718d120302281071edf80c4a4d83e7bc303806a79ece832043c937633370b56d",
+  "draws": 1,
+  "max_tokens": 4096,
+  "seed_base": 17,
+  "models": {
+    "Qwen/Qwen2.5-1.5B-Instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "files_checked": 9,
+      "manifest_sha256": "3dbb5b1dfcbf6610ebd84736f3a00a1b9e561c926327fdbc9ed25047e642f638"
+    }
+  },
+  "files": {
+    "p512_k1": {
+      "sha256": "d01a90eb29010a274e3e7c984f443baebd74567db3db75dd867e989f8a1f4323",
+      "rows": 512,
+      "length_report": {
+        "rows": 512,
+        "maximum_full_tokens": 4080,
+        "over_4096": 0,
+        "training_cutoff": 4352,
+        "over_training_cutoff": 0
+      },
+      "identities_sha256": "8f604c4cf9157fd5e6d17921a00564329e62e325acbf11f72a6c9eba4a075a50"
+    },
+    "p4096_k1": {
+      "sha256": "926c81db0a57def15629951da13b4541ea3d20c21ff8d969ae0bdb50619e4d5a",
+      "rows": 4096,
+      "length_report": {
+        "rows": 4096,
+        "maximum_full_tokens": 4220,
+        "over_4096": 3,
+        "training_cutoff": 4352,
+        "over_training_cutoff": 0
+      },
+      "identities_sha256": "344484d9d1e0854a82cf5a806419e4601786e071ef5e817e84475bf438615f67"
+    },
+    "p1024_k4": {
+      "sha256": "90aab144d9c4c445c98ab6e796d6f8354d8bbbddd98c1ca4f9461c38c933459d",
+      "rows": 4096,
+      "length_report": {
+        "rows": 4096,
+        "maximum_full_tokens": 4227,
+        "over_4096": 4,
+        "training_cutoff": 4352,
+        "over_training_cutoff": 0
+      },
+      "identities_sha256": "65d0e15992669fa7263ceef89e2c3290a0ae067f018f3cbbaddfb5bac8848ed0"
+    }
+  },
+  "references": {
+    "L": {
+      "training_manifest_sha256": "eb509aab189c3cf948c1a5d219e0abc11c2090c84174b1ccb747d46f87f2eea1",
+      "evaluation_input_sha256": "718d120302281071edf80c4a4d83e7bc303806a79ece832043c937633370b56d"
+    },
+    "P": {
+      "training_manifest_sha256": "2801b3fecfd2c219c8f4c6d02873c6112c87f0c25e5c340c2758d1cd04a95abe",
+      "evaluation_input_sha256": "718d120302281071edf80c4a4d83e7bc303806a79ece832043c937633370b56d"
+    },
+    "R": {
+      "training_manifest_sha256": "deb5568b590ef648043cddd6fe22df865390062b240cc943570d9ee9c018ae37",
+      "evaluation_input_sha256": "718d120302281071edf80c4a4d83e7bc303806a79ece832043c937633370b56d"
+    },
+    "S4": {
+      "training_manifest_sha256": "39461bbc50d09a3b40a16f8d67389dcb06654eee8b3b759025ecd1a615639938",
+      "evaluation_input_sha256": "718d120302281071edf80c4a4d83e7bc303806a79ece832043c937633370b56d"
+    }
+  },
+  "cpu_only": true
+}

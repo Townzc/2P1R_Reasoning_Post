@@ -128,7 +128,46 @@ def t2(order, scores):
     return {"models": views, "predictions": decisions}
 
 
-BLOCKS = {"h5": h5, "f1": f1, "t2": t2}
+def m1(order, scores):
+    g = scores["greedy"]
+    left, right = reg.ANCHOR, "qwen_instruct"
+    views, decisions, best, maximum = {}, {}, [], 0
+    if len(order) != 5000:
+        raise ValueError("M1 needs 5,000 questions")
+    def correct(model, label, rate):
+        return sum(g[model, label, 17, rate].values())
+    for model in (left, right):
+        inputs = table(g, model, reg.SHAPES, [17], RATES)
+        decisions[model] = {}
+        for lab, seeds in inputs.items():
+            counts = {r: correct(model, lab, r) for r in RATES}
+            triggered = reg.upper_open(counts)
+            decisions[model][lab] = {"correct": counts, "open_3e-5": triggered}
+            if triggered:
+                seeds[17][3e-5] = g[model, lab, 17, 3e-5]
+            elif (model, lab, 17, 3e-5) in g:
+                raise ValueError("Untriggered M1 upper endpoint")
+            if model == right:
+                maximum = max(maximum, *(sum(v.values()) for v in seeds[17].values()))
+        v = compare_tables(inputs, order)
+        v["edge_limits"] = edges(v)
+        views[model] = v
+        best.extend(row["full_test_upper_bound"]["selected_on_all"] for row in v["arms"].values())
+    llama, qwen = [views[m]["crossfit_contrasts"] for m in (left, right)]
+    def gap(rate):
+        return correct(right, "L", rate) - correct(right, "R", rate)
+    predictions = {
+        "M1-a": correct(left, "R", 3e-6) - correct(left, "R", 1e-5) >= 150,
+        "M1-b": unresolved(llama["P_minus_L"]), "M1-c": unresolved(llama["L_minus_R"]),
+        "M1-d": positive(llama["P_minus_R"]), "M1-e": maximum <= 2596 - 150,
+        "M1-f": unresolved(qwen["P_minus_L"]), "M1-g": gap(1e-5) - gap(3e-6) >= 200,
+        "M1-h": sum(rate < 1e-5 for rate in best) >= 6,
+    }
+    return {"models": views, "upper_bound_decisions": decisions, "best_below_1e-5_out_of_8": sum(r < 1e-5 for r in best),
+            "qwen_untuned_pct": 51.92, "qwen_best_trained_pct": maximum/50, "predictions": predictions}
+
+
+BLOCKS = {"h5": h5, "f1": f1, "t2": t2, "m1": m1}
 
 
 def analyze(block, index, reports=grid.REPORT):

@@ -10,7 +10,7 @@ from experiments.p012 import a11_addendum7 as reg, a11_grid as grid
 from operations.p012.a11_addendum6_exec import TRANSPORT, TRANSPORT_SHA
 from operations.p012.a11_gpu_exec import device_uuid
 
-DEVICES = {0: "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb"}
+DEVICES = {0: "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb", 1: "GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08"}
 
 
 def route(phase, a, seed, attempt, eval_attempt):

@@ -1,0 +1,1350 @@
+diff --git a/experiments/p012/a11_addendum6.py b/experiments/p012/a11_addendum6.py
+index a3547f153402240c56676145668b317c3f0649b7..1bbb87ae38651fd8dd04ef8131c12133794bf2b0 100644
+--- a/experiments/p012/a11_addendum6.py
++++ b/experiments/p012/a11_addendum6.py
+@@ -105,13 +105,14 @@ def greedy_packet(a, seed, references, runs, attempt=None, eval_attempt=None, *,
+
+ def validate_greedy(a, seed, packet, base_config, raw, science, *, lookup=historical, hashes=data.HASHES):
+     """Bind a sampled request or boundary decision to its exact, fully scored greedy predecessor."""
++    questions = 5000 if a.task == "math" else 1319
+     old = lookup(a, seed)
+     if old and sha256_file(packet) != old["sha256"]:
+         raise ValueError("Historical greedy archive differs from the reviewed bytes")
+     with ZipFile(packet) as z:
+         generation = json.loads(z.read("evaluation/generation/MANIFEST.json"))
+         cfg = generation["config"]
+-        if (generation["input_rows"] != 1319 or generation["input_sha256"] != sha256(raw).hexdigest()
++        if (generation["input_rows"] != questions or generation["input_sha256"] != sha256(raw).hexdigest()
+                 or z.read("evaluation/inputs.jsonl") != raw
+                 or generation["chat_template_sha256"] != sha256_file(SOURCE / "templates" / (a.family + ".jinja"))):
+             raise ValueError("Greedy test bytes, order or template differ")
+@@ -165,7 +166,7 @@ def validate_greedy(a, seed, packet, base_config, raw, science, *, lookup=histor
+             raise ValueError("Greedy scoring evidence differs")
+         ids = [json.loads(line)["id"] for line in raw.splitlines()]
+         verdicts = [json.loads(line) for line in labels.splitlines()]
+-        if (len(verdicts) != 1319 or len(set(ids)) != 1319 or {r["id"] for r in verdicts} != set(ids)
++        if (len(verdicts) != questions or len(set(ids)) != questions or {r["id"] for r in verdicts} != set(ids)
+                 or any(type(r["correct"]) is not bool or r["draw"] != 0 for r in verdicts)):
+             raise ValueError("Incomplete or invalid greedy labels")
+         count = sum(r["correct"] for r in verdicts)
+@@ -174,7 +175,7 @@ def validate_greedy(a, seed, packet, base_config, raw, science, *, lookup=histor
+             raise ValueError("Greedy accuracy differs from original labels")
+     return count, {"archive_sha256": sha256_file(packet), "members_sha256": members, "greedy_config": cfg,
+                    "training_run_id": cfg["training_run_id"], "checkpoint_manifest_sha256": cfg["checkpoint_manifest_sha256"],
+-                   "template_sha256": generation["chat_template_sha256"], "questions": len(ids), "draws": 8}
++                   "template_sha256": generation["chat_template_sha256"], "questions": len(ids), "draws": 1 if a.task == "math" else 8}
+
+
+ def check_condition(a, references, runs, base_config, raw, science):
+diff --git a/experiments/p012/a11_addendum6_run.py b/experiments/p012/a11_addendum6_run.py
+index ee7563a2d437524a5eaeafdffd24625efeb29406..94293e85737d35c02190dbe63ccbd285aec4e7a8 100644
+--- a/experiments/p012/a11_addendum6_run.py
++++ b/experiments/p012/a11_addendum6_run.py
+@@ -66,7 +66,7 @@ def describe(a, seed, private, references, reg=reg):
+             ident = f"a11_{reg.key(a, seed)}_v1"
+             greedy.update(model=str(grid.ROOT / "training" / ident / "checkpoint"), training_run_id=ident,
+                           checkpoint_manifest_sha256="0" * 64)
+-        spec = {"greedy_config": greedy, "questions": 1319, "draws": 8,
++        spec = {"greedy_config": greedy, "questions": row["questions"], "draws": 1 if a.task == "math" else 8,
+                 "members_sha256": {"evaluation/inputs.jsonl": row["input_sha256"]},
+                 "training_run_id": greedy["training_run_id"], "checkpoint_manifest_sha256": greedy["checkpoint_manifest_sha256"],
+                 "template_sha256": sha256_file(grid.SOURCE / "templates" / (a.family + ".jinja"))}
+diff --git a/experiments/p012/a11_addendum7.py b/experiments/p012/a11_addendum7.py
+index 1cffdaac44dec04069476e6fb052b0be333c9c93..6864830eb8af75d8e02fd83813b28781117545a5 100644
+--- a/experiments/p012/a11_addendum7.py
++++ b/experiments/p012/a11_addendum7.py
+@@ -1,13 +1,16 @@
+ """Frozen Addendum 7 cells. The earlier Addendum 6 arms retain their own names and seed rules."""
++from dataclasses import replace
+ from decimal import Decimal
+ from pathlib import Path
+
+ from . import a11_addendum6 as prior, a11_addendum7_data as data
++from . import a11_addendum7_math as m1
+ from .a11_grid_data import read
+
+ REPORT = Path("reports/p012_20261111")
+ REVIEW_A = REPORT / "amendment11_addendum7_review_a_v1"
+-GROUPS = {"h5", "f1", "t2"}
++REVIEW_B = REPORT / "amendment11_addendum7_review_b_v1"
++GROUPS = {"h5", "f1", "t2", "m1"}
+ SHAPES, OTHERS, ANCHOR = prior.SHAPES, prior.OTHERS, prior.ANCHOR
+ RATES = (3e-6, 1e-6, 1e-5)
+ F1 = ((2048, 1, 2), (512, 4, 2), (4096, 1, 1), (4096, 1, 4), (4096, 2, 2), (4096, 4, 2))
+@@ -26,11 +29,20 @@ def registered(arm):
+         for rate in (3e-6, 1e-5):
+             for shape in T2.values():
+                 yield arm("t2", model, "gsm8k", *shape, lr=rate)
++    for model in (ANCHOR, "qwen_instruct"):
++        for rate in (*RATES, 3e-5):
++            for shape in SHAPES.values():
++                yield arm("m1", model, "math", *shape, lr=rate)
+
+
+ def disposition(a, seed):
+     if a not in registered(type(a)) or seed != (29 if a.group == "h5" else 17):
+         raise ValueError("Unregistered Addendum 7 cell or seed")
++    if a.group == "m1":
++        if a.lr == 3e-5:
++            return "conditional"
++        if a.model == "qwen_instruct" and a.lr == 1e-5 and (a.p, a.k, a.e) in (SHAPES["L"], SHAPES["P"]):
++            return "reuse_b0"
+     return "train"
+
+
+@@ -39,10 +51,13 @@ def samples(a):
+
+
+ def recipe_source(a):
+-    return read(REVIEW_A / "SOURCES.json")["training_recipes"][recipe_key(a)]
++    review = REVIEW_B if a.group == "m1" else REVIEW_A
++    return read(review / "SOURCES.json")["training_recipes"][recipe_key(a)]
+
+
+ def historical(a, seed):
++    if disposition(a, seed) == "reuse_b0":
++        return read(REVIEW_B / "SOURCES.json")["greedy"][key(a, seed)]
+     return None
+
+
+@@ -53,12 +68,25 @@ def greedy_packet(a, seed, references, runs, attempt=None):
+ def validate_greedy(a, seed, packet, base_config, raw, science):
+     disposition(a, seed)
+     return prior.validate_greedy(a, seed, packet, base_config, raw, science,
+-                                 lookup=historical, hashes=data.HASHES[a.task])
++                                 lookup=historical, hashes=m1.HASHES if a.task == "math" else data.HASHES[a.task])
++
++
++def upper_open(counts):
++    if set(counts) != set(RATES) or any(type(v) is not int or not 0 <= v <= 5000 for v in counts.values()):
++        raise ValueError("Require three complete seed-17 MATH endpoints")
++    return counts[1e-5] > max(counts[1e-6], counts[3e-6])
+
+
+ def check_condition(a, references, runs, base_config, raw, science):
+-    # Packet A has no conditional cells.
+-    return None
++    if a.group != "m1" or a.lr != 3e-5:
++        return
++    counts = {}
++    for rate in RATES:
++        ref = replace(a, lr=rate)
++        path = greedy_packet(ref, 17, references, runs)
++        counts[rate], _ = validate_greedy(ref, 17, path, base_config, raw, science)
++    if not upper_open(counts):
++        raise ValueError("No strict M1 maximum at 1e-5")
+
+
+ def smoke(first_loss, references):
+diff --git a/experiments/p012/a11_addendum7_math.py b/experiments/p012/a11_addendum7_math.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a581842117e503cd9d6e89867086a97a9ce5fd3
+--- /dev/null
++++ b/experiments/p012/a11_addendum7_math.py
+@@ -0,0 +1,43 @@
++"""Bind the three M1 training files already present in the private grid and C6 stores."""
++from collections import Counter
++from hashlib import sha256
++import json
++from pathlib import Path
++import sys
++
++from .a11_addendum7_data import PROTOCOL
++
++HASHES = {
++    (512, 1): "591cdb97282af217573aa21a912b41bf4e380ca6378db6d87129e0a4f0c01cf3",
++    (4096, 1): "06767f89c8393e7c167e42b04987273f21711e5fe5f14977516f55d12077ffac",
++    (512, 8): "f28e7560bae02c7055619941b0e9a757bfc3f8402ddb62af316e079587386a77",
++}
++
++
++def relative_source(task, p, k):
++    if task != "math" or (p, k) not in HASHES:
++        raise ValueError("Unregistered M1 training file")
++    return Path("c6_frozen_v1/math/K8.jsonl") if k == 8 else Path("a11_grid_data/math") / f"p{p}_k1.jsonl"
++
++
++def file_spec(blob, task, p, k):
++    if task != "math" or sha256(blob).hexdigest() != HASHES[p, k]:
++        raise ValueError(f"SHA-256 mismatch for M1 ({p},{k})")
++    rows = blob.splitlines()
++    counts = Counter(json.loads(row)["parent_id"] for row in rows)
++    if len(rows) != p*k or len(counts) != p or set(counts.values()) != {k}:
++        raise ValueError("M1 parent or solution counts differ")
++    return {"sha256": HASHES[p, k], "bytes": len(blob), "rows": len(rows), "parents": p, "paths_per_parent": k}
++
++
++def bound_data(private, a):
++    path = private / relative_source(a.task, a.p, a.k)
++    return path, file_spec(path.read_bytes(), a.task, a.p, a.k)
++
++
++if __name__ == "__main__":
++    private = Path(sys.argv[1])
++    files = {f"p{p}_k{k}": file_spec((private / relative_source("math", p, k)).read_bytes(), "math", p, k)
++             for p, k in HASHES}
++    print(json.dumps({"protocol": PROTOCOL, "task": "math", "cpu_only": True, "files": files,
++                      "verifier_sha256": sha256(Path(__file__).read_bytes()).hexdigest()}, indent=2))
+diff --git a/experiments/p012/a11_b4.py b/experiments/p012/a11_b4.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8aa4a0df6679f3296372fbc9337fee1f26a89a3e
+--- /dev/null
++++ b/experiments/p012/a11_b4.py
+@@ -0,0 +1,190 @@
++"""B4 cell identities, exact B3 training inputs, and seed-29 admission from strict scores."""
++from dataclasses import dataclass, replace
++import json
++import os
++from pathlib import Path
++import sys
++
++from . import a11_logiqa as b3
++from .a11_addendum7 import REVIEW_B, check_space
++from .local_b0 import ROOT
++from .evaluation import sha256_file
++
++B3_RATE = 1e-5
++NEW = (3e-6, 1e-6, 3e-5)
++MAIN = ("L", "P", "R")
++ADAPTER = "0f4a912c33a0e2c503d708e2e32e3a23a6aa7c383a963020636f62cbb02960d5"
++
++
++@dataclass(frozen=True)
++class Cell:
++    arm: str
++    rate: float
++    seed: int
++    device: int = 1
++    attempt: int = 1
++    eval_attempt: int = 1
++
++    def __post_init__(self):
++        if (self.seed not in (17, 29) or self.rate not in NEW or self.device not in (0, 1)
++                or self.attempt not in (1, 2) or self.eval_attempt not in (1, 2)
++                or not (self.arm in MAIN or (self.arm == "S4" and self.seed == 17 and self.rate in NEW[:2]))):
++            raise ValueError("Unregistered B4 cell")
++
++    @property
++    def block(self):
++        if self.seed == 29:
++            return "b4_4"
++        if self.arm == "S4":
++            return "b4_2"
++        return "b4_3" if self.rate == 3e-5 else "b4_1"
++
++    @property
++    def name(self):
++        return "b4_qwen_" + self.arm.lower() + "_lr" + format(self.rate, ".0e").replace("-", "m")
++
++    @property
++    def train_dir(self):
++        return ROOT / "training" / f"a11_{self.name}_s{self.seed}_v{self.attempt}"
++
++    @property
++    def result_dir(self):
++        return ROOT / "runs" / f"{self.train_dir.name}_greedy_v{self.eval_attempt}"
++
++    @property
++    def binding(self):
++        return {"arm": self.arm, "learning_rate": self.rate, "training_seed": self.seed,
++                "training_run_id": self.train_dir.name, "physical_index": self.device}
++
++    def recipe(self):
++        model = b3.model_spec("qwen")
++        cell, name = b3.ARMS[self.arm]
++        cfg = b3.training_config(model["repo"], model["revision"], "qwen", name, "inputs", "checkpoint", self.seed, cell)
++        cfg.update(cutoff_len=b3.TRAINING_CUTOFF, learning_rate=self.rate)
++        return cfg
++
++    def check(self):
++        ref = b3.read(REVIEW_B / "LOGIQA_SOURCES.json")[self.arm]
++        data = b3.read(REVIEW_B / "LOGIQA_DATA.json")
++        cell, name = b3.ARMS[self.arm]
++        native = data["files"][name]
++        if (native["sha256"] != ref["data_sha256"] or native["length_report"] != ref["length_report"]
++                or data["references"][self.arm]["training_manifest_sha256"] != ref["training_manifest_sha256"]
++                or data["evaluation_sha256"] != ref["evaluation_sha256"]
++                or b3.grid_dose(cell) != ref["dose"] or native["rows"] != ref["dose"]["distinct_rows"]):
++            raise ValueError("Native input, dose or reference differs from B3")
++        old, config = ref["config"], self.recipe()
++        changes = {k: {"reference": old[k], "requested": v} for k, v in config.items() if old[k] != v}
++        expected = {"learning_rate"} | ({"seed", "data_seed"} if self.seed == 29 else set())
++        if old.keys() != config.keys() or changes.keys() != expected:
++            raise ValueError("Unregistered B3 training difference")
++        return {**self.binding, "block": self.block, "conditional": self.seed == 29,
++                "data": native, "dose": ref["dose"], "config": config, "actual_differences": changes,
++                "reference": ref["archive"], "reference_sha256": ref["sha256"],
++                "evaluation_sha256": data["evaluation_sha256"], "questions": 1572, "draws": 1,
++                "max_tokens": 4096, "temperature": 0, "engine_seed": 17, "seed_base": 17, "adam_sha256": ADAPTER}
++
++    def verify_training(self, science):
++        manifest = b3.read(self.train_dir / "MANIFEST.json")
++        cfg = self.recipe()
++        effective = dict(cfg, dataset_dir=str(self.train_dir / "inputs"), output_dir=str(self.train_dir / "checkpoint"))
++        row = self.check()
++        if (manifest["config"] != cfg or manifest["effective_config"] != effective
++                or manifest["run_id"] != self.train_dir.name or manifest["code_commit"] != science
++                or manifest["dataset"]["sha256"] != row["data"]["sha256"] or manifest["dose"] != row["dose"]
++                or manifest["length_report"] != row["data"]["length_report"] or manifest["model"] != b3.model_spec("qwen")
++                or sha256_file(self.train_dir / "inputs/examples.jsonl") != row["data"]["sha256"]):
++            raise ValueError("B4 checkpoint recipe, data, dose or identity differs")
++
++    def verify_result(self, science):
++        self.verify_training(science)
++        proof = b3.read(self.result_dir / "COMPLETE.json")
++        if (proof["code_commit"] != science or proof["b4"] != self.binding
++                or (proof["questions"], proof["draws"], proof["max_tokens"], proof["seed_base"]) != (1572, 1, 4096, 17)
++                or proof["input_sha256"] != self.check()["evaluation_sha256"]
++                or proof["checkpoint_manifest_sha256"] != sha256_file(self.train_dir / "CHECKPOINT_FILES.json")):
++            raise ValueError("B4 greedy evaluation binding differs")
++
++
++def registered():
++    for rate in NEW[:2]:
++        for arm in MAIN:
++            yield Cell(arm, rate, 17)
++    for rate in NEW[:2]:
++        yield Cell("S4", rate, 17)
++    for arm in MAIN:
++        yield Cell(arm, 3e-5, 17)
++    for arm in MAIN:
++        for rate in NEW:
++            yield Cell(arm, rate, 29)
++
++
++def second_rate(counts):
++    if set(counts) != {B3_RATE, *NEW} or any(type(v) is not int or not 0 <= v <= 1572 for v in counts.values()):
++        raise ValueError("Require four strict seed-17 counts")
++    best = min(counts, key=lambda r: (-counts[r], r))
++    return best if best != B3_RATE else None
++
++
++def trigger(cell, private, science):
++    if cell.seed == 17:
++        return
++    old = b3.read(REVIEW_B / "LOGIQA_SOURCES.json")[cell.arm]
++    baseline = b3.result_dir("qwen", cell.arm, "test")
++    if sha256_file(baseline / "raw.jsonl") != old["private_raw_sha256"]:
++        raise ValueError("Original B3 raw evidence changed")
++    counts = {B3_RATE: sum(b3.outcomes(private, "qwen", cell.arm, "test").values())}
++    if counts[B3_RATE] != old["strict_correct"]:
++        raise ValueError("Original B3 strict count differs")
++    for rate in NEW:
++        candidates = [Cell(cell.arm, rate, 17, 1, t, e) for t in (1, 2) for e in (1, 2)]
++        done, = [c for c in candidates if (c.result_dir / "COMPLETE.json").is_file()
++                 and (c.result_dir / "TIMING.json").is_file() and b3.read(c.result_dir / "TIMING.json")["success"]]
++        route = b3.read(done.result_dir / "COMPLETE.json")["b4"]["physical_index"]
++        done = replace(done, device=route)
++        done.verify_result(science)
++        counts[rate] = sum(b3.outcomes(private, "qwen", cell.arm, "test", done).values())
++    if second_rate(counts) != cell.rate:
++        raise ValueError("This B4-4 rate was not selected")
++
++
++def dispatch(args):
++    if args.family != "qwen" or args.mode != "test" or args.phase not in {"check", "train", "infer", "worker"}:
++        raise ValueError("B4 is restricted to Qwen test-set greedy evaluation")
++    c = Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
++    if args.phase == "check":
++        print(json.dumps(c.check()))
++        return
++    from operations.p012.a11_addendum7_exec import verify_device
++    from operations.p012.a11_gpu_exec import checkout
++    science = checkout(Path.cwd(), "P012_CODE_COMMIT")
++    verify_device(c.device)
++    trigger(c, args.private, science)
++    if args.phase == "worker":
++        if os.environ.get("CUDA_VISIBLE_DEVICES") != str(c.device):
++            raise ValueError("Evaluation worker sees the wrong device")
++        c.verify_training(science)
++        b3.generate(args.private, "qwen", c.arm, "test", c)
++        return
++    if args.phase == "train":
++        if os.environ.get("P012_B4_ADAPTER") != ADAPTER:
++            raise ValueError("Use the B3 AdamW adapter entry")
++        if c.attempt == 2:
++            first = replace(c, attempt=1).train_dir
++            if not first.is_dir() or (first / "STATUS.json").exists() and b3.read(first / "STATUS.json")["success"]:
++                raise ValueError("No unsuccessful first training attempt")
++        check_space("qwen_instruct", ROOT / "training", ROOT / "runs")
++        b3.full_sft(args.private, "qwen", c.arm, c)
++        c.verify_training(science)
++    else:
++        if os.environ.get("P012_TRANSPORT_COMMIT") != science:
++            raise ValueError("Use the UUID-checked generation transport")
++        if c.eval_attempt == 2:
++            first = replace(c, eval_attempt=1).result_dir
++            if not first.is_dir() or (first / "COMPLETE.json").exists():
++                raise ValueError("No unsuccessful first evaluation attempt")
++        c.verify_training(science)
++        c.result_dir.mkdir(parents=True, exist_ok=False)
++        b3.launch(c.result_dir, "evaluation", [sys.executable, "-m", "experiments.p012.a11_logiqa",
++                  "worker", *sys.argv[2:]], c.device, f"GPU-{c.device + 1}")
++        c.verify_result(science)
+diff --git a/experiments/p012/a11_grid.py b/experiments/p012/a11_grid.py
+index edc2ade16b2afe57e41426af8fd45ec51e702dba..c9ddfb2ec2ed519bf4952c6743df03dff60a39ba 100644
+--- a/experiments/p012/a11_grid.py
++++ b/experiments/p012/a11_grid.py
+@@ -120,7 +120,7 @@ def provenance():
+
+ def dataspec(a, private, d0_sha):
+     if a.group in add7.GROUPS:
+-        return add7.data.bound_data(private, a)
++        return (add7.m1 if a.task == "math" else add7.data).bound_data(private, a)
+     if a.group in add6.GROUPS:
+         return add6.data.bound_data(private, a.p, a.k)
+     if a.group == "b1":
+diff --git a/experiments/p012/a11_logiqa.py b/experiments/p012/a11_logiqa.py
+index 3df269e375049b26952b00b1464e73eb0e557761..34103ec257fb3fc347887f305e671894ff4ec728 100644
+--- a/experiments/p012/a11_logiqa.py
++++ b/experiments/p012/a11_logiqa.py
+@@ -133,17 +133,17 @@ def checked_snapshot(family):
+     return path
+
+
+-def generate(private, family, arm, mode):
++def generate(private, family, arm, mode, b4=None):
+     from vllm import LLM, SamplingParams
+     from transformers import GenerationConfig
+     verify_versions({"vllm": "0.11.0", "torch": "2.8.0", "transformers": "4.56.2"})
+     model = checked_snapshot(family)
+     if arm != "base":
+-        trained = training_dir(family, arm)
++        trained = b4.train_dir if b4 else training_dir(family, arm)
+         model = trained / "checkpoint"
+         verify_checkpoint(str(model), trained.name, sha256_file(trained / "CHECKPOINT_FILES.json"))
+     rows, draws, limit, base, file_hash = inputs(private, mode)
+-    output = result_dir(family, arm, mode)
++    output = b4.result_dir if b4 else result_dir(family, arm, mode)
+     tok = template_tokenizer(model, family)
+     term = termination_tokens(tok, GenerationConfig.from_pretrained(model).eos_token_id, family)
+     requests, parameters = [], []
+@@ -174,7 +174,8 @@ def generate(private, family, arm, mode):
+     save(output / "COMPLETE.json", {"model": MODELS[family], "arm": arm, "mode": mode, "input_sha256": file_hash,
+           "source_sha256": sha256_file(Path(__file__)), "code_commit": execution_commit(),
+           "raw_sha256": sha256_file(output / "raw.jsonl"), "labels_sha256": sha256_file(output / "labels.jsonl"),
+-          "questions": len(rows), "draws": draws, "max_tokens": limit, "seed_base": base})
++          "questions": len(rows), "draws": draws, "max_tokens": limit, "seed_base": base,
++          **({"b4": b4.binding, "checkpoint_manifest_sha256": sha256_file(trained / "CHECKPOINT_FILES.json")} if b4 else {})})
+
+
+ def counts(lines, ids, draws):
+@@ -189,8 +190,8 @@ def counts(lines, ids, draws):
+     return {k: sum(v.values()) for k, v in by_id.items()}
+
+
+-def outcomes(private, family, arm, mode):
+-    directory = result_dir(family, arm, mode)
++def outcomes(private, family, arm, mode, b4=None):
++    directory = b4.result_dir if b4 else result_dir(family, arm, mode)
+     proof = read(directory / "COMPLETE.json")
+     rows, draws, _, _, file_hash = inputs(private, mode)
+     if (proof["model"], proof["arm"], proof["mode"], proof["input_sha256"]) != (MODELS[family], arm, mode, file_hash):
+@@ -211,12 +212,12 @@ def frozen_classifier():
+     return namespace["options"], namespace["classify"]
+
+
+-def choice_rows(private, family, arm, mode):
+-    strict = outcomes(private, family, arm, mode)
++def choice_rows(private, family, arm, mode, b4=None):
++    strict = outcomes(private, family, arm, mode, b4)
+     rows, draws, _, _, _ = inputs(private, mode)
+     options, classify = frozen_classifier()
+     keyed = {r["id"]: (r["gold"], options(r["messages"][-1]["content"])) for r in rows}
+-    directory = result_dir(family, arm, mode)
++    directory = b4.result_dir if b4 else result_dir(family, arm, mode)
+     result = []
+     seen = set()
+     with (directory / "raw.jsonl").open() as raw, (directory / "labels.jsonl").open() as labels:
+@@ -312,7 +313,7 @@ def extension(private, family):
+             "passed": contrast["delta_pp"] >= 3 and contrast["ci_excludes_zero"]}
+
+
+-def full_sft(private, family, arm):
++def full_sft(private, family, arm, b4=None):
+     dest = private / f"b3_addendum3_{family}"
+     decision = read(dest / "SCREEN.json")
+     if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
+@@ -336,11 +337,18 @@ def full_sft(private, family, arm):
+         raise ValueError(f"{size['over_training_cutoff']} rows exceed the approved {TRAINING_CUTOFF} cutoff")
+     config = training_config(model["repo"], model["revision"], family, name, "inputs", "checkpoint", 17, cell)
+     config["cutoff_len"] = TRAINING_CUTOFF
++    if b4:
++        verified = b4.check()
++        if sha256_file(data) != verified["data"]["sha256"] or size != verified["data"]["length_report"]:
++            raise ValueError("B4 input or token lengths differ from the B3 receipt")
++        config = verified["config"]
+     request = {"config": config, "model": model, "cell": arm, "versions": VERSIONS, "dose": grid_dose(cell),
+                "length_report": size, "dataset": {"rows": len(rows), "name": name,
+                    "jsonl": data.read_text(), "sha256": sha256_file(data)}}
+     mapping = {name: {"file_name": "examples.jsonl", "columns": {"prompt": "problem", "response": "solution"}}}
+-    train(training_dir(family, arm), request, json.dumps(mapping).encode(), 0, "GPU-1", sha256_file(data))
++    device = b4.device if b4 else 0
++    train(b4.train_dir if b4 else training_dir(family, arm), request, json.dumps(mapping).encode(),
++          device, f"GPU-{device+1}", sha256_file(data))
+
+
+ def main():
+@@ -351,8 +359,18 @@ def main():
+     parser.add_argument("--mode", choices=("test", "pilot"), default="test")
+     parser.add_argument("--private", type=Path, required=True)
+     parser.add_argument("--assets", type=Path, required=True)
++    parser.add_argument("--learning-rate", type=float, choices=(1e-6, 3e-6, 3e-5))
++    parser.add_argument("--training-seed", type=int, choices=(17, 29), default=17)
++    parser.add_argument("--device", type=int, choices=(0, 1))
++    parser.add_argument("--attempt", type=int, choices=(1, 2), default=1)
++    parser.add_argument("--eval-attempt", type=int, choices=(1, 2), default=1)
+     a = parser.parse_args()
+     os.umask(0o077)
++    if a.learning_rate is not None:
++        from .a11_b4 import dispatch
++        return dispatch(a)
++    if a.training_seed != 17 or a.device is not None or a.attempt != 1 or a.eval_attempt != 1:
++        parser.error("The new device and retry options require a registered B4 rate")
+     if a.phase == "check":
+         t = template_tokenizer(a.assets / MODELS[a.family].replace("/", "__"), a.family)
+         for name in sorted({v[1] for v in ARMS.values()}):
+diff --git a/operations/p012/a11_addendum7_analysis.py b/operations/p012/a11_addendum7_analysis.py
+index b295ede01d219e37dffff7188bbd4705b5045c06..e2e9549356bdb9d48d8e7c77569de924157d0fcc 100644
+--- a/operations/p012/a11_addendum7_analysis.py
++++ b/operations/p012/a11_addendum7_analysis.py
+@@ -128,7 +128,46 @@ def t2(order, scores):
+     return {"models": views, "predictions": decisions}
+
+
+-BLOCKS = {"h5": h5, "f1": f1, "t2": t2}
++def m1(order, scores):
++    g = scores["greedy"]
++    left, right = reg.ANCHOR, "qwen_instruct"
++    views, decisions, best, maximum = {}, {}, [], 0
++    if len(order) != 5000:
++        raise ValueError("M1 needs 5,000 questions")
++    def correct(model, label, rate):
++        return sum(g[model, label, 17, rate].values())
++    for model in (left, right):
++        inputs = table(g, model, reg.SHAPES, [17], RATES)
++        decisions[model] = {}
++        for lab, seeds in inputs.items():
++            counts = {r: correct(model, lab, r) for r in RATES}
++            triggered = reg.upper_open(counts)
++            decisions[model][lab] = {"correct": counts, "open_3e-5": triggered}
++            if triggered:
++                seeds[17][3e-5] = g[model, lab, 17, 3e-5]
++            elif (model, lab, 17, 3e-5) in g:
++                raise ValueError("Untriggered M1 upper endpoint")
++            if model == right:
++                maximum = max(maximum, *(sum(v.values()) for v in seeds[17].values()))
++        v = compare_tables(inputs, order)
++        v["edge_limits"] = edges(v)
++        views[model] = v
++        best.extend(row["full_test_upper_bound"]["selected_on_all"] for row in v["arms"].values())
++    llama, qwen = [views[m]["crossfit_contrasts"] for m in (left, right)]
++    def gap(rate):
++        return correct(right, "L", rate) - correct(right, "R", rate)
++    predictions = {
++        "M1-a": correct(left, "R", 3e-6) - correct(left, "R", 1e-5) >= 150,
++        "M1-b": unresolved(llama["P_minus_L"]), "M1-c": unresolved(llama["L_minus_R"]),
++        "M1-d": positive(llama["P_minus_R"]), "M1-e": maximum <= 2596 - 150,
++        "M1-f": unresolved(qwen["P_minus_L"]), "M1-g": gap(1e-5) - gap(3e-6) >= 200,
++        "M1-h": sum(rate < 1e-5 for rate in best) >= 6,
++    }
++    return {"models": views, "upper_bound_decisions": decisions, "best_below_1e-5_out_of_8": sum(r < 1e-5 for r in best),
++            "qwen_untuned_pct": 51.92, "qwen_best_trained_pct": maximum/50, "predictions": predictions}
++
++
++BLOCKS = {"h5": h5, "f1": f1, "t2": t2, "m1": m1}
+
+
+ def analyze(block, index, reports=grid.REPORT):
+diff --git a/operations/p012/a11_addendum7_b4_analysis.py b/operations/p012/a11_addendum7_b4_analysis.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f6fc31b98a778ad23fe125edabd6efdeea6e8bf
+--- /dev/null
++++ b/operations/p012/a11_addendum7_b4_analysis.py
+@@ -0,0 +1,149 @@
++"""Cross-fitted LogiQA comparisons from the B3 seven-field choice schema."""
++import argparse
++from hashlib import sha256
++import json
++from pathlib import Path
++import re
++
++from experiments.p012 import a11_b4 as b4
++from experiments.p012.a11_grid_data import read
++from experiments.p012.evaluation import sha256_file
++from operations.p012 import a11_b3_addendum5_analysis as b3
++from operations.p012.a11_addendum6_analysis import compare_tables, available
++from operations.p012.a11_addendum6_evidence import within
++from operations.p012.a11_addendum7_analysis import positive, unresolved, edges
++
++PAIRS = (("P", "L"), ("P", "R"), ("R", "L"))
++METRICS = ("strict", "tolerant")
++ARMS = (*b4.MAIN, "S4")
++
++
++def baseline():
++    return {(arm, seed, 1e-5): b3.endpoint(b3.ROOT, arm, seed)
++            for arm in ARMS for seed in ((17, 29) if arm != "S4" else (17,))}
++
++
++def order_of(data):
++    order = data["L", 17, 1e-5]["order"]
++    if len(order) != 1572 or any(v["order"] != order for v in data.values()):
++        raise ValueError("Test order or gold letters differ from the published B3 file")
++    return [q for q, _ in order]
++
++
++def public_endpoint(c, path, meta):
++    raw = path.read_bytes()
++    scores, labels, ended, order = b3.checked_rows(raw)
++    if (scores != meta["scores"] or sha256(raw).hexdigest() != meta["choices_sha256"]
++            or (c.arm, c.rate, c.seed) != (meta["arm"], meta["learning_rate"], meta["training_seed"])
++            or meta["training_file_sha256"] != c.check()["data"]["sha256"]
++            or meta["evaluation_input_sha256"] != c.check()["evaluation_sha256"]
++            or not re.fullmatch("[0-9a-f]{64}", meta["private_raw_sha256"])):
++        raise ValueError("B4 public choices or identity differ")
++    return {"scores": scores, "labels": labels, "finished": ended, "order": order,
++            "choices_sha256": meta["choices_sha256"], "private_raw_sha256": meta["private_raw_sha256"]}
++
++
++def read_index(path):
++    data = baseline()
++    for key, row in read(path)["endpoints"].items():
++        if row["status"] in {"pending_review", "invalidated"}:
++            continue
++        if row["status"] != "accepted":
++            raise ValueError("Unexpected review status")
++        c, = [x for x in b4.registered() if key == f"{x.name}_s{x.seed}"]
++        meta = read(within(path.parent, row["evidence"]["metrics"]))
++        if row["science_commit"] != meta["science_commit"] or not re.fullmatch("[0-9a-f]{40}", meta["science_commit"]):
++            raise ValueError("B4 scientific checkout differs")
++        data[c.arm, c.seed, c.rate] = public_endpoint(c, within(path.parent, row["evidence"]["choices"]), meta)
++    order_of(data)
++    return data
++
++
++def tables(data, order, metric, arms, seeds, pairs):
++    values = {arm: {seed: {r: v["labels"][metric] for (a, s, r), v in data.items() if a == arm and s == seed}
++                    for seed in seeds} for arm in arms}
++    return compare_tables(values, order, pairs)
++
++
++def replay():
++    data = baseline()
++    order = order_of(data)
++    reference = b3.ROOT / "A_ANALYSIS.json"
++    historical = read(reference)
++    if b3.analyze(b3.ROOT, "A") != historical:
++        raise ValueError("B3 two-seed analysis no longer reproduces")
++    checked = {}
++    for metric in METRICS:
++        for seeds, name in (((17,), "seed17"), ((29,), "seed29"), ((17, 29), "two_seed_mean")):
++            v = tables(data, order, metric, b4.MAIN, seeds, PAIRS)
++            for pair, stats in v["crossfit_contrasts"].items():
++                old = historical["paired_contrasts"][pair][name]["all"][metric]
++                if any(stats[k] != x for k, x in old.items() if k != "questions"):
++                    raise ValueError("New cross-fitting path differs at the original single rate")
++            checked.setdefault(metric, {})[name] = v["crossfit_contrasts"]
++    return {"matched": True, "reference_sha256": sha256_file(reference), "questions": len(order),
++            "endpoints": historical["endpoints"], "contrasts_at_1e-5": checked,
++            "original_including_finished_subsets_reproduced": True}
++
++
++def triggers(data):
++    out = {}
++    for arm in b4.MAIN:
++        counts = {r: v["scores"]["strict_correct"] for (a, s, r), v in data.items() if a == arm and s == 17}
++        if set(counts) == {1e-5, *b4.NEW}:
++            rate = b4.second_rate(counts)
++            out[arm] = {"strict_correct": counts, "selected_seed29_rate": rate}
++            if any(a == arm and s == 29 and r not in (1e-5, rate) for a, s, r in data):
++                raise ValueError("Untriggered B4-4 cell")
++        elif any(a == arm and s == 29 and r != 1e-5 for a, s, r in data):
++            raise ValueError("B4-4 requires four completed seed-17 results for that arm")
++    return out
++
++
++def decisions(data, strict):
++    def count(arm, rate):
++        return data[arm, 17, rate]["scores"]["strict_correct"]
++    def complete(arm):
++        for r in ((1e-6, 3e-6, 1e-5) if arm == "S4" else (1e-6, 3e-6, 1e-5, 3e-5)):
++            count(arm, r)
++        return strict["arms"][arm]["full_test_upper_bound"]["selected_on_all"]
++    def comparison(a, b):
++        complete(a)
++        complete(b)
++        return strict["crossfit_contrasts"][a + "_minus_" + b]
++    tests = {
++        "B4-a": lambda: complete("P") in (3e-6, 1e-5),
++        "B4-b": lambda: positive(comparison("P", "L")),
++        "B4-c": lambda: positive(comparison("P", "R")),
++        "B4-d": lambda: positive(comparison("R", "L")),
++        "B4-e": lambda: unresolved(comparison("S4", "P")),
++        "B4-f": lambda: 100*(count("P", 1e-5) - count("P", 3e-5)) >= 3*1572,
++        "B4-g": lambda: data["L", 17, 3e-6]["scores"]["length_limit"] < 132,
++    }
++    return {k: available(fn) for k, fn in tests.items()}
++
++
++def analyze(data):
++    order = order_of(data)
++    conditional = triggers(data)
++    metrics = {}
++    for metric in METRICS:
++        one = tables(data, order, metric, ARMS, [17], (*PAIRS, ("S4", "P"), ("S4", "L")))
++        two = tables(data, order, metric, b4.MAIN, [17, 29], PAIRS)
++        metrics[metric] = {"seed17": one, "two_seed_common_rates": two,
++                           "edge_limits": {"seed17": edges(one), "two_seed": edges(two)}}
++    rows = {f"{a}_s{s}_{r:g}": {k: v[k] for k in ("scores", "choices_sha256", "private_raw_sha256")}
++            for (a, s, r), v in data.items()}
++    return {"primary": "strict", "endpoints": rows, "questions": len(order), "metrics": metrics,
++            "conditional": conditional, "predictions": decisions(data, metrics["strict"]["seed17"])}
++
++
++if __name__ == "__main__":
++    p = argparse.ArgumentParser(description=__doc__)
++    modes = p.add_mutually_exclusive_group(required=True)
++    modes.add_argument("--b3-replay", action="store_true")
++    modes.add_argument("--index", type=Path)
++    p.add_argument("--output", type=Path, required=True)
++    args = p.parse_args()
++    result = replay() if args.b3_replay else analyze(read_index(args.index))
++    args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+diff --git a/operations/p012/a11_addendum7_b4_evidence.py b/operations/p012/a11_addendum7_b4_evidence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1367bb52e5dac131d78d561ddd79ca460e9dd025
+--- /dev/null
++++ b/operations/p012/a11_addendum7_b4_evidence.py
+@@ -0,0 +1,67 @@
++"""Export B4 approved choice fields and numeric provenance on the host. Never export raw text."""
++from hashlib import sha256
++import json
++import math
++
++from experiments.p012 import a11_b4 as b4, a11_logiqa as b3
++from experiments.p012.evaluation import sha256_file
++from operations.p012.a11_addendum7_exec import DEVICES, TRANSPORT_SHA
++from operations.p012.a11_b3_addendum5_analysis import checked_rows
++from operations.p012.a11_b3_output_tokens import attach
++
++
++def public_choices(private, c):
++    rows = b3.choice_rows(private, "qwen", c.arm, "test", c)
++    complete = b3.read(c.result_dir / "COMPLETE.json")
++    label = b3.pilot_scorer()
++    if [r["id"] for r in rows] != [f"logiqa/test/{i:05d}" for i in range(1572)]:
++        raise ValueError("Unregistered question IDs or order")
++    with (c.result_dir / "raw.jsonl").open("rb") as raw, (c.result_dir / "labels.jsonl").open("rb") as labels:
++        for i, (response, stored, row) in enumerate(zip(raw, labels, rows, strict=True)):
++            r = json.loads(response)
++            if r["sampling_seed"] != 17+i or label(r, row["gold"]) != json.loads(stored):
++                raise ValueError("Seed sequence or frozen letter extraction differs")
++        raw.seek(0)
++        blob = attach((json.dumps(r) for r in rows), raw, complete["raw_sha256"])
++    scores, _, _, _ = checked_rows(blob)
++    return blob, scores
++
++
++def export(private, c, science):
++    """Construct both public members from an allowlist, with only digests of private artifacts."""
++    c.verify_result(science)
++    blob, scores = public_choices(private, c)
++    run, ev = c.train_dir, c.result_dir
++    proof = b3.read(ev / "COMPLETE.json")
++    parked = b3.read(run / "ADAM_STATE_TRANSPORT.json")
++    steps = c.check()["dose"]["expected_updates"]
++    trans = b3.read(ev / "TRANSPORT.json")
++    if (parked["optimizer_steps"] != steps or parked["expected_steps"] != steps
++            or parked["adapter_sha256"] != b4.ADAPTER or parked["science_commit"] != science
++            or parked["gpu_uuid"] != DEVICES[c.device] or parked["physical_index"] != c.device
++            or trans["scientific_git_head"] != science or trans["transport_git_head"] != science
++            or trans["physical_index"] != c.device or trans["expected_gpu_uuid"] != DEVICES[c.device]
++            or trans["transport_sha256"] != TRANSPORT_SHA or trans["worker_cuda_visible_devices"] != str(c.device)):
++        raise ValueError("Unexpected B4 device, adapter or dose")
++    state = b3.read(run / "checkpoint/trainer_state.json")
++    losses = [(s["step"], s["loss"]) for s in state["log_history"] if "loss" in s]
++    if (state["global_step"] != steps or [s for s, _ in losses] != list(range(1, steps+1))
++            or not all(math.isfinite(v) for _, v in losses)):
++        raise ValueError("Unexpected B4 loss sequence")
++    times = {}
++    for role, folder in (("train", run), ("greedy", ev)):
++        timer = b3.read(folder / "TIMING.json")
++        if (not timer["success"] or timer["code_commit"] != science or timer["device_index"] != c.device
++                or timer["hardware"].split(",")[0] != DEVICES[c.device]):
++            raise ValueError("B4 timing receipt differs")
++        times[role] = {k: timer[k] for k in ("wall_seconds", "peak_gpu_memory_MiB_sampled", "samples")}
++    meta = {**c.binding, "science_commit": science, "model": b3.MODELS["qwen"],
++            "revision": b3.model_spec("qwen")["revision"], "gpu_uuid": DEVICES[c.device],
++            "training_file_sha256": c.check()["data"]["sha256"], "training_manifest_sha256": sha256_file(run / "MANIFEST.json"),
++            "checkpoint_manifest_sha256": proof["checkpoint_manifest_sha256"], "training_steps": steps,
++            "private_raw_sha256": proof["raw_sha256"], "private_labels_sha256": proof["labels_sha256"],
++            "evaluation_input_sha256": proof["input_sha256"], "choices_sha256": sha256(blob).hexdigest(),
++            "adam_sha256": b4.ADAPTER, "generation_transport_sha256": TRANSPORT_SHA, "timing": times,
++            "first_step_loss": losses[0][1], "last_64_optimizer_steps_mean_loss": math.fsum(x for _, x in losses[-64:])/64,
++            "scores": scores}
++    return blob, meta
+diff --git a/operations/p012/a11_addendum7_b4_exec.py b/operations/p012/a11_addendum7_b4_exec.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..80d49994d436c5039bc9bdf84e0bcdc26d2df39d
+--- /dev/null
++++ b/operations/p012/a11_addendum7_b4_exec.py
+@@ -0,0 +1,140 @@
++"""Launch one B4 cell on a verified A800 with the original B3 memory and generation adapters."""
++import argparse
++from importlib.metadata import distribution
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++from experiments.p012 import a11_b4 as b4, a11_logiqa as b3, local_b0
++from experiments.p012.evaluation import sha256_file
++from operations.p012 import a11_b3_adam_transport as adam
++from operations.p012.a11_addendum7_exec import TRANSPORT, TRANSPORT_SHA, verify_device
++from operations.p012.a11_gpu_exec import checkout
++
++MODULE = "operations.p012.a11_addendum7_b4_exec"
++ALLOCATOR = "expandable_segments:True"
++PROBE = b3.REPORT / "amendment11_b3_memory_review_v1/probe.py"
++
++
++def ram():
++    host = next(int(line.split()[1])*1024 for line in Path("/proc/meminfo").read_text().splitlines()
++                if line.startswith("MemAvailable:"))
++    candidates = [host]
++    for folder, limit, usage in [("/sys/fs/cgroup", "memory.max", "memory.current"),
++                                 ("/sys/fs/cgroup/memory", "memory.limit_in_bytes", "memory.usage_in_bytes")]:
++        path = Path(folder) / limit
++        if path.exists() and path.read_text().strip() != "max":
++            candidates.append(int(path.read_text()) - int((Path(folder) / usage).read_text()))
++    if min(candidates) < 32 * 2**30:
++        raise RuntimeError("B3 CPU offload requires 32 GiB available RAM")
++    return {"effective_available_bytes": min(candidates), "required_bytes": 32 * 2**30}
++
++
++def probe(uuid):
++    env = {**os.environ, "CUDA_VISIBLE_DEVICES": uuid, "PYTHONPATH": str(Path.cwd())}
++    result = json.loads(subprocess.check_output([sys.executable, "-B", str(PROBE), "cuda"], env=env))
++    if (result["bitwise_matches"], result["device"], result["optimizer_steps"]) != (66, "cuda", 6):
++        raise ValueError("B3 CUDA parity probe failed")
++    return result
++
++
++def adapter(c, science):
++    trainer = str(Path(sys.executable).with_name("llamafactory-cli"))
++    original = local_b0.launch
++    os.environ.update(PYTORCH_CUDA_ALLOC_CONF=ALLOCATOR, P012_B4_ADAPTER=b4.ADAPTER)
++
++    def launch(work, phase, command, device, role):
++        if (phase != "training" or work != c.train_dir or device != c.device
++                or command != [trainer, "train", str(work / "config.yaml")]):
++            raise ValueError("Unregistered AdamW training route")
++        c.verify_training(science)
++        cmd = [sys.executable, "-B", "-m", MODULE, "worker", *cell_args(c)]
++        original(work, phase, cmd, device, role)
++
++    local_b0.launch = launch
++    try:
++        sys.argv = [b3.__file__, "train", "qwen", *cell_args(c)]
++        b3.main()
++    finally:
++        local_b0.launch = original
++
++
++def worker(c, science, uuid):
++    import yaml
++    run = c.train_dir
++    cfg = run / "config.yaml"
++    c.verify_training(science)
++    expected = b3.read(run / "MANIFEST.json")["effective_config"]
++    if (yaml.safe_load(cfg.read_text()) != expected or os.environ["CUDA_VISIBLE_DEVICES"] != uuid
++            or os.environ["PYTORCH_CUDA_ALLOC_CONF"] != ALLOCATOR or os.environ["P012_B4_ADAPTER"] != b4.ADAPTER):
++        raise ValueError("B4 worker lost device, allocator, adapter or configuration binding")
++    steps = c.check()["dose"]["expected_updates"]
++    entry, = [e for e in distribution("llamafactory").entry_points
++              if e.group == "console_scripts" and e.name == "llamafactory-cli"]
++    stats = {}
++    try:
++        with adam.park_adam_moments("cuda", steps) as stats:
++            sys.argv = [str(Path(sys.executable).with_name("llamafactory-cli")), "train", str(cfg)]
++            try:
++                result = entry.load()()
++            except SystemExit as stop:
++                result = stop.code
++            if result not in (None, 0):
++                raise RuntimeError(f"Trainer returned {result}")
++    finally:
++        local_b0.save(run / "ADAM_STATE_TRANSPORT.json",
++                      dict(stats, science_commit=science, adapter_sha256=b4.ADAPTER, allocator=ALLOCATOR,
++                           entry_sha256=sha256_file(Path(__file__)), physical_index=c.device, gpu_uuid=uuid))
++
++
++def cell_args(c):
++    return ["--arm", c.arm, "--learning-rate", str(c.rate), "--training-seed", str(c.seed),
++            "--device", str(c.device), "--attempt", str(c.attempt), "--eval-attempt", str(c.eval_attempt),
++            "--private", str(local_b0.ROOT / "private"), "--assets", str(local_b0.ROOT / "assets")]
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("phase", choices=("check", "train", "greedy", "worker"))
++    p.add_argument("--arm", required=True)
++    p.add_argument("--training-seed", type=int, required=True)
++    p.add_argument("--learning-rate", type=float, required=True)
++    p.add_argument("--device", type=int, required=True)
++    p.add_argument("--attempt", type=int, default=1)
++    p.add_argument("--eval-attempt", type=int, default=1)
++    p.add_argument("--private", type=Path, choices=(local_b0.ROOT / "private",))
++    p.add_argument("--assets", type=Path, choices=(local_b0.ROOT / "assets",))
++    args = p.parse_args()
++    c = b4.Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
++    os.umask(0o077)
++    if sha256_file(adam.SCRIPT) != b4.ADAPTER or sha256_file(TRANSPORT) != TRANSPORT_SHA:
++        raise ValueError("B3 training or generation transport changed")
++    if args.phase == "check":
++        sys.argv = [b3.__file__, "check", "qwen", *cell_args(c)]
++        return b3.main()
++    science = checkout(Path.cwd(), "P012_CODE_COMMIT")
++    uuid = verify_device(c.device)
++    if args.phase == "worker":
++        return worker(c, science, uuid)
++    b4.trigger(c, local_b0.ROOT / "private", science)
++    record = {**c.binding, "git_head": science, "expected_gpu_uuid": uuid, "phase": args.phase,
++              "entry_sha256": sha256_file(Path(__file__)), "attempt": c.attempt, "eval_attempt": c.eval_attempt,
++              "generation_transport_sha256": TRANSPORT_SHA if args.phase == "greedy" else None}
++    if args.phase == "train":
++        record["storage"] = b4.check_space("qwen_instruct", c.train_dir.parent, c.result_dir.parent)
++        record.update(host_ram=ram(), adam_adapter_sha256=b4.ADAPTER, parity=probe(uuid))
++    dest = local_b0.ROOT / "routes" / f"{c.train_dir.name[4:]}_{args.phase}_v{c.eval_attempt}.json"
++    dest.parent.mkdir(parents=True, exist_ok=True)
++    local_b0.save(dest, record)
++    print(json.dumps(record, sort_keys=True), file=sys.stderr, flush=True)
++    if args.phase == "train":
++        return adapter(c, science)
++    os.environ["P012_TRANSPORT_COMMIT"] = science
++    cmd = [sys.executable, str(TRANSPORT), "a11_logiqa", "infer", "qwen", *cell_args(c)]
++    return subprocess.run(cmd).returncode
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/operations/p012/a11_addendum7_b4_native.py b/operations/p012/a11_addendum7_b4_native.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..9cc56311d9451433f11b7d09cc39180beab01ea4
+--- /dev/null
++++ b/operations/p012/a11_addendum7_b4_native.py
+@@ -0,0 +1,54 @@
++"""CPU-only native verification of private B3 inputs and historical releases. Output contains no source text."""
++import argparse
++import json
++from types import SimpleNamespace
++
++from experiments.p012 import a11_logiqa as b3
++from experiments.p012.evaluation import sha256_file
++
++
++def native_data():
++    private = b3.ROOT / "private"
++    inputs, draws, maximum, seed, testsha = b3.inputs(private, "test")
++    result = {"task": "logiqa", "questions": len(inputs), "evaluation_sha256": testsha, "draws": draws,
++              "max_tokens": maximum, "seed_base": seed, "models": {}, "files": {}, "references": {}, "cpu_only": True}
++    model = b3.model_spec("qwen")
++    tok = b3.template_tokenizer(b3.checked_snapshot("qwen"), "qwen")
++    index = b3.REPORT / "c1" / (model["repo"].replace("/", "__") + "_FILES.json")
++    result["models"][model["repo"]] = {"revision": model["revision"], "files_checked": len(model["files"]),
++                                       "manifest_sha256": sha256_file(index)}
++    for arm in ("L", "P", "R", "S4"):
++        _, name = b3.ARMS[arm]
++        if name not in result["files"]:
++            path, rows = b3.read_examples(private, name)
++            length = b3.full_lengths(rows, tok)
++            if length["over_training_cutoff"]:
++                raise ValueError("LogiQA training data would be truncated")
++            result["files"][name] = {"sha256": sha256_file(path), "rows": len(rows), "length_report": length,
++                                     "identities_sha256": sha256_file(b3.A10 / "data" / (name+"_identities.json"))}
++        path = b3.training_dir("qwen", arm) / "MANIFEST.json"
++        m = b3.read(path)
++        if (m["dataset"]["sha256"] != result["files"][name]["sha256"]
++                or m["length_report"] != result["files"][name]["length_report"]):
++            raise ValueError("Original B3 receipt differs from the current file or tokenizer")
++        result["references"][arm] = {"training_manifest_sha256": sha256_file(path), "evaluation_input_sha256": testsha}
++    return result
++
++
++def replay():
++    from operations.p012.a11_addendum7_b4_evidence import public_choices
++    evidence = {}
++    for arm in ("L", "P", "R", "S4"):
++        for seed in ((17, 29) if arm != "S4" else (17,)):
++            directory = b3.ROOT / "runs" / f"a11_b3_qwen_{arm.lower()}_test_s{seed}"
++            blob, scores = public_choices(b3.ROOT / "private", SimpleNamespace(arm=arm, result_dir=directory))
++            evidence[f"{arm}_s{seed}"] = {"choices_sha256": b3.digest(blob), "scores": scores,
++                                          "private_raw_sha256": sha256_file(directory / "raw.jsonl")}
++    return evidence
++
++
++if __name__ == "__main__":
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("mode", choices=("data", "replay"))
++    args = p.parse_args()
++    print(json.dumps(native_data() if args.mode == "data" else replay(), indent=2))
+diff --git a/operations/p012/a11_addendum7_b4_review.py b/operations/p012/a11_addendum7_b4_review.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb701b4d5dd560cb60edc023f1f7d4d1f649f816
+--- /dev/null
++++ b/operations/p012/a11_addendum7_b4_review.py
+@@ -0,0 +1,104 @@
++"""Authenticate the B3 references and compare every B4 candidate without model execution."""
++import ast
++from collections import Counter
++from hashlib import sha256
++import json
++from pathlib import Path
++import subprocess
++import sys
++from zipfile import ZipFile
++
++from experiments.p012 import a11_b4 as b4, a11_logiqa as b3
++from experiments.p012.evaluation import sha256_file
++from operations.p012.a11_addendum7_b4_exec import MODULE, cell_args, adam
++from operations.p012.a11_addendum7_exec import DEVICES, TRANSPORT, TRANSPORT_SHA
++from operations.p012.a11_addendum7_review import write, record
++
++ROOT = b4.REVIEW_B
++B3_HEAD = "085f5ffcce3604ed25d5574d0760fc6c6021a50d"
++
++
++def equivalent_source():
++    old = subprocess.check_output(["git", "show", B3_HEAD + ":experiments/p012/a11_logiqa.py"])
++    def funcs(raw):
++        return {n.name: n for n in ast.parse(raw).body if isinstance(n, ast.FunctionDef)}
++    before, after = funcs(old), funcs(Path(b3.__file__).read_bytes())
++    def compare(a, b):
++        if ast.dump(a) != ast.dump(b):
++            raise ValueError("B3 evaluation or serialization changed")
++        return sha256(ast.dump(a).encode()).hexdigest()
++    names = ("read_examples", "model_spec", "template_tokenizer", "full_lengths", "inputs", "pilot_scorer",
++             "frozen_classifier", "screen", "extension", "tolerant_correct", "counts", "checked_snapshot")
++    same = {name: compare(before[name], after[name]) for name in names}
++    def call(fn, target):
++        node, = [n for n in ast.walk(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == target]
++        return node
++    for target in ("LLM", "SamplingParams", "termination_tokens"):
++        same[target] = compare(call(before["generate"], target), call(after["generate"], target))
++    for name in ("choice_rows", "outcomes"):
++        # Exclude only the result-directory wiring and forwarding of the B4 cell identity.
++        start = 2 if name == "outcomes" else 1
++        def core(fn):
++            return ast.Module([n for n in fn.body[start:] if not (isinstance(n, ast.Assign)
++                              and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "directory")], [])
++        same[name] = compare(core(before[name]), core(after[name]))
++    if sha256_file(adam.SCRIPT) != b4.ADAPTER or sha256_file(TRANSPORT) != TRANSPORT_SHA:
++        raise ValueError("Adapter changed")
++    return {"baseline": B3_HEAD, "matching_ast_sha256": same, "adam_adapter_sha256": b4.ADAPTER,
++            "generation_transport_sha256": TRANSPORT_SHA, "classifier_sha256": b3.CLASSIFIER_SHA256}
++
++
++def sources():
++    refs = {}
++    for arm in (*b4.MAIN, "S4"):
++        folder = "amendment11_b3_addendum5_v1/seed17" if arm == "S4" else "amendment11_b3_corrected_qwen_s17_v1"
++        path = b3.REPORT / folder / (arm + ".zip")
++        with ZipFile(path) as z:
++            raw = z.read("training/MANIFEST.json")
++            m = json.loads(raw)
++            results = json.loads(z.read("RESULTS.json"))
++            complete = json.loads(z.read("evaluation/COMPLETE.json"))
++            if (m["model"] != b3.model_spec("qwen") or results["training_file_sha256"] != m["dataset"]["sha256"]
++                    or m["config"]["learning_rate"] != 1e-5 or m["config"]["seed"] != 17
++                    or complete["input_sha256"] != results["eval_input_sha256" if arm == "S4" else "test_input_sha256"]):
++                raise ValueError("B3 evidence binding differs")
++            refs[arm] = {**record(path, b3.REPORT), "data_sha256": m["dataset"]["sha256"],
++                         "training_manifest_sha256": sha256(raw).hexdigest(), "config": m["config"], "dose": m["dose"],
++                         "length_report": m["length_report"], "evaluation_sha256": complete["input_sha256"],
++                         "strict_correct": results["scores"]["strict_correct"], "private_raw_sha256": complete["raw_sha256"]}
++    return refs
++
++
++def verify_export():
++    from operations.p012 import a11_b3_addendum5_analysis as previous
++    released = b3.read(ROOT / "B3_EXPORT_REPLAY.json")
++    if not released["matched"] or released["responses"] != 7*1572:
++        raise ValueError("Incorrect native B3 replay scope")
++    expected = {}
++    for arm in (*b4.MAIN, "S4"):
++        for seed in ((17, 29) if arm != "S4" else (17,)):
++            ep = previous.endpoint(previous.ROOT, arm, seed)
++            expected[f"{arm}_s{seed}"] = {k: ep[k] for k in ("choices_sha256", "scores", "private_raw_sha256")}
++    if released["endpoints"] != expected:
++        raise ValueError("Private re-extraction and published B3 choices differ")
++
++
++def main():
++    verify_export()
++    write(ROOT, "LOGIQA_SOURCES.json", sources())
++    checks = []
++    for c in b4.registered():
++        cmd = [sys.executable, "-B", "-m", MODULE, "check", *cell_args(c)]
++        row = json.loads(subprocess.check_output(cmd))
++        if row != c.check():
++            raise ValueError("B4 CLI differs from the registered receipt")
++        checks.append(row)
++    counts = Counter(r["block"] for r in checks)
++    if counts != {"b4_1": 6, "b4_2": 2, "b4_3": 3, "b4_4": 9}:
++        raise ValueError("Unexpected B4 candidate count")
++    write(ROOT, "LOGIQA_CHECKS.json", {"candidate_counts": dict(counts), "conditional_maximum": 3,
++          "devices": DEVICES, "source_comparison": equivalent_source(), "checks": checks})
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/operations/p012/a11_addendum7_evidence.py b/operations/p012/a11_addendum7_evidence.py
+index ffa5267ccba19943f14b52728f1e7a7dc2ff2436..d0723ddbf3a44676cee3970c08c916c34efd1702 100644
+--- a/operations/p012/a11_addendum7_evidence.py
++++ b/operations/p012/a11_addendum7_evidence.py
+@@ -91,6 +91,14 @@ def load(block, reports, index=None, root=None):
+     elif block == "f1":
+         a = grid.Arm("h3", reg.ANCHOR, "gsm8k", *reg.SHAPES["P"], lr=3e-6)
+         add(a, 17, historical(reports, a))
++    elif block == "m1":
++        for a in reg.registered(grid.Arm):
++            if a.group != "m1" or reg.disposition(a, 17) != "reuse_b0":
++                continue
++            path = within(reports, reg.historical(a, 17))
++            with ZipFile(path) as z:
++                science = json.loads(z.read("training/MANIFEST.json"))["code_commit"]
++            add(a, 17, unpack(a, 17, {"greedy": path}, science))
+     if index is not None:
+         cells = {reg.key(a, 29 if a.group == "h5" else 17): a for a in reg.registered(grid.Arm)}
+         for name, row in index["endpoints"].items():
+diff --git a/operations/p012/a11_addendum7_exec.py b/operations/p012/a11_addendum7_exec.py
+index 2ae2ee6e563cd08faf9e04d8b833b546bbe948d1..c9d7794f8ef6e33d6eb6e5258e9adb99d85f6f95 100644
+--- a/operations/p012/a11_addendum7_exec.py
++++ b/operations/p012/a11_addendum7_exec.py
+@@ -10,7 +10,7 @@ from experiments.p012 import a11_addendum7 as reg, a11_grid as grid
+ from operations.p012.a11_addendum6_exec import TRANSPORT, TRANSPORT_SHA
+ from operations.p012.a11_gpu_exec import device_uuid
+
+-DEVICES = {0: "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb"}
++DEVICES = {0: "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb", 1: "GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08"}
+
+
+ def route(phase, a, seed, attempt, eval_attempt):
+diff --git a/operations/p012/a11_addendum7_review.py b/operations/p012/a11_addendum7_review.py
+index 7a2e4cabb3eb5f232a7abd45cdf73213c9e7ec74..3a6fff1783544e118bf09c349a9529a2c0d77bef 100644
+--- a/operations/p012/a11_addendum7_review.py
++++ b/operations/p012/a11_addendum7_review.py
+@@ -25,6 +25,7 @@ def recipe_path(a, reports):
+
+
+ def sources(cells, reports, private, native):
++    data = reg.m1 if native["task"] == "math" else reg.data
+     recipes = {}
+     files = {}
+     for a in cells:
+@@ -36,18 +37,18 @@ def sources(cells, reports, private, native):
+             raw = z.read("training/MANIFEST.json")
+             t = json.loads(raw)
+             blob = z.read("training/inputs/examples.jsonl")
+-            spec = reg.data.file_spec(blob, a.task, a.p, a.k)
++            spec = data.file_spec(blob, a.task, a.p, a.k)
+             if (spec["sha256"], grid.MODEL_IDS[a.model], grid.model_spec(a)["revision"]) != (
+                     t["dataset"]["sha256"], t["model"]["repo"], t["model"]["revision"]):
+                 raise ValueError("Main-grid or A8 file, model or revision differs")
+-            reg.data.previous.write_once(private / reg.data.relative_source(a.task, a.p, a.k), blob)
++            reg.data.previous.write_once(private / data.relative_source(a.task, a.p, a.k), blob)
+             files[f"p{a.p}_k{a.k}"] = spec
+             recipes[key] = {**record(path, reports), "dataset_name": t["config"]["dataset"],
+                             "training_manifest_sha256": sha256(raw).hexdigest()}
+-    expected = {f"p{p}_k{k}": digest for (p, k), digest in reg.data.HASHES[native["task"]].items()}
++    expected = {f"p{p}_k{k}": digest for (p, k), digest in (reg.m1.HASHES if native["task"] == "math" else reg.data.HASHES["gsm8k"]).items()}
+     if (native["protocol"] != reg.data.PROTOCOL or not files.items() <= native["files"].items()
+             or {name: row["sha256"] for name, row in native["files"].items()} != expected
+-            or native["verifier_sha256"] != grid.sha256_file(Path(reg.data.__file__))):
++            or native["verifier_sha256"] != grid.sha256_file(Path(data.__file__))):
+         raise ValueError("Native CPU receipt and released training members differ")
+     return {"protocol": reg.data.PROTOCOL, "training_recipes": recipes}
+
+@@ -100,9 +101,29 @@ def packet_a(reports, private):
+           "requests": comparison})
+
+
++def packet_b(reports, private):
++    root = reg.REVIEW_B
++    cells = [a for a in reg.registered(grid.Arm) if a.group == "m1"]
++    src = sources(cells, reports, private, read(root / "DATA.json"))
++    src["greedy"] = {}
++    for a in cells:
++        if reg.disposition(a, 17) == "reuse_b0":
++            label = "L" if a.p == 512 else "P"
++            path = reports / "amendment11_b0_results_v1" / f"math_{label}_evidence.zip"
++            src["greedy"][reg.key(a, 17)] = record(path, reports)
++    write(root, "SOURCES.json", src)
++    rows = [check(a, 17, reports, private) for a in cells]
++    counts = Counter(r["disposition"] for r in rows)
++    if counts != {"train": 22, "conditional": 8, "reuse_b0": 2} or any(
++            r["questions"] != 5000 or "sampling_configuration" in r for r in rows):
++        raise ValueError("M1 dose or scope differs")
++    write(root, "CHECKS.json", {"counts": dict(counts), "checks": rows})
++
++
+ if __name__ == "__main__":
+     p = argparse.ArgumentParser(description=__doc__)
+     p.add_argument("--references", type=Path, default=grid.REPORT)
+     p.add_argument("--private", type=Path, required=True)
++    p.add_argument("--packet", choices=("a", "b"), default="a")
+     args = p.parse_args()
+-    packet_a(args.references, args.private)
++    (packet_a if args.packet == "a" else packet_b)(args.references, args.private)
+diff --git a/tests/test_p012_a11_addendum7_b.py b/tests/test_p012_a11_addendum7_b.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..28cd69638cd6819f76bde1e549971ce7b4a1252c
+--- /dev/null
++++ b/tests/test_p012_a11_addendum7_b.py
+@@ -0,0 +1,144 @@
++from collections import Counter
++from dataclasses import replace
++import json
++from pathlib import Path
++import unittest
++from unittest.mock import patch
++
++from experiments.p012 import a11_addendum7 as reg, a11_grid as grid, a11_b4 as b4
++from operations.p012 import a11_addendum7_analysis as numeric, a11_addendum7_b4_analysis as logiqa
++from operations.p012 import a11_addendum7_b4_exec as b4_exec, a11_addendum7_exec as entry
++from operations.p012.a11_addendum6_analysis import fit
++from operations.p012.a11_addendum7_evidence import load
++
++
++class PacketBTests(unittest.TestCase):
++    def test_m1_scope_and_b0_immutability(self):
++        cells = [a for a in reg.registered(grid.Arm) if a.group == "m1"]
++        self.assertEqual(Counter(reg.disposition(a,17) for a in cells), {"train":22,"reuse_b0":2,"conditional":8})
++        for a in cells:
++            self.assertEqual(a.device, 0)
++            with self.assertRaises(ValueError):
++                entry.route("train", a, 29, 1, 1)
++            with self.assertRaises(ValueError):
++                entry.route("sampled", a, 17, 1, 1)
++            if reg.historical(a, 17):
++                self.assertEqual((a.model, a.task, a.lr, a.k, a.e), ("qwen_instruct", "math", 1e-5, 1, 2))
++                self.assertIn(a.p, (512, 4096))
++                for phase in ("train", "greedy"):
++                    with self.assertRaises(ValueError):
++                        entry.route(phase, a, 17, 1, 1)
++        with self.assertRaises(ValueError):
++            reg.disposition(replace(cells[0], lr=3e-7), 17)
++        with self.assertRaises(ValueError):
++            reg.disposition(replace(cells[0], model="llama_base"), 17)
++
++    def test_m1_strict_max_and_incomplete_counts(self):
++        for a, b, c, trigger in [(2100, 2100, 2101, True), (2200, 2100, 2200, False),
++                                  (2100, 2300, 2200, False), (2100, 2200, 2200, False)]:
++            self.assertEqual(reg.upper_open({1e-6:a, 3e-6:b, 1e-5:c}), trigger)
++        for bad in ({}, {1e-6:100, 3e-6:200, 1e-5:5001}):
++            with self.assertRaises(ValueError):
++                reg.upper_open(bad)
++        for p, k in reg.m1.HASHES:
++            with self.assertRaisesRegex(ValueError, "SHA-256"):
++                reg.m1.file_spec(b"x","math",p,k)
++
++    def test_m1_archive_reuse(self):
++        order, scores, info = load("m1", grid.REPORT)
++        self.assertEqual((len(order), len(info), len(scores["sampled"])), (5000, 2, 0))
++        self.assertEqual({k[1]:sum(v.values()) for k,v in scores["greedy"].items()}, {"L":2158,"P":2174})
++
++    def test_m1_frozen_thresholds_and_conditional_rates(self):
++        order = list(range(5000))
++        data = {}
++        for m in (reg.ANCHOR, "qwen_instruct"):
++            for arm in reg.SHAPES:
++                for r in reg.RATES:
++                    count = 2400 if arm in {"L","P"} else 2150
++                    if arm == "R" and r == 3e-6:
++                        count += 200
++                    if m == "qwen_instruct" and arm == "K8" and r == 1e-5:
++                        count = 2446
++                    data[m,arm,17,r] = {q:q<count for q in order}
++        def simple(inputs, order):
++            return {"arms": {lab:fit(t,order)[-1] for lab,t in inputs.items()},
++                    "crossfit_contrasts": {pair:{"classification":"below_threshold","delta_pp":0}
++                                           for pair in ("P_minus_L","L_minus_R","P_minus_R")}}
++        with patch.object(numeric, "compare_tables", simple):
++            with self.assertRaises(KeyError):
++                numeric.m1(order, {"greedy":data})
++            extra = "qwen_instruct","K8",17,3e-5
++            data[extra] = {q:q<2300 for q in order}
++            out = numeric.m1(order, {"greedy":data})
++            self.assertEqual(len(out["predictions"]), 8)
++            for name in ("M1-a", "M1-e", "M1-g", "M1-h"):
++                self.assertTrue(out["predictions"][name])
++            data[extra] = {q:q<2447 for q in order}
++            self.assertFalse(numeric.m1(order, {"greedy":data})["predictions"]["M1-e"])
++            data[reg.ANCHOR,"P",17,3e-5] = data[extra]
++            with self.assertRaisesRegex(ValueError, "Untriggered"):
++                numeric.m1(order, {"greedy":data})
++
++    def test_b4_candidates_devices_and_seed_gate(self):
++        cells = list(b4.registered())
++        self.assertEqual(Counter(c.block for c in cells), {"b4_1":6, "b4_2":2, "b4_3":3, "b4_4":9})
++        self.assertEqual(len({c.train_dir for c in cells}), 20)
++        self.assertEqual([(c.arm, c.rate) for c in cells[:6]], [(a, r) for r in (3e-6,1e-6) for a in ("L","P","R")])
++        for arm, rate, seed in [("L",1e-5,17),("S4",3e-5,17),("S4",3e-6,29),("S2",1e-6,17),("P",3e-7,29),
++                                ("L",1e-6,42),("R",1e-4,17),("base",3e-6,17)]:
++            with self.assertRaises(ValueError):
++                b4.Cell(arm,rate,seed)
++        for c in cells:
++            self.assertEqual(replace(c,device=0).train_dir, c.train_dir)
++            self.assertNotEqual(replace(c,eval_attempt=2).result_dir, c.result_dir)
++            self.assertEqual(c.check()["dose"]["expected_updates"],128 if c.arm=="L" else 1024)
++            self.assertEqual(c.check()["config"]["cutoff_len"],4352)
++            self.assertIn("--learning-rate", b4_exec.cell_args(c))
++            self.assertLessEqual(c.check()["actual_differences"].keys(), {"seed","data_seed","learning_rate"})
++        with patch.object(entry, "device_uuid", side_effect=lambda index:entry.DEVICES[1-index]):
++            for i in (0,1):
++                with self.assertRaises(ValueError):
++                    entry.verify_device(i)
++
++    def test_b4_4_tie_low_and_no_trigger_at_1e_5(self):
++        counts = {1e-6:700, 3e-6:710, 1e-5:720, 3e-5:720}
++        self.assertIsNone(b4.second_rate(counts))
++        self.assertEqual(b4.second_rate({**counts, 3e-6:720}), 3e-6)
++        self.assertEqual(b4.second_rate({**counts, 3e-5:721}), 3e-5)
++        with self.assertRaises(ValueError):
++            b4.second_rate({1e-6:720,1e-5:750})
++        data = logiqa.baseline()
++        data["P",29,3e-6] = data["P",29,1e-5]
++        with self.assertRaises(ValueError):
++            logiqa.triggers(data)
++
++    def test_b4_seed_common_candidates_and_privacy(self):
++        data = logiqa.baseline()
++        for c in b4.registered():
++            if c.seed == 17 or c.rate == 1e-6:
++                data[c.arm,c.seed,c.rate] = data[c.arm,c.seed,1e-5]
++        self.assertTrue(all(d["selected_seed29_rate"] == 1e-6 for d in logiqa.triggers(data).values()))
++        inputs = {s:{r:v["labels"]["strict"] for (a,t,r),v in data.items() if a == "L" and t == s} for s in (17,29)}
++        self.assertEqual(fit(inputs,logiqa.order_of(data))[2]["common_rates"], [1e-6,1e-5])
++        with self.assertRaises(ValueError):
++            logiqa.b3.checked_rows(json.dumps({"text":"forbidden", "recognition_category":"valid_box",
++                                               "output_tokens":3}).encode())
++        data["P",29,3e-6] = data["P",29,1e-5]
++        with self.assertRaisesRegex(ValueError, "Untriggered"):
++            logiqa.triggers(data)
++
++    def test_b4_decisions_including_strict_token_and_correct_counts(self):
++        data = logiqa.baseline()
++        for c in b4.registered():
++            if c.seed == 17:
++                data[c.arm,17,c.rate] = {"scores": {"strict_correct": 713, "length_limit": 131}}
++        strict = {"arms": {a:{"full_test_upper_bound":{"selected_on_all":3e-6}} for a in logiqa.ARMS},
++                  "crossfit_contrasts":{a+"_minus_"+b:{"delta_pp":-4, "classification":"threshold_met"}
++                                        for a,b in (*logiqa.PAIRS,("S4","P"))}}
++        self.assertEqual(logiqa.decisions(data,strict), dict(zip(
++            ("B4-"+c for c in "abcdefg"),[True,False,False,False,False,True,True])))
++        data["L",17,3e-6]["scores"]["length_limit"] = 132
++        data["P",17,3e-5]["scores"]["strict_correct"] = 714
++        self.assertFalse(logiqa.decisions(data,strict)["B4-f"])
++        self.assertFalse(logiqa.decisions(data,strict)["B4-g"])
