@@ -4,6 +4,14 @@ The first platform check passed. The F1 run with 4,096 questions, one solution a
 
 This is a new two-A800 server instance with a restored environment. Treat the host and system volume as changed from Addendum 6. The previous card was `GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b`. Card 0 now uses `GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb`. The prior checkout and environment files have new creation times on the system volume. The provider's physical disk identity is unavailable. The retained data and the first-step comparison provide the reproducibility checks across the migration.
 
+## Completed reports
+
+| Report | Scope | New fits | Verified contrasts | Analysis |
+| --- | --- | --- | --- | --- |
+| [B4-1](b4/b4_1/README.md) | LogiQA, L/P/R lower rates | 6 | [60](b4/b4_1/RECONCILIATION.json) | [JSON](b4/b4_1/ANALYSIS.json) |
+
+Each report uses its frozen evidence index. LogiQA snapshots include the preceding B4 steps. The new-fit count refers to the named step. The comparison count includes fixed rates and descriptive full-test maxima.
+
 ## Review and evidence
 
 Packet A runs on `ffc0c32fc8fbe6e51270bd3164952d3b7ff54567` under the acceptance at `4cf96117053386c758af6f17e6e19839e8ddd690` on the review branch. The reviewer required the F1 platform check before H5. The remaining five F1 cells follow H5, then T2. [Packet A](../amendment11_addendum7_review_a_v1/README.md) · [Native CPU checks](verification/native-a.json) · [Scientific checkout](verification/a-checkout.json)
