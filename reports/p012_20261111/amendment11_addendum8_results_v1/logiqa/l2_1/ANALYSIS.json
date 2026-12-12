@@ -1,0 +1,270 @@
+{
+  "protocol": "9a5e80486c38bc9c796adfd2612bea408f902f61",
+  "block": "l2_1",
+  "primary": "strict",
+  "questions": 1572,
+  "gate": {
+    "arm": "P",
+    "rate": 1e-05,
+    "seed": 17,
+    "questions": 1572,
+    "finished": 1554,
+    "valid": 1554,
+    "strict_correct": 609,
+    "valid_letters": {
+      "A": 331,
+      "B": 310,
+      "C": 362,
+      "D": 551
+    },
+    "checks": {
+      "finished_at_least_80pct": true,
+      "valid_among_finished_at_least_95pct": true,
+      "strict_at_least_30pct": true,
+      "max_letter_among_valid_at_most_45pct": true
+    },
+    "continue": true
+  },
+  "endpoints": {
+    "L_s17_1e-05": {
+      "scores": {
+        "total": 1572,
+        "strict_correct": 561,
+        "strict_accuracy_pct": 35.68702290076336,
+        "tolerant_correct": 561,
+        "tolerant_accuracy_pct": 35.68702290076336,
+        "finished": 1534,
+        "finished_valid_box": 1515,
+        "finished_unboxed": 0,
+        "length_limit": 38,
+        "valid_box_pct_among_finished": 98.76140808344198,
+        "strict_accuracy_pct_among_finished": 36.571056062581484,
+        "tolerant_accuracy_pct_among_finished": 36.571056062581484,
+        "mean_output_tokens": 866.5636132315522,
+        "total_output_tokens": 1362238
+      },
+      "choices_sha256": "4831cd29a5c9134df7aab10499d68401a5f35892bc06b726901bc7775cc67f57",
+      "private_raw_sha256": "763eb9587bfaaad9a7fd612cecfe63030fb8f83c517ae47430d2bc163d30b8b2"
+    },
+    "P_s17_1e-05": {
+      "scores": {
+        "total": 1572,
+        "strict_correct": 609,
+        "strict_accuracy_pct": 38.74045801526717,
+        "tolerant_correct": 609,
+        "tolerant_accuracy_pct": 38.74045801526717,
+        "finished": 1554,
+        "finished_valid_box": 1554,
+        "finished_unboxed": 0,
+        "length_limit": 18,
+        "valid_box_pct_among_finished": 100.0,
+        "strict_accuracy_pct_among_finished": 39.189189189189186,
+        "tolerant_accuracy_pct_among_finished": 39.189189189189186,
+        "mean_output_tokens": 849.9497455470738,
+        "total_output_tokens": 1336121
+      },
+      "choices_sha256": "325538e2010ed64db8ce425aeb6c47d83992e1e9b954776d6930ee2f52452ef1",
+      "private_raw_sha256": "448b227221824b3846210a6379e3a06fbb0e17b12d701a98985175fc0cf283b8"
+    }
+  },
+  "conditional": {},
+  "metrics": {
+    "strict": {
+      "seed17": {
+        "arms": {
+          "L": {
+            "common_rates": [
+              1e-05
+            ],
+            "selection": {
+              "odd_questions": 786,
+              "even_questions": 786,
+              "selected_on_odd_applied_to_even": 1e-05,
+              "selected_on_even_applied_to_odd": 1e-05
+            },
+            "crossfit_accuracy_pct": 35.68702290076336,
+            "full_test_upper_bound": {
+              "selected_on_all": 1e-05,
+              "accuracy_pct": 35.68702290076336
+            }
+          },
+          "P": {
+            "common_rates": [
+              1e-05
+            ],
+            "selection": {
+              "odd_questions": 786,
+              "even_questions": 786,
+              "selected_on_odd_applied_to_even": 1e-05,
+              "selected_on_even_applied_to_odd": 1e-05
+            },
+            "crossfit_accuracy_pct": 38.74045801526717,
+            "full_test_upper_bound": {
+              "selected_on_all": 1e-05,
+              "accuracy_pct": 38.74045801526717
+            }
+          }
+        },
+        "crossfit_contrasts": {
+          "P_minus_L": {
+            "n_questions": 1572,
+            "delta_pp": 3.0534351145038165,
+            "lower95_pp": 0.19083969465648853,
+            "upper95_pp": 5.916030534351145,
+            "abs_delta_at_least_3pp": true,
+            "ci_excludes_zero": true,
+            "draws_sha256": "f3466982facf09c3a3056191e80d848f451392d3cb5b2320c04833cbf27072b5",
+            "seed_delta_pp": {
+              "17": 3.053435114503817
+            },
+            "classification": "threshold_met"
+          }
+        },
+        "fixed_rate_contrasts": {
+          "1e-05": {
+            "P_minus_L": {
+              "n_questions": 1572,
+              "delta_pp": 3.0534351145038165,
+              "lower95_pp": 0.19083969465648853,
+              "upper95_pp": 5.916030534351145,
+              "abs_delta_at_least_3pp": true,
+              "ci_excludes_zero": true,
+              "draws_sha256": "f3466982facf09c3a3056191e80d848f451392d3cb5b2320c04833cbf27072b5",
+              "seed_delta_pp": {
+                "17": 3.053435114503817
+              },
+              "classification": "threshold_met"
+            }
+          }
+        },
+        "full_test_selected_contrasts_descriptive": {
+          "P_minus_L": {
+            "n_questions": 1572,
+            "delta_pp": 3.0534351145038165,
+            "lower95_pp": 0.19083969465648853,
+            "upper95_pp": 5.916030534351145,
+            "abs_delta_at_least_3pp": true,
+            "ci_excludes_zero": true,
+            "draws_sha256": "f3466982facf09c3a3056191e80d848f451392d3cb5b2320c04833cbf27072b5",
+            "seed_delta_pp": {
+              "17": 3.053435114503817
+            },
+            "classification": "threshold_met"
+          }
+        }
+      },
+      "edge_limits": {
+        "seed17": {
+          "L": {
+            "rate": 1e-05,
+            "edge": "lower"
+          },
+          "P": {
+            "rate": 1e-05,
+            "edge": "lower"
+          }
+        }
+      }
+    },
+    "tolerant": {
+      "seed17": {
+        "arms": {
+          "L": {
+            "common_rates": [
+              1e-05
+            ],
+            "selection": {
+              "odd_questions": 786,
+              "even_questions": 786,
+              "selected_on_odd_applied_to_even": 1e-05,
+              "selected_on_even_applied_to_odd": 1e-05
+            },
+            "crossfit_accuracy_pct": 35.68702290076336,
+            "full_test_upper_bound": {
+              "selected_on_all": 1e-05,
+              "accuracy_pct": 35.68702290076336
+            }
+          },
+          "P": {
+            "common_rates": [
+              1e-05
+            ],
+            "selection": {
+              "odd_questions": 786,
+              "even_questions": 786,
+              "selected_on_odd_applied_to_even": 1e-05,
+              "selected_on_even_applied_to_odd": 1e-05
+            },
+            "crossfit_accuracy_pct": 38.74045801526717,
+            "full_test_upper_bound": {
+              "selected_on_all": 1e-05,
+              "accuracy_pct": 38.74045801526717
+            }
+          }
+        },
+        "crossfit_contrasts": {
+          "P_minus_L": {
+            "n_questions": 1572,
+            "delta_pp": 3.0534351145038165,
+            "lower95_pp": 0.19083969465648853,
+            "upper95_pp": 5.916030534351145,
+            "abs_delta_at_least_3pp": true,
+            "ci_excludes_zero": true,
+            "draws_sha256": "f3466982facf09c3a3056191e80d848f451392d3cb5b2320c04833cbf27072b5",
+            "seed_delta_pp": {
+              "17": 3.053435114503817
+            },
+            "classification": "threshold_met"
+          }
+        },
+        "fixed_rate_contrasts": {
+          "1e-05": {
+            "P_minus_L": {
+              "n_questions": 1572,
+              "delta_pp": 3.0534351145038165,
+              "lower95_pp": 0.19083969465648853,
+              "upper95_pp": 5.916030534351145,
+              "abs_delta_at_least_3pp": true,
+              "ci_excludes_zero": true,
+              "draws_sha256": "f3466982facf09c3a3056191e80d848f451392d3cb5b2320c04833cbf27072b5",
+              "seed_delta_pp": {
+                "17": 3.053435114503817
+              },
+              "classification": "threshold_met"
+            }
+          }
+        },
+        "full_test_selected_contrasts_descriptive": {
+          "P_minus_L": {
+            "n_questions": 1572,
+            "delta_pp": 3.0534351145038165,
+            "lower95_pp": 0.19083969465648853,
+            "upper95_pp": 5.916030534351145,
+            "abs_delta_at_least_3pp": true,
+            "ci_excludes_zero": true,
+            "draws_sha256": "f3466982facf09c3a3056191e80d848f451392d3cb5b2320c04833cbf27072b5",
+            "seed_delta_pp": {
+              "17": 3.053435114503817
+            },
+            "classification": "threshold_met"
+          }
+        }
+      },
+      "edge_limits": {
+        "seed17": {
+          "L": {
+            "rate": 1e-05,
+            "edge": "lower"
+          },
+          "P": {
+            "rate": 1e-05,
+            "edge": "lower"
+          }
+        }
+      }
+    }
+  },
+  "predictions": {
+    "L2-0": true
+  }
+}
