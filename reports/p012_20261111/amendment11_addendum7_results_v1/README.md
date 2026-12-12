@@ -8,6 +8,7 @@ This is a new two-A800 server instance with a restored environment. Treat the ho
 
 | Report | Scope | New fits | Verified contrasts | Analysis |
 | --- | --- | --- | --- | --- |
+| [H5](h5/README.md) | GSM8K, second seed | 24 | [100](h5/RECONCILIATION.json) | [JSON](h5/ANALYSIS.json) |
 | [B4-1](b4/b4_1/README.md) | LogiQA, L/P/R lower rates | 6 | [60](b4/b4_1/RECONCILIATION.json) | [JSON](b4/b4_1/ANALYSIS.json) |
 
 Each report uses its frozen evidence index. LogiQA snapshots include the preceding B4 steps. The new-fit count refers to the named step. The comparison count includes fixed rates and descriptive full-test maxima.
