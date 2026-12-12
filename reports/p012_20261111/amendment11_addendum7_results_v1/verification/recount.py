@@ -77,7 +77,28 @@ def numeric(path, role, row, receipt):
         require(report["git"] == {"git_head": row["science_commit"], "git_status_porcelain": "",
                                   "P012_CODE_COMMIT": row["science_commit"]}, "unclean evaluation")
         require(cfg["code_commit"] == scored["code_commit"] == row["science_commit"], "different scorer checkout")
-        require(scored["raw_sha256"] == comp["raw_sha256"] == unchanged[raw], "raw responses")
+        if "public_text_mask" in proof:
+            require(role == "sampled" and receipt["cell"] == "h5_llama_base_gsm8k_p512_k8_e2_lr1em06_s29",
+                    "unexpected text mask")
+            note, = proof["public_text_mask"]
+            require(note["field"] == "text" and note["scored_label_identical_on_replay"]
+                    and note["token_ids_unchanged"] and note["replaced_generated_directory_prefixes"] == 108,
+                    "replay of masked record")
+            require(changes[raw]["native"] == "448ad957e96267b80007688e12ff25ceb1783a94b0e249e729672cf2e317080e",
+                    "unrecognized native response stream")
+            require(note["native_record_sha256_including_newline"] ==
+                    "e6c92521abd7d999cb4c9319b8ec9b38c8152e5a342bd7b7812992c798150479", "changed record binding")
+            lines = [line for line in z.open(raw) if b"[generated-directory]" in line]
+            require(len(lines) == 1 and digest(lines[0]) == note["public_record_sha256_including_newline"],
+                    "masked record digest")
+            masked = json.loads(lines[0])
+            require(masked["text"].count("[generated-directory]") == 108 and
+                    (masked["id"], masked["draw"]) == (note["question_id"], note["draw"]) == ("gsm8k/test/0912", 4),
+                    "masked record identity")
+            raw_hash = changes[raw]["public"]
+        else:
+            raw_hash = unchanged[raw]
+        require(scored["raw_sha256"] == comp["raw_sha256"] == raw_hash, "raw responses")
         require(scored["labels_sha256"] == unchanged[labels], "labels")
         require(scored["input_sha256"] == cfg["input_sha256"] == unchanged[inputs], "input file")
         require(scored["generation_manifest_sha256"] == digest(z.read(manifest)), "generation binding")

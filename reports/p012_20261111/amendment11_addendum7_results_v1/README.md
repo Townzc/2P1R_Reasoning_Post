@@ -8,7 +8,7 @@ This is a new two-A800 server instance with a restored environment. Treat the ho
 
 Packet A runs on `ffc0c32fc8fbe6e51270bd3164952d3b7ff54567` under the acceptance at `4cf96117053386c758af6f17e6e19839e8ddd690` on the review branch. The reviewer required the F1 platform check before H5. The remaining five F1 cells follow H5, then T2. [Packet A](../amendment11_addendum7_review_a_v1/README.md) · [Native CPU checks](verification/native-a.json) · [Scientific checkout](verification/a-checkout.json)
 
-The [numeric evidence index](INDEX.json) links to each evaluated checkpoint. Each `VERIFIED.json` records the original archive digests, measured storage, phase order, routing and first-step references. The public archives preserve the training data, effective recipe, trainer state, question order, raw numeric-task responses and labels. Runtime logs and machine-specific configuration files stay on the host. The archives use repository-relative template names and a portable worker command. The generation-manifest and sampled-source digests are rebound to these public bytes. The registered checkpoint names use the fixed project mount defined in the evaluation code. The receipt lists every changed or omitted member by digest.
+The [numeric evidence index](INDEX.json) links to each evaluated checkpoint. Each `VERIFIED.json` records the original archive digests, measured storage, phase order, routing and first-step references. The public archives preserve the training data, effective recipe, trainer state, question order, numeric-task token sequences and labels. A single generated path in the decoded text is masked as described below. Runtime logs and machine-specific configuration files stay on the host. The archives use repository-relative template names and a portable worker command. The generation-manifest and sampled-source digests are rebound to these public bytes. The registered checkpoint names use the fixed project mount defined in the evaluation code. The receipt lists every changed or omitted member by digest.
 
 Each `RETIREMENT.json` records the public evidence commit, independent Git tree and SHA-256 checks on the host, and UTC times for each removed weight shard. Other checkpoints remain protected. The LogiQA release uses a separate index and the B3 choice-only schema. Its private input and raw response text stay on the host.
 
@@ -32,3 +32,9 @@ Greedy scoring found 724 of 1,319 correct (54.89%). The frozen eight-draw sample
 ## Recount and current evidence
 
 [Independent checks](verification/README.md) · [GSM8K and MATH index](INDEX.json) · [LogiQA choice index](b4/INDEX.json)
+
+## Public text mask for one generated response
+
+During export of the H5 Llama base K8 cell at 1e-6, a privacy check flagged a directory-like prefix repeated 108 times in the model's decoded text for GSM8K question 0912, draw 4 (zero-based). The public record replaces that prefix with `[generated-directory]`. The string originated in the model output. The native archive remains on the host.
+
+Only the display text of that record changed. The token IDs, input, draw seed, completion length, termination flags and every scoring label are unchanged. The frozen scorer returned the same extracted answer and label on both renderings. The public generation-completion and score manifests bind the released response bytes. The [receipt](cells/h5_llama_base_gsm8k_p512_k8_e2_lr1em06_s29/VERIFIED.json) records both stream hashes and both line hashes. Training and evaluation ran once. The export resumed after this check.
