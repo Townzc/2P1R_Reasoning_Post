@@ -1,0 +1,136 @@
+{
+ "commit": "12deec33d9f83ca4728e2a2dca2770f439f60644",
+ "base_packet_a": "39337ea243bcc2fdee166da827f05172081c2d49",
+ "passed": 32,
+ "total": 32,
+ "checks": [
+  {
+   "check": "against the accepted packet A commit, ten code files changed, all on the LogiQA side",
+   "ok": true
+  },
+  {
+   "check": "nothing on the numeric path changed since packet A, so M2 and the numeric E2 cells behave identically at this commit",
+   "ok": true
+  },
+  {
+   "check": "the packet binds the changed files by hash, and the hashes match the reviewed commit",
+   "ok": true
+  },
+  {
+   "check": "functions changed in existing LogiQA files: B4 registry (dispatch, verify_training, new family), B3 module (full_sft, main), exporter (export, public_choices), entry (adapter, cell_args, main), row check (checked_rows); none removed",
+   "ok": true
+  },
+  {
+   "check": "the AdamW memory adapter, the generation transport, the training cutoff and the decoding limits are the reviewed ones",
+   "ok": true
+  },
+  {
+   "check": "the 20 B4 cells of Addendum 7 still produce exactly their published check payloads, and all of them remain Qwen cells",
+   "ok": true
+  },
+  {
+   "check": "the registry holds exactly the 20 candidates of Addendum 8: Llama Instruct L, P, R at three rates and two seeds; Qwen Instruct 4 and 8 epochs at 1e-5, seed 17",
+   "ok": true
+  },
+  {
+   "check": "steps: L2-1 is L and P at 1e-5; L2-2 is R at 1e-5 and three cells at 3e-6; L2-3 is three cells at 3e-5; L2-4 is the nine seed-29 candidates; E2 is two cells",
+   "ok": true
+  },
+  {
+   "check": "other arms, rates, seeds and cards are refused by the cell itself",
+   "ok": true
+  },
+  {
+   "check": "through the module entry: each cell is admitted only for its own student and only with the explicit Addendum 8 flag; without the flag no Llama cell, no 1e-5 cell and no epoch cell gets through",
+   "ok": true
+  },
+  {
+   "check": "the screening exception is confined to the listed Llama cells: Llama without an Addendum 8 cell is refused, a B4 cell cannot carry Llama, the Qwen epoch cells still need the Qwen screening receipt, and student or arm mismatches are refused",
+   "ok": true
+  },
+  {
+   "check": "the four continuation conditions equal my own reading of Addendum 8 on 300 constructed cases, with the thresholds inclusive: 80% finished, 95% valid among finished, 30% strict over all questions, 45% for the most frequent letter",
+   "ok": true
+  },
+  {
+   "check": "on the 13 published Qwen choice files the gate counts strict answers exactly as the registered scorer does; the Qwen P cell would pass all four conditions",
+   "ok": true
+  },
+  {
+   "check": "second-seed rate: the highest strict count, ties to the lower rate, all three seed-17 counts required",
+   "ok": true
+  },
+  {
+   "check": "admission at run time: L2-1 and the two Qwen epoch cells need no gate; every later Llama cell is refused when the P gate fails; a seed-29 cell runs only at the selected rate and only after the gate passed",
+   "ok": true
+  },
+  {
+   "check": "one check row per candidate",
+   "ok": true
+  },
+  {
+   "check": "Llama cells: the B3 recipe of the same arm with only the student, its pinned revision and its template replaced (plus rate and seed where registered); Qwen epoch cells: the B3 L recipe with only the number of epochs changed",
+   "ok": true
+  },
+  {
+   "check": "data and steps: every cell uses the same private training file as the B3 arm it copies (the epoch cells use the L file); updates are 128 / 1,024 / 1,024 for L / P / R and 256 / 512 for the epoch cells; evaluation is the same 1,572 questions, greedy, 4,096-token limit",
+   "ok": true
+  },
+  {
+   "check": "with the Llama tokenizer no training example exceeds the 4,352-token cutoff, so nothing is truncated",
+   "ok": true
+  },
+  {
+   "check": "the analysis code reproduces the published final B4 analysis exactly (both metrics, single-seed and two-seed views, fixed-rate and whole-test contrasts, predictions)",
+   "ok": true
+  },
+  {
+   "check": "the LogiQA ladder joins to the right published endpoints at 1e-5, seed 17: L 675, R 729, P 761 of 1,572",
+   "ok": true
+  },
+  {
+   "check": "LogiQA ladder decisions at the boundaries: not below L allows a tie; +2 points needs 32 of 1,572 and 31 is not enough; not above P allows a tie at 761 and fails at 762",
+   "ok": true
+  },
+  {
+   "check": "L2 single-seed analysis on six scenarios built from public choice files: 18 contrasts equal my independent implementation to 1e-9, with the same classifications",
+   "ok": true
+  },
+  {
+   "check": "L2 prediction decisions equal mine in all six scenarios, and L2-a to L2-f are each exercised both ways",
+   "ok": true
+  },
+  {
+   "check": "once the selected seed-29 cells exist, the two-seed view appears with cross-fitted, fixed-rate and whole-test contrasts, and its cross-fitted numbers equal mine",
+   "ok": true
+  },
+  {
+   "check": "a failed gate gives L2-0 false, leaves L2-a to L2-f unadjudicated, and any later Llama endpoint is then an error",
+   "ok": true
+  },
+  {
+   "check": "a seed-29 endpoint at a rate other than the selected one is an error in the analysis",
+   "ok": true
+  },
+  {
+   "check": "SHA256SUMS matches every listed packet file",
+   "ok": true
+  },
+  {
+   "check": "no user paths, credentials, addresses or tokens in the packet text",
+   "ok": true
+  },
+  {
+   "check": "no long free text in the packet JSON files (nothing that could be LogiQA question or answer text)",
+   "ok": true
+  },
+  {
+   "check": "the public choice schema holds only id, draw, gold letter, strict prediction, recognition category, recognised letter and output token count, and the row check refuses any extra field",
+   "ok": true
+  },
+  {
+   "check": "the packet reports a CPU-only run with no training or generation",
+   "ok": true
+  }
+ ]
+}

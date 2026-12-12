@@ -1,0 +1,25 @@
+{
+ "protocol": "audit/claude/20261212h/P012_AMENDMENT_11_ADDENDUM_8.md @ 9a5e80486c38bc9c796adfd2612bea408f902f61",
+ "packet": "B",
+ "packet_path": "reports/p012_20261111/amendment11_addendum8_review_b_v1/",
+ "target_commit": "12deec33d9f83ca4728e2a2dca2770f439f60644",
+ "verdict": "accepted",
+ "scope": "LogiQA: L2 (Llama-3.2-1B-Instruct; 2 to 12 fits) and the two Qwen epoch cells of E2. Greedy only. Either physical card.",
+ "numeric_path_unchanged_since_packet_a": true,
+ "conditions": [
+  "LogiQA 的格用 target_commit。数字路径自包 A 以来没有变化，M2 和 E2 的数字格用 39337ea2 或 12deec33 都可以；同一个学生的 M2 整块用同一个提交。",
+  "顺序：L2-1 的 L、P（1e-5）→ Qwen 的 4 轮、8 轮两格 → 其余。L2-1 的 P 格发布时一并发布四条继续条件的判定（各项计数与是否继续）。不满足就停下 L2、照实发布，L2-a 到 L2-f 不判定，1 号卡转去接手别的队列。",
+  "L2-4：某个 arm 在 seed 17 的三档都已发布之后，才在选出的那一档上跑 seed 29；并列取较小。",
+  "第一步 loss：Qwen 的 4 轮、8 轮两格必须与 B3 的 L 相同（1.1939，seed 17），相差超过 0.0002 就停下这两格并报告。Llama 的格没有参照，只记录；同一种子下 L 和 R 用同一个文件，各档学习率的第一步 loss 应当相同，P 的三档也应当相同，不同就停下报告。",
+  "一张卡同一时间只跑一个训练或评测进程；同一格的训练和评测在同一张卡上。",
+  "公开证据只经导出器发布，只含题号、抽样序号、标准答案字母、严格口径的预测、识别类别、识别出的字母和输出 token 数；不含 LogiQA 原文和原始回答。",
+  "删除检查点的规则与补充 7 相同；主机上的私有原始输出保留。",
+  "分析索引里只有在已通过预审的提交上跑的格可以标为 accepted。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 32,
+  "independent_cpu_checks_total": 32,
+  "unit_tests_passed_locally": 148
+ },
+ "review": "audit/claude/20261212j/REVIEW_12deec33_ADDENDUM8_PACKET_B.md"
+}
