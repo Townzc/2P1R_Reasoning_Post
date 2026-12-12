@@ -1,0 +1,79 @@
+endpoints published: 50 numeric, 12 LogiQA; newly checked this run: 5
+issues: none
+MATH re-scored with my extraction and math-verify 0.8.0: 60000 greedy responses, 0 differ []
+GSM8K re-scored with my extraction: 50122 greedy responses, 1 differ; 316560 sampled responses, 26 differ
+  score paths of the differing responses (expected: only the math-verify fallback, i.e. an unevaluated expression inside the box): ['math_verify_fallback']
+
+F1
+  llama_instruct ( 512,4, 2) lr 3e-06 s17  greedy 54.81% (723)  sampled 50.57%  capped 12  first loss 0.7384  final loss 0.228  card 0  commit ?
+  llama_instruct (2048,1, 2) lr 3e-06 s17  greedy 54.74% (722)  sampled 50.86%  capped 13  first loss 0.6648 (ref 0.6648)  final loss 0.212  card 0  commit ?
+  llama_instruct (4096,1, 1) lr 3e-06 s17  greedy 54.89% (724)  sampled 49.05%  capped 15  first loss 0.4926 (ref 0.4926)  final loss 0.335  card 0  commit ?
+  llama_instruct (4096,1, 4) lr 3e-06 s17  greedy 52.46% (692)  sampled 51.66%  capped 13  first loss 0.4926 (ref 0.4926)  final loss 0.058  card 0  commit ?
+  llama_instruct (4096,2, 2) lr 3e-06 s17  greedy 55.65% (734)  sampled 54.22%  capped 15  first loss 0.6647  final loss 0.211  card 0  commit ?
+  llama_instruct (4096,4, 2) lr 3e-06 s17  greedy 58.91% (777)  sampled 56.03%  capped 12  first loss 0.5477  final loss 0.213  card 0  commit ?
+
+H5
+  llama_base     ( 512,1, 2) lr 1e-06 s29  greedy  9.33% (123)  sampled  7.28%  capped 273  first loss 1.0469  final loss 0.617  card 0  commit ?
+  llama_base     ( 512,1,16) lr 1e-06 s29  greedy 10.31% (136)  sampled  9.97%  capped 8  first loss 1.0469  final loss 0.022  card 0  commit ?
+  llama_base     ( 512,8, 2) lr 1e-06 s29  greedy 20.85% (275)  sampled 16.42%  capped 15  first loss 0.9817  final loss 0.420  card 0  commit ?
+  llama_base     (4096,1, 2) lr 1e-06 s29  greedy 22.06% (291)  sampled 17.42%  capped 22  first loss 1.0386  final loss 0.453  card 0  commit ?
+  llama_base     ( 512,1, 2) lr 3e-06 s29  greedy 15.01% (198)  sampled 10.56%  capped 51  first loss 1.0469  final loss 0.454  card 0  commit ?
+  llama_base     ( 512,1,16) lr 3e-06 s29  greedy 14.25% (188)  sampled 13.56%  capped 8  first loss 1.0469  final loss 0.001  card 0  commit ?
+  llama_base     ( 512,8, 2) lr 3e-06 s29  greedy 25.55% (337)  sampled 22.63%  capped 5  first loss 0.9817  final loss 0.299  card 0  commit ?
+  llama_base     (4096,1, 2) lr 3e-06 s29  greedy 30.17% (398)  sampled 24.85%  capped 5  first loss 1.0386  final loss 0.335  card 0  commit ?
+  llama_base     ( 512,1, 2) lr 1e-05 s29  greedy 16.53% (218)  sampled 14.07%  capped 15  first loss 1.0469  final loss 0.294  card 0  commit ?
+  llama_base     ( 512,1,16) lr 1e-05 s29  greedy 14.40% (190)  sampled 13.85%  capped 5  first loss 1.0469  final loss 0.000  card 0  commit ?
+  llama_base     ( 512,8, 2) lr 1e-05 s29  greedy 25.78% (340)  sampled 23.19%  capped 3  first loss 0.9817  final loss 0.245  card 0  commit ?
+  llama_base     (4096,1, 2) lr 1e-05 s29  greedy 31.92% (421)  sampled 28.51%  capped 5  first loss 1.0386  final loss 0.253  card 0  commit ?
+  qwen_instruct  ( 512,1, 2) lr 1e-06 s29  greedy 64.52% (851)  sampled 58.33%  capped 21  first loss 0.5310  final loss 0.339  card 0  commit ?
+  qwen_instruct  ( 512,1,16) lr 1e-06 s29  greedy 60.42% (797)  sampled 59.61%  capped 5  first loss 0.5310  final loss 0.018  card 0  commit ?
+  qwen_instruct  ( 512,8, 2) lr 1e-06 s29  greedy 72.18% (952)  sampled 67.21%  capped 6  first loss 0.4822  final loss 0.274  card 0  commit ?
+  qwen_instruct  (4096,1, 2) lr 1e-06 s29  greedy 72.40% (955)  sampled 67.56%  capped 4  first loss 0.5484  final loss 0.280  card 0  commit ?
+  qwen_instruct  ( 512,1, 2) lr 3e-06 s29  greedy 67.63% (892)  sampled 63.77%  capped 8  first loss 0.5310  final loss 0.266  card 0  commit ?
+  qwen_instruct  ( 512,1,16) lr 3e-06 s29  greedy 66.03% (871)  sampled 65.53%  capped 0  first loss 0.5310  final loss 0.000  card 0  commit ?
+  qwen_instruct  ( 512,8, 2) lr 3e-06 s29  greedy 70.13% (925)  sampled 69.31%  capped 9  first loss 0.4822  final loss 0.221  card 0  commit ?
+  qwen_instruct  (4096,1, 2) lr 3e-06 s29  greedy 72.78% (960)  sampled 70.34%  capped 5  first loss 0.5484  final loss 0.220  card 0  commit ?
+  qwen_instruct  ( 512,1, 2) lr 1e-05 s29  greedy 68.39% (902)  sampled 65.66%  capped 5  first loss 0.5310  final loss 0.157  card 0  commit ?
+  qwen_instruct  ( 512,1,16) lr 1e-05 s29  greedy 60.80% (802)  sampled 59.59%  capped 8  first loss 0.5310  final loss 0.000  card 0  commit ?
+  qwen_instruct  ( 512,8, 2) lr 1e-05 s29  greedy 67.93% (896)  sampled 65.98%  capped 12  first loss 0.4822  final loss 0.180  card 0  commit ?
+  qwen_instruct  (4096,1, 2) lr 1e-05 s29  greedy 72.25% (953)  sampled 67.97%  capped 13  first loss 0.5484  final loss 0.155  card 0  commit ?
+
+T2
+  llama_base     (1024,4, 2) lr 3e-06 s17  greedy 27.29% (360)  capped 9  first loss 1.0247  final loss 0.300  card 0  commit ?
+  llama_base     (2048,2, 2) lr 3e-06 s17  greedy 28.43% (375)  capped 5  first loss 1.1247  final loss 0.308  card 0  commit ?
+  llama_base     (1024,4, 2) lr 1e-05 s17  greedy 29.04% (383)  capped 8  first loss 1.0247  final loss 0.240  card 0  commit ?
+  llama_base     (2048,2, 2) lr 1e-05 s17  greedy 28.81% (380)  capped 8  first loss 1.1247  final loss 0.236  card 0  commit ?
+  qwen_instruct  (1024,4, 2) lr 3e-06 s17  greedy 71.65% (945)  capped 9  first loss 0.5589  final loss 0.215  card 0  commit ffc0c32f
+  qwen_instruct  (2048,2, 2) lr 3e-06 s17  greedy 71.65% (945)  capped 8  first loss 0.6117  final loss 0.213  card 0  commit ffc0c32f
+  qwen_instruct  (1024,4, 2) lr 1e-05 s17  greedy 69.07% (911)  capped 19  first loss 0.5589  final loss 0.173  card 0  commit ffc0c32f
+  qwen_instruct  (2048,2, 2) lr 1e-05 s17  greedy 70.74% (933)  capped 5  first loss 0.6117  final loss 0.163  card 0  commit ffc0c32f
+
+M1
+  llama_instruct ( 512,1, 2) lr 1e-06 s17  greedy 27.94% (1397)  capped 848  first loss 0.5924  final loss 0.422  card 0  commit fedc8220
+  llama_instruct ( 512,1,16) lr 1e-06 s17  greedy 22.70% (1135)  capped 153  first loss 0.5924  final loss 0.017  card 0  commit fedc8220
+  llama_instruct ( 512,8, 2) lr 1e-06 s17  greedy 32.08% (1604)  capped 657  first loss 0.5136  final loss 0.371  card 0  commit fedc8220
+  llama_instruct (4096,1, 2) lr 1e-06 s17  greedy 32.02% (1601)  capped 669  first loss 0.6298  final loss 0.398  card 0  commit fedc8220
+  llama_instruct ( 512,1, 2) lr 3e-06 s17  greedy 31.18% (1559)  capped 623  first loss 0.5924  final loss 0.332  card 0  commit fedc8220
+  llama_instruct ( 512,1,16) lr 3e-06 s17  greedy 24.88% (1244)  capped 111  first loss 0.5924  final loss 0.000  card 0  commit fedc8220
+  llama_instruct ( 512,8, 2) lr 3e-06 s17  greedy 31.62% (1581)  capped 486  first loss 0.5136  final loss 0.305  card 0  commit fedc8220
+  llama_instruct (4096,1, 2) lr 3e-06 s17  greedy 31.98% (1599)  capped 539  first loss 0.6298  final loss 0.323  card 0  commit fedc8220
+  llama_instruct ( 512,1, 2) lr 1e-05 s17  greedy 26.00% (1300)  capped 628  first loss 0.5924  final loss 0.214  card 0  commit fedc8220
+  llama_instruct ( 512,1,16) lr 1e-05 s17  greedy 18.96% (948)  capped 305  first loss 0.5924  final loss 0.000  card 0  commit fedc8220
+  llama_instruct ( 512,8, 2) lr 1e-05 s17  greedy 25.32% (1266)  capped 581  first loss 0.5136  final loss 0.245  card 0  commit fedc8220
+  llama_instruct (4096,1, 2) lr 1e-05 s17  greedy 27.96% (1398)  capped 537  first loss 0.6298  final loss 0.248  card 0  commit fedc8220
+
+B4 (LogiQA, strict)
+  L  lr 1e-06 s17  strict 39.57% (622)  tolerant 627  at limit 66  first loss 1.1939 (ref 1.1939)  final loss 1.134  card 1  train 13 min, eval 3 min
+  P  lr 1e-06 s17  strict 42.62% (670)  tolerant 670  at limit 112  first loss 1.2560 (ref 1.2560)  final loss 0.980  card 1  train 76 min, eval 3 min
+  R  lr 1e-06 s17  strict 42.62% (670)  tolerant 670  at limit 115  first loss 1.1939 (ref 1.1939)  final loss 0.742  card 1  train 75 min, eval 3 min
+  S4 lr 1e-06 s17  strict 42.81% (673)  tolerant 673  at limit 153  first loss 1.4396 (ref 1.4396)  final loss 0.952  card 1  train 84 min, eval 3 min
+  L  lr 3e-06 s17  strict 40.08% (630)  tolerant 630  at limit 142  first loss 1.1939 (ref 1.1939)  final loss 1.007  card 1  train 11 min, eval 3 min
+  P  lr 3e-06 s17  strict 46.44% (730)  tolerant 730  at limit 76  first loss 1.2560 (ref 1.2560)  final loss 0.874  card 1  train 71 min, eval 3 min
+  R  lr 3e-06 s17  strict 44.59% (701)  tolerant 701  at limit 87  first loss 1.1939 (ref 1.1939)  final loss 0.054  card 1  train 71 min, eval 4 min
+  S4 lr 3e-06 s17  strict 46.76% (735)  tolerant 735  at limit 89  first loss 1.4396 (ref 1.4396)  final loss 0.828  card 1  train 93 min, eval 3 min
+  L  lr 3e-05 s17  strict 43.07% (677)  tolerant 677  at limit 100  first loss 1.1939 (ref 1.1939)  final loss 0.583  card 1  train 11 min, eval 3 min
+  P  lr 3e-05 s17  strict 50.25% (790)  tolerant 790  at limit 49  first loss 1.2560 (ref 1.2560)  final loss 0.529  card 1  train 74 min, eval 3 min
+  R  lr 3e-05 s17  strict 40.52% (637)  tolerant 637  at limit 29  first loss 1.1939 (ref 1.1939)  final loss 0.000  card 1  train 72 min, eval 3 min
+  L  lr 3e-05 s29  strict 43.19% (679)  tolerant 679  at limit 88  first loss 1.4308 (ref 1.4308)  final loss 0.582  card 1  train 17 min, eval 3 min
+
+H5 first-step loss across rates of the same student and shape: 8 groups with more than one rate, 0 disagree 
