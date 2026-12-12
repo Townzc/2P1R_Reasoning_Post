@@ -83,12 +83,16 @@ def recipe_key(a):
     return f"{a.model}/p{a.p}_k{a.k}_e{a.e}"
 
 
+def recipe_source(a):
+    return read(REVIEW / "SOURCES.json")["training_recipes"][recipe_key(a)]
+
+
 def historical(a, seed):
     return read(REVIEW / "SOURCES.json")["greedy"].get(key(a, seed))
 
 
-def greedy_packet(a, seed, references, runs, attempt=None, eval_attempt=None):
-    old = historical(a, seed)
+def greedy_packet(a, seed, references, runs, attempt=None, eval_attempt=None, *, lookup=historical):
+    old = lookup(a, seed)
     if old:
         return checked(references / old["archive"], old["sha256"])
     train_version = "[12]" if attempt is None else str(attempt)
@@ -99,9 +103,9 @@ def greedy_packet(a, seed, references, runs, attempt=None, eval_attempt=None):
     return matches[0]
 
 
-def validate_greedy(a, seed, packet, base_config, raw, science):
+def validate_greedy(a, seed, packet, base_config, raw, science, *, lookup=historical, hashes=data.HASHES):
     """Bind a sampled request or boundary decision to its exact, fully scored greedy predecessor."""
-    old = historical(a, seed)
+    old = lookup(a, seed)
     if old and sha256_file(packet) != old["sha256"]:
         raise ValueError("Historical greedy archive differs from the reviewed bytes")
     with ZipFile(packet) as z:
@@ -121,7 +125,7 @@ def validate_greedy(a, seed, packet, base_config, raw, science):
             conf = tr["config"]
             if (conf["seed"], conf["data_seed"], conf["learning_rate"], conf["num_train_epochs"],
                     tr["model"]["repo"], tr["model"]["revision"], tr["dataset"]["sha256"]) != (
-                    seed, seed, a.lr, a.e, base_config["model"], cfg["revision"], data.HASHES[a.p, a.k]):
+                    seed, seed, a.lr, a.e, base_config["model"], cfg["revision"], hashes[a.p, a.k]):
                 raise ValueError("Greedy training seed, learning rate, allocation or snapshot differs")
             members["training/MANIFEST.json"] = sha256(z.read("training/MANIFEST.json")).hexdigest()
             manifest = sha256(z.read("training/CHECKPOINT_FILES.json")).hexdigest()

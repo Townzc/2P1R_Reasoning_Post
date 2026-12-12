@@ -5420,3 +5420,7 @@ Verified all thirteen V1 checkpoint directories against the original greedy evid
 ## Amendment 11 checkpoint storage and B3 retry, 2026-12-03 PST
 
 Applied the owner's retention order, bound 63 historical checkpoints to published evidence and verified their physical volume placement. Added a free-space check before each training run and an individually recoverable record for each checkpoint retirement. The B3 L preflight found 52.31 GiB free on the checkpoint volume and 22.75 GiB on the data volume. It retired zero checkpoints. The reviewed CUDA parity check matched 66/66 comparisons, and the single B3 L retry began from the frozen weights at 17:45 PST. [Storage records](reports/p012_20261111/amendment11_checkpoint_storage_v1/README.md) · [B3 recovery evidence](reports/p012_20261111/amendment11_b3_memory_review_v1/README.md).
+
+## Amendment 11 Addendum 7, packet A, 2026-12-11 PST
+
+Codex implemented the H5, F1 and T2 registration and analysis under the frozen revision `e1002b92`. All 38 training checks and 30 V1 sampling comparisons passed. The replay matched both published H4 seed-17 tables and 32 endpoint diagnostics. The CPU suite passed 117 tests. [Review A](reports/p012_20261111/amendment11_addendum7_review_a_v1/README.md)

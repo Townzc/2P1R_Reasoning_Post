@@ -31,7 +31,7 @@ def original_recipe(references, name, digest, manifest_sha):
     return json.loads(raw)
 
 
-def describe(a, seed, private, references):
+def describe(a, seed, private, references, reg=reg):
     cfg, raw = grid.eval_request(replace(a, p=0), None, references)
     row = {"arm": a.name, "seed": seed, "disposition": reg.disposition(a, seed), "training": None,
            "input_sha256": sha256(raw).hexdigest(), "questions": len(raw.splitlines()),
@@ -40,7 +40,7 @@ def describe(a, seed, private, references):
         _, file = grid.dataspec(a, private, None)
         cell, recipe = grid.arm_recipe(a, grid.model_spec(a), seed)
         dose = grid.grid_dose(cell)
-        source = read(reg.REVIEW / "SOURCES.json")["training_recipes"][reg.recipe_key(a)]
+        source = reg.recipe_source(a)
         t = original_recipe(references, source["archive"], source["sha256"], source["training_manifest_sha256"])
         old = dict(t["config"])
         physical_output = old["output_dir"] == str(grid.ROOT / "training" / t["run_id"] / "checkpoint")
@@ -94,10 +94,10 @@ def check_attempt(a, args, root, mode):
             raise ValueError("Evaluation retry needs a preserved unsuccessful first attempt")
 
 
-def dispatch(a, args):
+def dispatch(a, args, reg=reg):
     mode = reg.disposition(a, args.seed)
     if args.phase == "check":
-        print(json.dumps(describe(a, args.seed, args.private, args.references)))
+        print(json.dumps(describe(a, args.seed, args.private, args.references, reg)))
         return True
     if args.phase == "train" and mode not in ("train", "conditional"):
         raise ValueError(f"This endpoint is {mode} and has no new training")

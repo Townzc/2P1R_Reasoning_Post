@@ -16,6 +16,7 @@ import zipfile
 
 from . import a11_addendum4_data as add4
 from . import a11_addendum6 as add6
+from . import a11_addendum7 as add7
 from .a11_grid_data import checked, read, REDRAWS
 from .a11_logiqa import VERSIONS
 from .evaluation import EvalConfig, execution_commit, sha256_file
@@ -104,6 +105,7 @@ def arms():
         rates = (3e-6, 1e-5, 3e-5) if (p, e) == (512, 2) else (1e-5,)
         result.extend(Arm("h2", "llama_instruct", "gsm8k", p, k, e, lr=lr) for lr in rates)
     result.extend(add6.registered(Arm))
+    result.extend(add7.registered(Arm))
     return {a.name: a for a in result}
 
 
@@ -117,6 +119,8 @@ def provenance():
 
 
 def dataspec(a, private, d0_sha):
+    if a.group in add7.GROUPS:
+        return add7.data.bound_data(private, a)
     if a.group in add6.GROUPS:
         return add6.data.bound_data(private, a.p, a.k)
     if a.group == "b1":
@@ -256,8 +260,8 @@ def losses(state, weights):
 def arm_recipe(a, model, seed):
     cell = SHAPES[a.p, a.k, a.e]
     dataset = "trainrows"
-    if a.group in add6.GROUPS:
-        dataset = read(add6.REVIEW / "SOURCES.json")["training_recipes"][add6.recipe_key(a)]["dataset_name"]
+    if a.group in add6.GROUPS | add7.GROUPS:
+        dataset = (add7 if a.group in add7.GROUPS else add6).recipe_source(a)["dataset_name"]
     config = training_config(
         model["repo"], model["revision"], a.family, dataset, "inputs", "checkpoint", seed, cell
     )
@@ -349,7 +353,7 @@ def eval_request(a, run, reference_root):
             training_run_id=run.name,
             checkpoint_manifest_sha256=sha256_file(run / "CHECKPOINT_FILES.json"),
         )
-    if a.group in {"p1", "h2", "v1"} | add6.GROUPS:
+    if a.group in {"p1", "h2", "v1"} | add6.GROUPS | add7.GROUPS:
         count = 1319 if a.task == "gsm8k" else 5000
         ids = [json.loads(row)["id"] for row in raw.split(b"\n") if row]
         if (len(ids) != count or len(set(ids)) != count or config["protocol"] != "omi2"
@@ -495,9 +499,10 @@ def main():
         return
     if not args.arm:
         p.error("Choose a listed arm")
-    if args.sampled and (args.arm not in options or options[args.arm].group not in add6.GROUPS
-                         or args.phase not in ("eval", "check") or not add6.samples(options[args.arm])):
-        p.error("Sampling is limited to registered H3, U1 and 3e-6 T1 evaluations")
+    registry = add7 if args.arm in options and options[args.arm].group in add7.GROUPS else add6
+    if args.sampled and (args.arm not in options or options[args.arm].group not in registry.GROUPS
+                         or args.phase not in ("eval", "check") or not registry.samples(options[args.arm])):
+        p.error("Sampling is limited to registered sampled cells")
     if args.arm in sampled:
         if args.phase == "train" or args.seed != 17 or args.attempt != 1:
             p.error("V1 evaluates the named retained checkpoint only")
@@ -514,12 +519,17 @@ def main():
             a11_v1.evaluate(work, args.arm, cfg, spec, raw, provenance(), launch, write_evidence)
         return
     a = options[args.arm]
-    if args.seed == 29 and not (a.group == "b1" and a.p or a.group == "d_g1" and a.p in (512, 4096, 16384)
+    if registry is add7:
+        try:
+            add7.disposition(a, args.seed)
+        except ValueError as exc:
+            p.error(str(exc))
+    elif args.seed == 29 and not (a.group == "b1" and a.p or a.group == "d_g1" and a.p in (512, 4096, 16384)
                                or add6.secondary_seed(a)):
         p.error("Seed 29 is limited to the registered secondary training runs")
-    if a.group in add6.GROUPS:
+    if a.group in registry.GROUPS:
         from . import a11_addendum6_run as runner
-        if runner.dispatch(a, args):
+        if runner.dispatch(a, args, registry):
             return
     if args.phase == "check":
         details = dataspec(a, args.private, args.d0_stats_sha)[1] if a.p else {}

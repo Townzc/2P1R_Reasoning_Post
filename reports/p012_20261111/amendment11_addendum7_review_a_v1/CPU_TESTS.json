@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "mode": "CPU preflight and replay of released labels",
+  "cuda_visible_devices": "",
+  "new_model_training_runs": 0,
+  "new_model_generation_runs": 0,
+  "python": "3.12.14",
+  "packages": {
+    "pytest": "8.4.2",
+    "numpy": "2.5.4"
+  },
+  "tests": {
+    "passed": 117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": {
+      "test_p012_a11_addendum4": 4,
+      "test_p012_a11_addendum4_analysis": 4,
+      "test_p012_a11_addendum6": 11,
+      "test_p012_a11_addendum7": 8,
+      "test_p012_a11_grid": 5,
+      "test_p012_checkpoints": 8,
+      "test_p012_evaluation": 28,
+      "test_p012_generation": 1,
+      "test_p012_registered": 13,
+      "test_p012_scoring": 20,
+      "test_p012_training_config": 15
+    },
+    "addendum7_test_cases": [
+      "test_complete_h5_direction_and_scope",
+      "test_complete_seed_scope_and_cli",
+      "test_f1_six_frozen_targets_and_sampled_interval_without_three_point_floor",
+      "test_first_loss_inclusive_tolerance_and_missing_references",
+      "test_pending_and_invalidated_rows_are_excluded",
+      "test_semantics_of_phase_guards",
+      "test_t2_both_anchors_use_only_two_rates_and_point_tie_passes",
+      "test_training_updates_and_original_recipe"
+    ],
+    "command": "CUDA_VISIBLE_DEVICES=\"\" python -B -m pytest -q -p no:cacheprovider tests/test_p012_a11_addendum4.py tests/test_p012_a11_addendum4_analysis.py tests/test_p012_a11_addendum6.py tests/test_p012_a11_addendum7.py tests/test_p012_a11_grid.py tests/test_p012_checkpoints.py tests/test_p012_evaluation.py tests/test_p012_generation.py tests/test_p012_registered.py tests/test_p012_scoring.py tests/test_p012_training_config.py"
+  },
+  "native_cpu_data_receipt_sha256": "4c695cddeaa30b9e3f31d83ea27d29c2c27b717e0ef7adafd33f4a95d743c106",
+  "grid_check_commands": 38,
+  "matched_replay": true,
+  "sampling_configurations": 30
+}
