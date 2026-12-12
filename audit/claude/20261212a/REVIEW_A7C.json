@@ -1,0 +1,57 @@
+{
+ "reviewed_commit": "fedc82205",
+ "checks": [
+  {
+   "check": "against the accepted packet B commit only the grid entry, its dispatcher, the Addendum 7 phase entry and one new test file changed",
+   "passed": true
+  },
+  {
+   "check": "in the grid entry only train_arm, evaluate and main changed, plus the new route_device",
+   "passed": true
+  },
+  {
+   "check": "with no alternate device requested, train_arm and evaluate reduce exactly to the packet B code",
+   "passed": true
+  },
+  {
+   "check": "in the dispatcher only the printed device of the admission line changed",
+   "passed": true
+  },
+  {
+   "check": "the generation transport is the reviewed file, and the device table is unchanged",
+   "passed": true
+  },
+  {
+   "check": "entry routes over 70 arms x 2 seeds x 2 cards x 3 phases: card 1 only for M1 training and greedy at seed 17 (never the two reused endpoints, never sampled); card 0 routes as before; other indices refused",
+   "passed": true
+  },
+  {
+   "check": "route_device: default is the registered card 0 for all 70 arms; an explicit request is honoured only for M1, card 1, seed 17",
+   "passed": true
+  },
+  {
+   "check": "through the real argument parser: the flag is accepted only for M1 arms at seed 17; every arm still passes without it; earlier arms refuse it",
+   "passed": true
+  },
+  {
+   "check": "the 38 packet A rows and the 32 packet B M1 rows regenerated at this commit equal the published ones",
+   "passed": true
+  },
+  {
+   "check": "the command-line check of an M1 cell prints the same bytes for card 0 and card 1 (12 cells tried), equal to the packet B row",
+   "passed": true
+  },
+  {
+   "check": "packet C CHECKS.json contains every packet B M1 row unchanged",
+   "passed": true
+  },
+  {
+   "check": "B4 registry and entry are byte-identical to packet B",
+   "passed": true
+  },
+  {
+   "check": "train_arm hands the same recipe and data to the launcher on card 0 by default and on card 1 when asked",
+   "passed": true
+  }
+ ]
+}
