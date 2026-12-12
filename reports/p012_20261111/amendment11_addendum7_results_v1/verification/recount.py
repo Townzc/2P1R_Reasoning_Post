@@ -16,6 +16,10 @@ from zipfile import ZipFile
 
 A = "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567"
 B = "ac69f89b9192043998736c4c16b0ef2594337c6e"
+M1_COMMITS = {
+    "llama_instruct": "fedc82205a8dfcaa3679e8ac7dfd342e4d88125f",
+    "qwen_instruct": "fedc82205a8dfcaa3679e8ac7dfd342e4d88125f"
+}
 DEVICES = ("GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb", "GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08")
 FIELDS = {"id", "draw", "gold", "strict_prediction", "recognized_letter", "recognition_category", "output_tokens"}
 
@@ -194,6 +198,9 @@ def choices(path, meta):
 
 def inspect(root, key, row):
     science = A if row["block"] in ("h5", "f1", "t2") else B
+    if row["block"] == "m1":
+        science, = [h for model, h in M1_COMMITS.items() if key.startswith("m1_" + model + "_math_")]
+    require(row["launch"] == row["clearance"] and row["launch"]["target_commit"] == science, "launch clearance")
     require(row["status"] == row["clearance"]["verdict"] == "accepted", "unreviewed endpoint")
     require(row["science_commit"] == row["clearance"]["target_commit"] == science, "checkout differs")
     receipt = checked(root, row["receipt"])
@@ -212,6 +219,12 @@ def inspect(root, key, row):
     for p in phases:
         v = record["phase_records"][p]
         require(v["device"] == train["device"] and v["gpu_uuid"] == DEVICES[v["device"]], "device mismatch")
+        if row["block"] == "m1":
+            require(row["physical_index"] == v["device"] and row["gpu_uuid"] == v["gpu_uuid"], "M1 index")
+        if row["block"] in ("h5", "t2", "f1") or (row["block"] == "m1" and science == B):
+            require(v["device"] == 0, "numeric arm on unauthorized device")
+        require(record["routes"][p]["physical_index"] == v["device"], "route index")
+        require(record["routes"][p]["expected_gpu_uuid"] == v["gpu_uuid"], "route UUID")
         require(last <= v["started_utc"] <= v["completed_utc"] and v["returncode"] == 0, "phase order")
         require(v["science"] == science and record["routes"][p]["git_head"] == science, "phase commit mismatch")
         last = v["completed_utc"]

@@ -43,3 +43,9 @@ Privacy screening found directory-like strings in two Llama base samples at 1e-6
 | [R](cells/h5_llama_base_gsm8k_p512_k1_e16_lr1em06_s29/VERIFIED.json) | 0229 | 7 | 1 |
 
 Both runs retain all 10,552 samples. Token IDs, prompts, seeds, lengths, termination flags and labels are unchanged. On the host, the frozen scorer reproduced the same extracted answer and label on each rendering. The generation-completion and scoring manifests bind the released response bytes. Each model was trained and evaluated once. Export resumed after the privacy checks.
+
+## M1 device routing
+
+[Packet C](../amendment11_addendum7_review_c_v1/README.md) was accepted at `a1a739d45b9b51cbcf3fe9c374a699b7fd81801b` for `fedc82205a8dfcaa3679e8ac7dfd342e4d88125f`. The scheduling change permits an idle card to take one eligible, unstarted cell from the tail of the other queue. Card 1 takes only M1 after B4. Card 0 can take B4 after the numerical queue. H5, F1 and T2 remain on card 0 under A. B4 remains on B. Each M1 student uses a single approved commit. Each training run and its evaluation stay on the same card.
+
+All 32 M1 CPU checks matched packet B on the host under each device argument. [M1 bindings](verification/m1-bindings.json) · [Host checks](verification/native-c.json) · [Checkout verification](verification/c-checkout.json)
