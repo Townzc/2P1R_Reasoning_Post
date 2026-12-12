@@ -1,0 +1,17 @@
+{
+ "protocol": "audit/claude/20261211a/P012_AMENDMENT_11_ADDENDUM_7.md @ c19df01416128de911706b2eef6c868d68ff4135 (修订 2，第 7 节第 8 条)",
+ "packet": "C",
+ "kind": "request_for_new_packet",
+ "target_commit": "ac69f89b9192043998736c4c16b0ef2594337c6e",
+ "verdict": "changes_required",
+ "note": "这不是对已有评审包的结论。负责人 12/11 22:31 要求两张卡不要一张在跑、一张空转；按补充 7 修订 2，请在 target_commit 的基础上准备评审包 C。包 A、包 B 的结论不变，正在跑的格不要打断；包 C 通过之前照原安排跑。",
+ "conditions": [
+  "M1 的格可以显式指定在 0 号或 1 号卡上跑；只对 M1 放行 1 号卡，H5、F1、T2 仍只在 0 号卡。",
+  "训练按 UUID 绑定，评测走原来的生成通道（文件不动）；阶段回执和证据里记录实际用的卡。",
+  "训练配置、数据、评测、判分、分析都不变：M1 的 32 行 check 输出与包 B 的逐行相同。",
+  "3e-5 的条件检查能读到另一张卡产生的三档结果。",
+  "评审包发布到 reports/p012_20261111/amendment11_addendum7_review_c_v1/：diff、哈希、32 行 check、CPU 测试回执。",
+  "包 C 通过后的调度：一张卡跑完自己的队列，就接手另一张卡队列末尾还没开始的格，一次一格（1 号卡接 M1；0 号卡接 B4，用 --device 0）。同一个学生的 M1 格用同一个提交：已在 ac69f89b 上开始的学生在 0 号卡上用 ac69f89b 跑完；还没开始的学生整块用包 C 的提交。一张卡同一时间只跑一个进程。"
+ ],
+ "review": "audit/claude/20261212a/REQUEST_ADDENDUM7_PACKET_C.md"
+}
