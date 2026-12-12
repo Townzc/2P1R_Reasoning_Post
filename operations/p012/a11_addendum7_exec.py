@@ -13,7 +13,7 @@ from operations.p012.a11_gpu_exec import device_uuid
 DEVICES = {0: "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb", 1: "GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08"}
 
 
-def route(phase, a, seed, attempt, eval_attempt, device=0):
+def route(phase, a, seed, attempt, eval_attempt, device=0, reg=reg):
     mode = reg.disposition(a, seed)
     if device not in DEVICES:
         raise ValueError("Unknown physical device")
@@ -41,7 +41,7 @@ def verify_device(index):
     return DEVICES[index]
 
 
-def main():
+def main(reg=reg, entry=Path(__file__)):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("check", "train", "greedy", "sampled"))
     cells = {a.name: a for a in reg.registered(grid.Arm)}
@@ -56,7 +56,7 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     a = cells[args.arm]
-    cmd = route(args.phase, a, args.seed, args.attempt, args.eval_attempt, args.device)
+    cmd = route(args.phase, a, args.seed, args.attempt, args.eval_attempt, args.device, reg)
     cmd += ["--references", str(args.references), "--private", str(args.private)]
     if args.phase != "check":
         science = grid.provenance()["git_head"]
@@ -69,7 +69,7 @@ def main():
         receipt.parent.mkdir(parents=True, exist_ok=True)
         record = {"phase": args.phase, "arm": args.arm, "seed": args.seed, "physical_index": args.device,
                   "expected_gpu_uuid": uuid, "attempt": args.attempt, "eval_attempt": args.eval_attempt,
-                  "git_head": science, "entry_sha256": grid.sha256_file(Path(__file__)),
+                  "git_head": science, "entry_sha256": grid.sha256_file(entry),
                   "generation_transport_sha256": TRANSPORT_SHA if args.phase != "train" else None}
         line = json.dumps(record, sort_keys=True)
         with receipt.open("x") as stream:

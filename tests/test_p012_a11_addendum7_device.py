@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from experiments.p012 import a11_addendum7 as reg, a11_grid as grid
+from experiments.p012 import a11_addendum7 as reg, a11_addendum8 as next_reg, a11_grid as grid
 from operations.p012 import a11_addendum7_exec as entry
 
 
@@ -42,7 +42,7 @@ class DeviceTests(unittest.TestCase):
             eligible += permitted
         self.assertEqual(eligible, 30)
         for a in grid.arms().values():
-            if a.group not in reg.GROUPS:
+            if a.group not in reg.GROUPS | next_reg.GROUPS:
                 self.assertEqual(grid.route_device(a, 17, None), a.device)
                 with self.assertRaises(ValueError):
                     grid.route_device(a, 17, 1)

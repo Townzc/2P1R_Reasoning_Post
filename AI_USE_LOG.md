@@ -5440,3 +5440,7 @@ Codex prepared the M1 device-routing revision requested at `37afa522a`. The 131 
 ## Amendment 11 Addendum 7, results and reconciliation, 2026-12-12 PST
 
 Codex executed 73 reviewed fits on two A800s and released greedy evidence for each, plus 30 eight-draw evaluations. The analysis replays matched all eight block snapshots and an independent reconstruction matched the 36 prediction decisions. The release includes the review bindings, host checks, protected inventory comparison, per-cell weight retirement records and two generated display-text masks with identical rescored labels. LogiQA evidence uses the restricted choice schema. Private response text was retained on the host.
+
+## Amendment 11 Addendum 8, packet A, 2026-12-12 PST
+
+Codex implemented the restricted M2 and numeric E2 grids, paired analyses and prediction decisions. Both device arguments gave identical check outputs for all 26 runs. The 139 CPU tests passed and replay of 24 released MATH endpoints reproduced both M1 comparison tables. [Review A](reports/p012_20261111/amendment11_addendum8_review_a_v1/README.md)

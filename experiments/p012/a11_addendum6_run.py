@@ -46,11 +46,16 @@ def describe(a, seed, private, references, reg=reg):
         physical_output = old["output_dir"] == str(grid.ROOT / "training" / t["run_id"] / "checkpoint")
         if physical_output:
             old["output_dir"] = "checkpoint"
+        source_dose = dose
+        permitted = {"learning_rate", "seed", "data_seed"}
+        if a.group == "e2":
+            source_dose = grid.grid_dose(grid.SHAPES[512, 1, 2])
+            permitted.add("num_train_epochs")
         if (set(old) != set(recipe) or file["sha256"] != t["dataset"]["sha256"] or
-                any(dose[k] != t["dose"][k] for k in ("parents", "paths_per_parent", "epochs", "expected_updates"))):
+                any(source_dose[k] != t["dose"][k] for k in ("parents", "paths_per_parent", "epochs", "expected_updates"))):
             raise ValueError("Dose, data, or training keys differ from reference")
         diff = {k: {"reference": old[k], "requested": v} for k, v in recipe.items() if old[k] != v}
-        if set(diff) - {"learning_rate", "seed", "data_seed"}:
+        if set(diff) - permitted:
             raise ValueError(f"Unregistered training differences: {sorted(diff)}")
         row["training"] = {"source": source["archive"], "source_sha256": source["sha256"], "data": file,
                            "dose": dose, "config": recipe, "actual_differences": diff,

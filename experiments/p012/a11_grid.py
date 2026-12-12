@@ -17,6 +17,7 @@ import zipfile
 from . import a11_addendum4_data as add4
 from . import a11_addendum6 as add6
 from . import a11_addendum7 as add7
+from . import a11_addendum8 as add8
 from .a11_grid_data import checked, read, REDRAWS
 from .a11_logiqa import VERSIONS
 from .evaluation import EvalConfig, execution_commit, sha256_file
@@ -106,6 +107,7 @@ def arms():
         result.extend(Arm("h2", "llama_instruct", "gsm8k", p, k, e, lr=lr) for lr in rates)
     result.extend(add6.registered(Arm))
     result.extend(add7.registered(Arm))
+    result.extend(add8.registered(Arm))
     return {a.name: a for a in result}
 
 
@@ -119,7 +121,7 @@ def provenance():
 
 
 def dataspec(a, private, d0_sha):
-    if a.group in add7.GROUPS:
+    if a.group in add7.GROUPS | add8.GROUPS:
         return (add7.m1 if a.task == "math" else add7.data).bound_data(private, a)
     if a.group in add6.GROUPS:
         return add6.data.bound_data(private, a.p, a.k)
@@ -260,7 +262,9 @@ def losses(state, weights):
 def arm_recipe(a, model, seed):
     cell = SHAPES[a.p, a.k, a.e]
     dataset = "trainrows"
-    if a.group in add6.GROUPS | add7.GROUPS:
+    if a.group in add8.GROUPS:
+        dataset = add8.recipe_source(a)["dataset_name"]
+    elif a.group in add6.GROUPS | add7.GROUPS:
         dataset = (add7 if a.group in add7.GROUPS else add6).recipe_source(a)["dataset_name"]
     config = training_config(
         model["repo"], model["revision"], a.family, dataset, "inputs", "checkpoint", seed, cell
@@ -270,9 +274,12 @@ def arm_recipe(a, model, seed):
 
 
 def route_device(a, seed, requested):
-    """Keep every original route unless a registered M1 run explicitly takes card 1."""
+    """Restrict the alternate route to M1 and registered Addendum 8 numeric runs."""
     if requested is None:
         return a.device
+    if requested == 1 and a.group in add8.GROUPS:
+        add8.disposition(a, seed)
+        return requested
     if requested != 1 or a.group != "m1":
         raise ValueError("Only M1 may use the alternate numeric route")
     add7.disposition(a, seed)  # Reused B0 arms remain check-only under dispatch.
@@ -364,7 +371,7 @@ def eval_request(a, run, reference_root):
             training_run_id=run.name,
             checkpoint_manifest_sha256=sha256_file(run / "CHECKPOINT_FILES.json"),
         )
-    if a.group in {"p1", "h2", "v1"} | add6.GROUPS | add7.GROUPS:
+    if a.group in {"p1", "h2", "v1"} | add6.GROUPS | add7.GROUPS | add8.GROUPS:
         count = 1319 if a.task == "gsm8k" else 5000
         ids = [json.loads(row)["id"] for row in raw.split(b"\n") if row]
         if (len(ids) != count or len(set(ids)) != count or config["protocol"] != "omi2"
@@ -377,7 +384,7 @@ def eval_request(a, run, reference_root):
 
 def evaluate(a, args, run, git_info):
     device = route_device(a, args.seed, getattr(args, "addendum7_device", None))
-    if a.group == "m1" and read(run / "TIMING.json")["device_index"] != device:
+    if a.p and a.group in {"m1"} | add8.GROUPS and read(run / "TIMING.json")["device_index"] != device:
         raise ValueError("Training and evaluation must use the same physical device")
     verify_versions(EVAL_VERSIONS)
     if a.p:
@@ -499,7 +506,7 @@ def main():
     p.add_argument("--private", type=Path, default=ROOT / "private")
     p.add_argument("--references", type=Path, default=REPORT)
     p.add_argument("--d0-stats-sha")
-    p.add_argument("--addendum7-device", type=int, choices=(1,), help="Use the second A800 for M1")
+    p.add_argument("--addendum7-device", type=int, choices=(1,), help="Use the second A800 for M1 or Addendum 8")
     p.add_argument("--sampled", action="store_true", help="Use the Addendum 6 sampling scope for eval or check")
     p.add_argument(
         "--e1-one-epoch-updates",
@@ -522,6 +529,8 @@ def main():
     if not args.arm:
         p.error("Choose a listed arm")
     registry = add7 if args.arm in options and options[args.arm].group in add7.GROUPS else add6
+    if args.arm in options and options[args.arm].group in add8.GROUPS:
+        registry = add8
     if args.sampled and (args.arm not in options or options[args.arm].group not in registry.GROUPS
                          or args.phase not in ("eval", "check") or not registry.samples(options[args.arm])):
         p.error("Sampling is limited to registered sampled cells")
@@ -541,9 +550,9 @@ def main():
             a11_v1.evaluate(work, args.arm, cfg, spec, raw, provenance(), launch, write_evidence)
         return
     a = options[args.arm]
-    if registry is add7:
+    if registry in (add7, add8):
         try:
-            add7.disposition(a, args.seed)
+            registry.disposition(a, args.seed)
         except ValueError as exc:
             p.error(str(exc))
     elif args.seed == 29 and not (a.group == "b1" and a.p or a.group == "d_g1" and a.p in (512, 4096, 16384)
