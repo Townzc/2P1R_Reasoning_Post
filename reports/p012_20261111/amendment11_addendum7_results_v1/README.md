@@ -28,3 +28,7 @@ The standalone check on card 1 preceded its first B4 training. Card 0 completed 
 ## First F1 endpoint
 
 Greedy scoring found 724 of 1,319 correct (54.89%). The frozen eight-draw sample yielded 49.05% across 10,552 responses. The formula predicted 55.22%, an observed error of −0.33 percentage points. The registered six-cell comparisons follow completion of F1.
+
+## Recount and current evidence
+
+[Independent checks](verification/README.md) · [GSM8K and MATH index](INDEX.json) · [LogiQA choice index](b4/INDEX.json)

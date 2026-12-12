@@ -5428,3 +5428,7 @@ Codex implemented the H5, F1 and T2 registration and analysis under the frozen r
 ## Amendment 11 Addendum 7, packet B, 2026-12-11 PST
 
 Codex extended the numerical grid to the registered MATH cells, bound both devices and added the B4 learning-rate and conditional seed entries. The CPU suite passed 125 tests. The new analysis matched both seeds in the B3 paired analysis. On-host re-extraction reproduced all 11,004 released choice records, and the unmodified B3 offload adapter passed 66 CPU parity comparisons. [Review B](reports/p012_20261111/amendment11_addendum7_review_b_v1/README.md)
+
+## Amendment 11 Addendum 7, launch and evidence checks, 2026-12-11 PST
+
+Both packets received acceptance before execution. Codex ran the requested cross-platform F1 check, verified both CUDA routes and independently recounted the first 25,314 responses across the three active evaluation paths. The LogiQA public records contain only the seven approved fields. The host retained all private responses. [Execution record](reports/p012_20261111/amendment11_addendum7_results_v1/README.md) · [Verification](reports/p012_20261111/amendment11_addendum7_results_v1/verification/README.md)
