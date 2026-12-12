@@ -13,6 +13,7 @@ This is a new two-A800 server instance with a restored environment. Treat the ho
 | [T2](t2/README.md) | GSM8K, fixed exposure | 8 | [48](t2/RECONCILIATION.json) | [JSON](t2/ANALYSIS.json) |
 | [B4-1](b4/b4_1/README.md) | LogiQA, L/P/R lower rates | 6 | [60](b4/b4_1/RECONCILIATION.json) | [JSON](b4/b4_1/ANALYSIS.json) |
 | [B4-2](b4/b4_2/README.md) | LogiQA, S4 | 2 | [68](b4/b4_2/RECONCILIATION.json) | [JSON](b4/b4_2/ANALYSIS.json) |
+| [B4-3](b4/b4_3/README.md) | LogiQA, upper rate | 3 | [74](b4/b4_3/RECONCILIATION.json) | [JSON](b4/b4_3/ANALYSIS.json) |
 
 Each report uses its frozen evidence index. LogiQA snapshots include the preceding B4 steps. The new-fit count refers to the named step. The comparison count includes fixed rates and descriptive full-test maxima.
 
