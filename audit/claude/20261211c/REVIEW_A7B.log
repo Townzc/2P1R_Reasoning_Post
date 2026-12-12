@@ -1,0 +1,73 @@
+
+[1] M1 cells against the text of Addendum 7
+  [ok] 32 M1 arms on MATH, device 0, seed 17 only: 22 new fits, 8 conditional slots at 3e-5, 2 reused B0 endpoints (Qwen L and P at 1e-5) 
+  [ok] no M1 arm is in the sampling scope 
+  [ok] names: 70 Addendum 7 arms in all, no collision with the 154 earlier arms 
+  [ok] entry routes: training and greedy only at seed 17, never sampled; the two reused B0 endpoints cannot be retrained or re-evaluated []
+  [ok] through the real argument parser: M1 arms pass with seed 17, refuse seed 29 and --sampled 
+
+[2] M1 training files and recipes
+  [ok] the three MATH hashes in the code equal the three in the protocol text 
+  [ok] each hash is the training file inside the published main-grid archive of that shape, for both students (L and R share one file) 
+  [ok] nesting: L is the first 512 rows of P; the first solution of each K8 problem is the L row; K8 has 8 contiguous rows per problem 
+  [ok] every pinned archive hash in SOURCES.json equals the published file (8 recipes, 2 reused greedy endpoints) 
+  [ok] host data receipt lists the same three files (hash, bytes, rows) 
+  [ok] my 32 M1 check rows, regenerated from published archives, equal the published CHECKS.json rows 
+  [ok] each M1 recipe differs from the original 1e-5, seed-17 main-grid recipe of the same student and shape only in learning rate []
+  [ok] doses: L 128 updates, P, K8 and R 1,024; evaluation on 5,000 questions 
+  [ok] the two reused Qwen B0 endpoints load through the evidence path with 2,158 (L) and 2,174 (P) correct of 5,000 
+
+[3] Packet A cells at this commit
+  [ok] the 38 packet A check rows (training and sampling configurations) regenerated at this commit equal those published with packet A 
+  [ok] the H5, F1 and T2 analysis functions are unchanged from the packet A commit 
+
+[4] M1 upper boundary and analysis
+  [ok] 3e-5 opens only when the 1e-5 count is strictly above both lower rates (all small cases; ties never open) 
+      A (low rates best): true 7 of 8; 3e-5 opened for 0 cells; best rates [3e-06, 3e-06, 3e-06, 3e-06, 3e-06, 3e-06, 3e-06, 3e-06]
+      B (1e-5 best, new problems ahead): true 1 of 8; 3e-5 opened for 8 cells; best rates [3e-05, 3e-05, 3e-05, 3e-05, 3e-05, 3e-05, 3e-05, 3e-05]
+      C (repetition ahead, flat in rate): true 3 of 8; 3e-5 opened for 2 cells; best rates [1e-06, 3e-06, 1e-06, 1e-05, 3e-06, 1e-05, 1e-06, 1e-06]
+  [ok] M1-a to M1-h: the reviewed analysis and my separate implementation agree on three synthetic 5,000-question scenarios 
+  [ok] M1 cross-fitted contrasts (points, intervals, classes) and the best-rate count agree to 1e-9 
+      seen both true and false: 8 of 8; only true []; only false []
+  [ok] an opened 3e-5 cell that has not been run leaves M1 pending 
+  [ok] a 3e-5 result for a cell whose boundary did not open is refused 
+
+[5] B4 cells against the text of Addendum 7
+  [ok] 11 fixed cells in protocol order (B4-1: L, P, R at 3e-6 then 1e-6; B4-2: S4 at 3e-6, 1e-6; B4-3: L, P, R at 3e-5), then 9 conditional seed-29 slots 
+  [ok] cells outside the protocol are refused (1e-5 itself, S4 at 3e-5 or seed 29, S2, other rates, other arms, other seeds) 
+  [ok] 20 distinct training directories and result directories, none shared with a B3 directory 
+  [ok] LOGIQA_SOURCES.json equals the four published B3 seed-17 archives (config, dose, data hash, token lengths); they are the 1e-5 runs with cutoff 4,352 
+  [ok] each B4 recipe differs from the B3 seed-17 recipe of the same arm only in learning rate (and both seed fields for seed 29) []
+  [ok] each seed-29 B4 recipe differs from the published B3 seed-29 run of the same arm only in learning rate 
+  [ok] my 20 B4 check rows equal the published LOGIQA_CHECKS.json rows; greedy on 1,572 questions, 4,096 new tokens, same engine seed 
+  [ok] host LogiQA receipt: three private files bound by hash, row count and token lengths to the B3 manifests; no row above the 4,352 cutoff; same test file as B3 
+
+[6] LogiQA code path and device routing
+  [ok] against the commit that produced the B3 seed-17 runs, only generate, outcomes, choice_rows, full_sft and main changed in the LogiQA runner ['choice_rows', 'full_sft', 'generate', 'main', 'outcomes']
+  [ok] with no B4 cell passed, generate, outcomes and choice_rows reduce to the B3 code (same model loading, prompts, decoding, scoring) {'generate': True, 'outcomes': True, 'choice_rows': True}
+  [ok] with no B4 cell passed, full_sft reduces to the B3 code apart from naming the device 
+  [ok] the B4 entry pins the B3 AdamW adapter and the generation transport by hash; both files are byte-identical to the reviewed ones 
+  [ok] device record: one host, two A800 80GB cards with distinct UUIDs equal to the two bound in the entry 
+  [ok] a swapped index/UUID pair is refused by the entry and by the generation transport before any CUDA call; index 2 is refused 
+  [ok] numeric grid arms (H5, F1, T2, M1) are registered on device 0 only; B4 cells accept device 0 or 1 and default to 1 
+
+[7] B4 seed-29 rule and analysis
+  [ok] B4-4 picks the strict full-test best of the four seed-17 rates, ties to the lower rate, and nothing when that is 1e-5 (all small cases) 
+  [ok] replay on the published B3 choices reproduces the published two-seed analysis and the packet copy; at 1e-5 alone the new path gives the same points and intervals 
+  [ok] published baseline: L at 1e-5, seed 17, has 132 responses at the length limit; P has 761 strict correct (48.41%) {'L': 675, 'P': 761, 'R': 729, 'S4': 765}
+      A (1e-5 best): true 6 of 7; seed-29 rates {'L': None, 'P': None, 'R': None}; two-seed common rates {'L': [1e-05], 'P': [1e-05], 'R': [1e-05]}
+      B (3e-6 best, new problems ahead): true 4 of 7; seed-29 rates {'L': 3e-06, 'P': 3e-06, 'R': 3e-06}; two-seed common rates {'L': [3e-06, 1e-05], 'P': [3e-06, 1e-05], 'R': [3e-06, 1e-05]}
+      C (reverse picture, lowest rate best): true 2 of 7; seed-29 rates {'L': 1e-06, 'P': 1e-06, 'R': 1e-06}; two-seed common rates {'L': [1e-06, 1e-05], 'P': [1e-06, 1e-05], 'R': [1e-06, 1e-05]}
+      D (repetition worst, highest rate best): true 2 of 7; seed-29 rates {'L': 3e-05, 'P': 3e-05, 'R': 3e-05}; two-seed common rates {'L': [1e-05, 3e-05], 'P': [1e-05, 3e-05], 'R': [1e-05, 3e-05]}
+  [ok] B4-a to B4-g and the seed-29 selections: the reviewed analysis and my separate implementation agree on four synthetic scenarios built on the published test order 
+  [ok] B4 strict cross-fitted contrasts agree to 1e-9, single-seed and two-seed; the two-seed analysis uses exactly the rates both seeds have 
+      seen both true and false: 7 of 7; only true []; only false []
+  [ok] with P at 3e-5 missing, every prediction that needs the full P grid is pending and B4-g is still decided 
+  [ok] a seed-29 result at a rate the rule did not select is refused 
+
+[8] Public packet content
+      strings of six or more words in the packet JSON files: [('CPU_TESTS.json/mode', 'CPU preflight and replay of released labels'), ('CPU_TESTS.json/tests/command', 'CUDA_VISIBLE_DEVICES="" python -B -m pytest -q -p no:cacheprovider tes'), ('DEVICES.json/generation_mask', 'single numeric index after CUDA and NVML UUID agreement')]
+  [ok] the only multi-word strings in the packet JSON files are run descriptions (device mask, queue note, test command); no LogiQA question, option or model output []
+  [ok] the public choice schema that B4 will publish has only the seven approved fields ['draw', 'gold', 'id', 'output_tokens', 'recognition_category', 'recognized_letter', 'strict_prediction']
+
+checks passed: 45 of 45

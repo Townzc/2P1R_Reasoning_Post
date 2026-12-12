@@ -1,0 +1,28 @@
+{
+ "protocol": "audit/claude/20261211a/P012_AMENDMENT_11_ADDENDUM_7.md @ e1002b9213507349dcefb32b3912c4989b3212ef",
+ "packet": "B",
+ "packet_path": "reports/p012_20261111/amendment11_addendum7_review_b_v1/",
+ "target_commit": "ac69f89b9192043998736c4c16b0ef2594337c6e",
+ "verdict": "accepted",
+ "scope": "M1 (22 fixed, up to 8 conditional at 3e-5, 2 reused B0 endpoints), B4-1 to B4-4 (11 fixed, up to 3 conditional seed-29 fits), two-device routing on one host.",
+ "conditions": [
+  "M1 和 B4 的代码钉在 target_commit。M1 整块用同一个提交，B4 整块用同一个提交。之后对这些路径的任何改动先发新版评审包。",
+  "包 A 的 38 个格可以用 ffc0c32fc8fbe6e51270bd3164952d3b7ff54567，也可以用 target_commit（两者对这些格的配置逐行相同）。同一格的训练、greedy、采样必须用同一个提交。",
+  "每张卡在第一次评测之前跑一次生成通道自检（a11_gpu_exec.py --probe 0 和 --probe 1），输出放进第一份结果 README。",
+  "第一步 loss 的参照（已公开的训练记录，同一学生、同一文件、同一种子）。B4 seed 17：L 和 R 1.1939，P 1.2560，S4 1.4396；B4 seed 29：L 和 R 1.4308，P 1.3951。M1 Qwen Instruct：L 和 R 0.5463，P 0.5636；Qwen 的 K8 和 Llama Instruct 的四格没有参照，只记录。相差超过 0.0002 就按协议停下这一块并报告，Claude 定时查看后直接给出下一步。每格的观测值写进该块的 README。",
+  "一张卡同一时间只跑一个训练或评测进程。0 号卡接手 B4 的格时用 --device 0。",
+  "LogiQA 的公开证据只经导出函数产生（七个字段的选项文件和数字型元数据）。原文、提示词、模型输出、token 序列留在主机上。B3 的私有原始输出不要动。",
+  "删除检查点只在该格证据已公开并与主机文件核对一致之后进行，每次删除留一条带时间的记录。",
+  "分析索引里只有本结论和包 A 的结论覆盖的格可以标为 accepted。"
+ ],
+ "notes": [
+  "M1-b、M1-c、M1-f、B4-e 按「两个方向都没有达到门槛」判定。",
+  "修订 11 已公开的训练记录里，同一学生、同一文件、同一种子在两张不同 A800 上的 4 组运行，第一步 loss 每组都相同。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 45,
+  "independent_cpu_checks_total": 45,
+  "unit_tests_passed_locally": 32
+ },
+ "review": "audit/claude/20261211c/REVIEW_ac69f89b_ADDENDUM7_PACKET_B.md"
+}
