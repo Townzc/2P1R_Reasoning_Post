@@ -1,0 +1,60 @@
+
+[1] Registered cells against the text of Addendum 7 (revision 1)
+  [ok] 38 registered arms with unique names, all GSM8K, device 0, no loss-curve or redraw flag 
+  [ok] every admitted (arm, seed) cell and its sampling scope equal the protocol: H5 24 at seed 29, F1 6 and T2 8 at seed 17 38 cells
+  [ok] 30 sampled endpoints: 24 H5 and 6 F1; none in T2 
+  [ok] H5 registration order is the execution order of the protocol (student, then 3e-6, 1e-6, 1e-5, then L, P, K8, R) 
+  [ok] new names do not collide with earlier arms (earlier registry keeps all of its arms) 154 earlier arms
+  [ok] the H5 arms are separate objects from the H4 arms of the same shape and rate (own names, own run directories) 
+
+[2] Phase routes and seed admission
+  [ok] train / greedy / sampled routes are admitted exactly for the registered cells (38 arms x 2 seeds x 3 phases) []
+  [ok] the entry pins the generation transport accepted earlier, byte-identical 
+  [ok] through the real argument parser: H5 only with seed 29, F1 and T2 only with seed 17, --sampled only for H5 and F1 evaluations []
+  [ok] the dispatcher receives the Addendum 7 registry for these arms; H4 arms still refuse seed 29; earlier arms still refuse --sampled 
+
+[3] Training files
+  [ok] the three new GSM8K hashes in the code equal the three in the protocol text; the other seven are those of Addendum 6 
+  [ok] each of the ten registered hashes is the training file inside a published archive of that shape 
+  [ok] problem order: every file uses the first P problems of the 4,096-problem order 
+  [ok] row counts: P x K rows, exactly K per problem, rows of a problem contiguous 
+  [ok] nesting of the three new files: (512,4) is the first four solutions of K8; (4096,2) and (4096,4) start with the single-solution row; (4096,2) equals (2048,2) on the first 2,048 problems; (4096,4) equals (1024,4) on the first 1,024 and its first two solutions equal (4096,2) 
+  [ok] no row above the 4,096-token limit for either tokenizer family 
+  [ok] every pinned archive hash in SOURCES.json equals the published file 18 recipes
+  [ok] host data receipt: protocol e1002b92, the same ten files (hash, bytes, rows) 
+  [ok] the data binding accepts the files of all 38 arms and refuses a one-bit change 
+
+[4] Training recipes and the 38 check rows
+  [ok] my 38 check rows, regenerated from published archives, equal the published CHECKS.json rows 38 rows
+  [ok] each requested recipe differs from the original 1e-5, seed-17 recipe of the same student and shape only in learning rate (and the two seed fields for seed 29); batch 8, cosine, full fine-tuning []
+  [ok] doses equal P x K x E / 8 and the reference archives have the same shape and file {('f1', 512): 3, ('f1', 2048): 2, ('f1', 4096): 1, ('h5', 128): 6, ('h5', 1024): 18, ('t2', 1024): 8}
+  [ok] update counts: H5 6 x 128 and 18 x 1,024; T2 8 x 1,024; F1 512, 512, 512, 2,048, 2,048, 4,096 
+
+[5] Sampled evaluation
+  [ok] 30 sampled requests; each differs from its greedy request only in temperature (0.7) and draws (8) 30 requests
+  [ok] each sampled request equals the configuration recorded in a published V1 packet of the same template family, apart from the model identity fields; same template bytes 
+  [ok] draw seeds are 20261203 + 8 x position + draw, all distinct over 1,319 x 8 
+  [ok] same seed rule string as the published V1 packets 
+  [ok] packet SAMPLING.json lists the same 30 requests 
+
+[6] First-step loss comparison
+  [ok] tolerance 0.0002 inclusive; any reference outside it fails; no reference gives no verdict 
+
+[7] Analysis
+  [ok] replay of the 32 H4 seed-17 endpoints equals the published Addendum 6 analysis and the packet copy 
+  [ok] the six frozen F1 forecasts and both control columns in the code equal the protocol table 
+  [ok] the frozen forecasts and the c = s control are the rule at the frozen coefficients, up to the rounding of the three-decimal coefficients (within 0.01); the code scores against the frozen table largest gap 0.0060 pp
+  [ok] the nearest-anchor column is the two-seed 3e-6 anchor named in the protocol (K8 for (512,4,2), P for the rest) 
+      F (rule holds, four solutions below eight): true 15 of 21; two-seed classes {'clear': 7, 'equivalent': 2, 'indeterminate': 1}; sampled single-seed {'threshold_met': 7, 'below_threshold': 3}; same best rate 4/8; sampled lower 12/24
+      A (new problems ahead): true 14 of 21; two-seed classes {'clear': 9, 'indeterminate': 1}; sampled single-seed {'threshold_met': 9, 'below_threshold': 1}; same best rate 5/8; sampled lower 12/24
+      B (near equality, strongly paired): true 8 of 21; two-seed classes {'equivalent': 10}; sampled single-seed {'below_threshold': 10}; same best rate 3/8; sampled lower 24/24
+      C (seeds disagree, sampled above greedy): true 7 of 21; two-seed classes {'equivalent': 5, 'indeterminate': 5}; sampled single-seed {'threshold_met': 8, 'below_threshold': 2}; same best rate 1/8; sampled lower 0/24
+      D (reverse picture): true 2 of 21; two-seed classes {'equivalent': 4, 'clear': 6}; sampled single-seed {'below_threshold': 4, 'threshold_met': 6}; same best rate 8/8; sampled lower 12/24
+      E (new problems ahead, small test set): true 12 of 21; two-seed classes {'clear': 9, 'equivalent': 1}; sampled single-seed {'threshold_met': 10}; same best rate 4/8; sampled lower 12/24
+  [ok] all 21 predictions (H5-a to H5-l, F1-a to F1-e, T2-a to T2-d): the reviewed analysis and my separate implementation agree on every synthetic scenario 
+  [ok] cross-fitted contrasts (points, intervals, classes), the two H5 counts and the F1 errors agree to 1e-9 
+      predictions seen both true and false across the scenarios: 21 of 21
+      only ever true: [] | only ever false: []
+  [ok] a missing registered endpoint leaves the block pending instead of dropping the rate 
+
+checks passed: 36 of 36

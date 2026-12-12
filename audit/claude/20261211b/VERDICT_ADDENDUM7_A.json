@@ -1,0 +1,27 @@
+{
+ "protocol": "audit/claude/20261211a/P012_AMENDMENT_11_ADDENDUM_7.md @ e1002b9213507349dcefb32b3912c4989b3212ef",
+ "packet": "A",
+ "packet_path": "reports/p012_20261111/amendment11_addendum7_review_a_v1/",
+ "target_commit": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+ "verdict": "accepted",
+ "scope": "H5 (24), F1 (6), T2 (8): training, greedy, and the 30 registered sampled evaluations. M1, B4 and the second card are not covered.",
+ "conditions": [
+  "代码钉在 target_commit。之后对包 A 路径的任何改动先发新版评审包。",
+  "平台核对：在 H5 之前先跑 F1 的 (4096,1,1) 这一格（训练、greedy、采样照常）。第一步 loss 的参照是 0.4926（补充 6 的 P 格：同一初始模型、同一训练文件、seed 17）。相差不超过 0.0002 就继续 H5，然后 F1 其余五格、T2。相差超过 0.0002：按协议停下 F1，这一格保留并标注；H5 和 T2 照常继续，不要等，在各自 README 开头写明「与补充 6 的平台一致性未确认」和观测值。",
+  "在第一份结果 README 里写明这张卡是否仍在补充 6 的那台主机、同一块系统盘上。",
+  "每次训练的第一步 loss 都写进该块的 README；有参照的格同时列参照值和是否通过。参照（补充 6 已公开的训练记录，Llama Instruct、seed 17）：F1 的 (4096,1,1) 和 (4096,1,4) 是 0.4926，(2048,1,2) 是 0.6648。H5 同一学生、同一形状在三个学习率下的第一步 loss 并排列出，只记录，不作为停止条件。",
+  "采样评测只在同一次训练的 greedy 证据已经判分之后进行。",
+  "删除检查点只在该格证据已公开并与主机文件核对一致之后进行，每次删除留一条带时间的记录。",
+  "分析索引里只有本结论覆盖的格可以标为 accepted。"
+ ],
+ "notes": [
+  "H5-b、H5-g、H5-k、T2-a、T2-c 按「两个方向都没有达到门槛」判定，采用脚本的读法。",
+  "F1 的预测值以协议正文的表为准。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 36,
+  "independent_cpu_checks_total": 36,
+  "unit_tests_passed_locally": 24
+ },
+ "review": "audit/claude/20261211b/REVIEW_ffc0c32f_ADDENDUM7_PACKET_A.md"
+}
