@@ -78,22 +78,28 @@ def numeric(path, role, row, receipt):
                                   "P012_CODE_COMMIT": row["science_commit"]}, "unclean evaluation")
         require(cfg["code_commit"] == scored["code_commit"] == row["science_commit"], "different scorer checkout")
         if "public_text_mask" in proof:
-            require(role == "sampled" and receipt["cell"] == "h5_llama_base_gsm8k_p512_k8_e2_lr1em06_s29",
-                    "unexpected text mask")
+            masks = {
+                "h5_llama_base_gsm8k_p512_k8_e2_lr1em06_s29": (
+                    "gsm8k/test/0912", 4, 108, "448ad957e96267b80007688e12ff25ceb1783a94b0e249e729672cf2e317080e",
+                    "e6c92521abd7d999cb4c9319b8ec9b38c8152e5a342bd7b7812992c798150479"),
+                "h5_llama_base_gsm8k_p512_k1_e16_lr1em06_s29": (
+                    "gsm8k/test/0229", 7, 1, "99fa3fed964861cfca1695e793e495d7ac4b6f27bb35bcee03d5866c5cd2be66",
+                    "59dfc015eca92564c602b22089eb772c57155c3f3f3369725df677ec164f63d0"),
+            }
+            require(role == "sampled" and receipt["cell"] in masks, "unexpected text mask")
+            q, i, n, stream_hash, line_hash = masks[receipt["cell"]]
             note, = proof["public_text_mask"]
             require(note["field"] == "text" and note["scored_label_identical_on_replay"]
-                    and note["token_ids_unchanged"] and note["replaced_generated_directory_prefixes"] == 108,
+                    and note["token_ids_unchanged"] and note["replaced_generated_directory_prefixes"] == n,
                     "replay of masked record")
-            require(changes[raw]["native"] == "448ad957e96267b80007688e12ff25ceb1783a94b0e249e729672cf2e317080e",
-                    "unrecognized native response stream")
-            require(note["native_record_sha256_including_newline"] ==
-                    "e6c92521abd7d999cb4c9319b8ec9b38c8152e5a342bd7b7812992c798150479", "changed record binding")
+            require(changes[raw]["native"] == stream_hash, "unrecognized native response stream")
+            require(note["native_record_sha256_including_newline"] == line_hash, "changed record binding")
             lines = [line for line in z.open(raw) if b"[generated-directory]" in line]
             require(len(lines) == 1 and digest(lines[0]) == note["public_record_sha256_including_newline"],
                     "masked record digest")
             masked = json.loads(lines[0])
-            require(masked["text"].count("[generated-directory]") == 108 and
-                    (masked["id"], masked["draw"]) == (note["question_id"], note["draw"]) == ("gsm8k/test/0912", 4),
+            require(masked["text"].count("[generated-directory]") == n and
+                    (masked["id"], masked["draw"]) == (note["question_id"], note["draw"]) == (q, i),
                     "masked record identity")
             raw_hash = changes[raw]["public"]
         else:
