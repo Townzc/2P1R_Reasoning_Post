@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "mode": "CPU preflight and replay of released labels",
+  "cuda_visible_devices": "",
+  "new_model_training_runs": 0,
+  "new_model_generation_runs": 0,
+  "python": "3.12.14",
+  "packages": {
+    "pytest": "8.4.2",
+    "numpy": "2.5.4"
+  },
+  "tests": {
+    "passed": 148,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": {
+      "test_p012_a11_addendum4": 4,
+      "test_p012_a11_addendum4_analysis": 4,
+      "test_p012_a11_addendum6": 11,
+      "test_p012_a11_addendum7": 8,
+      "test_p012_a11_addendum7_b": 8,
+      "test_p012_a11_addendum7_device": 6,
+      "test_p012_a11_addendum8": 8,
+      "test_p012_a11_addendum8_logiqa": 9,
+      "test_p012_a11_grid": 5,
+      "test_p012_checkpoints": 8,
+      "test_p012_evaluation": 28,
+      "test_p012_generation": 1,
+      "test_p012_registered": 13,
+      "test_p012_scoring": 20,
+      "test_p012_training_config": 15
+    },
+    "addendum8_test_cases": [
+      "test_closed_seed_and_rate",
+      "test_direct_grid_refuses_unregistered_seeds_and_sampling",
+      "test_e2_strict_order_and_thresholds",
+      "test_exact_scope",
+      "test_m2_inclusive_counts_and_direction",
+      "test_recipe_and_dose",
+      "test_smoke_at_tolerance",
+      "test_two_device_route",
+      "test_failed_gate_and_exempt_e2",
+      "test_failed_gate_leaves_six_unadjudicated",
+      "test_gate_uses_valid_finished_only",
+      "test_l2_4_selection",
+      "test_no_unfinished_credit_or_extra_fields",
+      "test_reject_wrong_family_and_legacy_entry",
+      "test_route_and_recipe",
+      "test_scope",
+      "test_screen_exception_is_l2_only"
+    ],
+    "command": "CUDA_VISIBLE_DEVICES=\"\" python -B -m pytest -q -p no:cacheprovider tests/test_p012_a11_addendum4.py tests/test_p012_a11_addendum4_analysis.py tests/test_p012_a11_addendum6.py tests/test_p012_a11_addendum7.py tests/test_p012_a11_addendum7_b.py tests/test_p012_a11_addendum7_device.py tests/test_p012_a11_addendum8.py tests/test_p012_a11_addendum8_logiqa.py tests/test_p012_a11_grid.py tests/test_p012_checkpoints.py tests/test_p012_evaluation.py tests/test_p012_generation.py tests/test_p012_registered.py tests/test_p012_scoring.py tests/test_p012_training_config.py"
+  },
+  "native_cpu_data_receipt_sha256": "7fdeeb959434fcfb11ae2a13e7c47a0fbbe70da4ae5aa012cea5e8d1c2f7ae45",
+  "grid_check_commands": 20,
+  "matched_replay": true,
+  "native_B3_export_replay_responses": 11004,
+  "adam_cpu_bitwise_matches": 66
+}

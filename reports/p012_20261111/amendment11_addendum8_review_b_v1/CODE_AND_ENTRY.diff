@@ -1,0 +1,802 @@
+diff --git a/experiments/p012/a11_b4.py b/experiments/p012/a11_b4.py
+index 8aa4a0df6679f3296372fbc9337fee1f26a89a3e..663906ae44a021ad1dd181618342949cfd0f90e2 100644
+--- a/experiments/p012/a11_b4.py
++++ b/experiments/p012/a11_b4.py
+@@ -31,6 +31,10 @@ class Cell:
+                 or not (self.arm in MAIN or (self.arm == "S4" and self.seed == 17 and self.rate in NEW[:2]))):
+             raise ValueError("Unregistered B4 cell")
+
++    @property
++    def family(self):
++        return "qwen"
++
+     @property
+     def block(self):
+         if self.seed == 29:
+@@ -92,7 +96,7 @@ class Cell:
+         if (manifest["config"] != cfg or manifest["effective_config"] != effective
+                 or manifest["run_id"] != self.train_dir.name or manifest["code_commit"] != science
+                 or manifest["dataset"]["sha256"] != row["data"]["sha256"] or manifest["dose"] != row["dose"]
+-                or manifest["length_report"] != row["data"]["length_report"] or manifest["model"] != b3.model_spec("qwen")
++                or manifest["length_report"] != row["data"]["length_report"] or manifest["model"] != b3.model_spec(self.family)
+                 or sha256_file(self.train_dir / "inputs/examples.jsonl") != row["data"]["sha256"]):
+             raise ValueError("B4 checkpoint recipe, data, dose or identity differs")
+
+@@ -149,9 +153,13 @@ def trigger(cell, private, science):
+
+
+ def dispatch(args):
+-    if args.family != "qwen" or args.mode != "test" or args.phase not in {"check", "train", "infer", "worker"}:
+-        raise ValueError("B4 is restricted to Qwen test-set greedy evaluation")
+-    c = Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
++    factory, admission = Cell, trigger
++    if getattr(args, "addendum8", False):
++        from . import a11_l2
++        factory, admission = a11_l2.Cell, a11_l2.trigger
++    c = factory(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
++    if args.family != c.family or args.mode != "test" or args.phase not in {"check", "train", "infer", "worker"}:
++        raise ValueError("Unregistered LogiQA student, phase or evaluation")
+     if args.phase == "check":
+         print(json.dumps(c.check()))
+         return
+@@ -159,12 +167,12 @@ def dispatch(args):
+     from operations.p012.a11_gpu_exec import checkout
+     science = checkout(Path.cwd(), "P012_CODE_COMMIT")
+     verify_device(c.device)
+-    trigger(c, args.private, science)
++    admission(c, args.private, science)
+     if args.phase == "worker":
+         if os.environ.get("CUDA_VISIBLE_DEVICES") != str(c.device):
+             raise ValueError("Evaluation worker sees the wrong device")
+         c.verify_training(science)
+-        b3.generate(args.private, "qwen", c.arm, "test", c)
++        b3.generate(args.private, c.family, c.arm, "test", c)
+         return
+     if args.phase == "train":
+         if os.environ.get("P012_B4_ADAPTER") != ADAPTER:
+@@ -173,8 +181,8 @@ def dispatch(args):
+             first = replace(c, attempt=1).train_dir
+             if not first.is_dir() or (first / "STATUS.json").exists() and b3.read(first / "STATUS.json")["success"]:
+                 raise ValueError("No unsuccessful first training attempt")
+-        check_space("qwen_instruct", ROOT / "training", ROOT / "runs")
+-        b3.full_sft(args.private, "qwen", c.arm, c)
++        check_space("qwen_instruct" if c.family == "qwen" else "llama_instruct", ROOT / "training", ROOT / "runs")
++        b3.full_sft(args.private, c.family, c.arm, c)
+         c.verify_training(science)
+     else:
+         if os.environ.get("P012_TRANSPORT_COMMIT") != science:
+diff --git a/experiments/p012/a11_l2.py b/experiments/p012/a11_l2.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3afbd790a1ca8784a548316abd67a6f4dd072592
+--- /dev/null
++++ b/experiments/p012/a11_l2.py
+@@ -0,0 +1,149 @@
++"""Addendum 8 LogiQA cells, P-only continuation gate and per-arm second seeds."""
++from collections import Counter
++from dataclasses import replace
++
++from . import a11_b4 as b4, a11_logiqa as b3
++from .a11_addendum8 import PROTOCOL
++from .evaluation import sha256_file
++
++REVIEW = b3.REPORT / "amendment11_addendum8_review_b_v1"
++RATES = (3e-6, 1e-5, 3e-5)
++EPOCHS = {"E4": ("A11_P512_K1_E4", "p512_k1"), "E8": ("A10_R8", "p512_k1")}
++
++
++class Cell(b4.Cell):
++    def __post_init__(self):
++        if (self.device not in (0, 1) or self.attempt not in (1, 2) or self.eval_attempt not in (1, 2)
++                or not ((self.arm in b4.MAIN and self.rate in RATES and self.seed in (17, 29))
++                        or (self.arm in EPOCHS and self.rate == 1e-5 and self.seed == 17))):
++            raise ValueError("Unregistered Addendum 8 LogiQA cell")
++
++    @property
++    def family(self):
++        return "qwen" if self.arm in EPOCHS else "llama3"
++
++    @property
++    def block(self):
++        if self.arm in EPOCHS:
++            return "e2_logiqa"
++        if self.seed == 29:
++            return "l2_4"
++        if self.rate == 1e-5 and self.arm in ("L", "P"):
++            return "l2_1"
++        return "l2_3" if self.rate == 3e-5 else "l2_2"
++
++    @property
++    def name(self):
++        prefix = "e2_qwen_logiqa_" if self.arm in EPOCHS else "l2_llama3_logiqa_"
++        return prefix + self.arm.lower() + "_lr" + format(self.rate, ".0e").replace("-", "m")
++
++    @property
++    def shape(self):
++        return EPOCHS[self.arm] if self.arm in EPOCHS else b3.ARMS[self.arm]
++
++    def recipe(self):
++        model = b3.model_spec(self.family)
++        cell, name = self.shape
++        cfg = b3.training_config(model["repo"], model["revision"], self.family, name, "inputs", "checkpoint",
++                                 self.seed, cell)
++        return dict(cfg, cutoff_len=b3.TRAINING_CUTOFF, learning_rate=self.rate)
++
++    def check(self):
++        source = self.arm if self.family == "llama3" else "L"
++        ref = b3.read(b4.REVIEW_B / "LOGIQA_SOURCES.json")[source]
++        raw = b3.read(REVIEW / "DATA.json")
++        cell, name = self.shape
++        data = raw["files"][self.family][name]
++        model = b3.model_spec(self.family)
++        host = raw["models"][self.family]
++        dose = b3.grid_dose(cell)
++        if (raw["protocol"] != PROTOCOL or raw["prior_data_sha256"] != sha256_file(b4.REVIEW_B / "LOGIQA_DATA.json")
++                or (raw["questions"], raw["evaluation_sha256"]) != (1572, ref["evaluation_sha256"])
++                or data["sha256"] != ref["data_sha256"] or data["rows"] != dose["distinct_rows"]
++                or data["length_report"]["over_training_cutoff"] or data["length_report"]["training_cutoff"] != 4352
++                or (host["repo"], host["revision"], host["files_checked"]) != (
++                    model["repo"], model["revision"], len(model["files"]))
++                or host["manifest_sha256"] != sha256_file(
++                    b3.REPORT / "c1" / (model["repo"].replace("/", "__") + "_FILES.json"))
++                or (self.family == "llama3" and dose != ref["dose"])
++                or (self.family == "qwen" and data["length_report"] != ref["length_report"])):
++            raise ValueError("Student, private data, token length, dose or evaluation mismatch")
++        old, cfg = ref["config"], self.recipe()
++        diff = {k: {"reference": old[k], "requested": v} for k, v in cfg.items() if old[k] != v}
++        expected = {"model_name_or_path", "model_revision", "template"} if self.family == "llama3" else {"num_train_epochs"}
++        if self.seed == 29:
++            expected.update(("seed", "data_seed"))
++        if self.rate != 1e-5:
++            expected.add("learning_rate")
++        if old.keys() != cfg.keys() or diff.keys() != expected:
++            raise ValueError("Unregistered differences from B3")
++        return {**self.binding, "block": self.block, "conditional": self.block not in {"l2_1", "e2_logiqa"},
++                "data": data, "dose": dose, "config": cfg, "actual_differences": diff,
++                "reference": ref["archive"], "reference_sha256": ref["sha256"],
++                "evaluation_sha256": raw["evaluation_sha256"], "questions": 1572, "draws": 1,
++                "max_tokens": 4096, "temperature": 0, "engine_seed": 17, "seed_base": 17, "adam_sha256": b4.ADAPTER}
++
++    def verify_result(self, science):
++        super().verify_result(science)
++        proof = b3.read(self.result_dir / "COMPLETE.json")
++        if (proof["model"], proof["arm"], proof["mode"]) != (b3.MODELS[self.family], self.arm, "test"):
++            raise ValueError("Unexpected LogiQA endpoint")
++
++
++def registered():
++    for arm in ("L", "P", "E4", "E8", "R"):
++        yield Cell(arm, 1e-5, 17)
++    for rate in (3e-6, 3e-5):
++        for arm in b4.MAIN:
++            yield Cell(arm, rate, 17)
++    for arm in b4.MAIN:
++        for rate in RATES:
++            yield Cell(arm, rate, 29)
++
++
++def gate(rows):
++    """Only the 1e-5 P responses enter the four tests. All cutoffs are inclusive."""
++    if len(rows) != 1572 or len({x["id"] for x in rows}) != 1572 or any(x["draw"] != 0 for x in rows):
++        raise ValueError("Need 1,572 distinct greedy predictions")
++    ended = [x for x in rows if x["recognition_category"] != "length_limit"]
++    valid = [x for x in ended if x["recognition_category"] == "valid_box"]
++    histogram = Counter(x["strict_prediction"] for x in valid)
++    if set(histogram) - set("ABCD"):
++        raise ValueError("Expected strict A–D choices")
++    correct = sum(x["strict_prediction"] == x["gold"] for x in valid)
++    n, f, v, peak = len(rows), len(ended), len(valid), max(histogram.values(), default=0)
++    checks = {"finished_at_least_80pct": 5*f >= 4*n,
++              "valid_among_finished_at_least_95pct": f > 0 and 20*v >= 19*f,
++              "strict_at_least_30pct": 10*correct >= 3*n,
++              "max_letter_among_valid_at_most_45pct": v > 0 and 20*peak <= 9*v}
++    return {"arm": "P", "rate": 1e-5, "seed": 17, "questions": n, "finished": f, "valid": v,
++            "strict_correct": correct, "valid_letters": {k: histogram[k] for k in "ABCD"},
++            "checks": checks, "continue": all(checks.values())}
++
++
++def second_rate(counts):
++    if set(counts) != set(RATES) or any(type(n) is not int or not 0 <= n <= 1572 for n in counts.values()):
++        raise ValueError("Need all three strict seed-17 counts")
++    return min(counts, key=lambda r: (-counts[r], r))
++
++
++def completed(arm, rate, science):
++    candidates = [Cell(arm, rate, 17, 1, t, e) for t in (1, 2) for e in (1, 2)]
++    result, = [c for c in candidates if (c.result_dir / "COMPLETE.json").is_file()
++               and (c.result_dir / "TIMING.json").is_file() and b3.read(c.result_dir / "TIMING.json")["success"]]
++    c = replace(result, device=b3.read(result.result_dir / "COMPLETE.json")["b4"]["physical_index"])
++    c.verify_result(science)
++    return c
++
++
++def trigger(c, private, science):
++    if c.block in ("l2_1", "e2_logiqa"):
++        return
++    p = completed("P", 1e-5, science)
++    if not gate(b3.choice_rows(private, "llama3", "P", "test", p))["continue"]:
++        raise ValueError("The L2-1 P gate did not pass")
++    if c.seed == 29:
++        counts = {r: sum(b3.outcomes(private, "llama3", c.arm, "test", completed(c.arm, r, science)).values())
++                  for r in RATES}
++        if c.rate != second_rate(counts):
++            raise ValueError("Unselected L2-4 rate")
+diff --git a/experiments/p012/a11_logiqa.py b/experiments/p012/a11_logiqa.py
+index 34103ec257fb3fc347887f305e671894ff4ec728..e63358b7b7a4cb22a7c7e14dfde0cce70195be15 100644
+--- a/experiments/p012/a11_logiqa.py
++++ b/experiments/p012/a11_logiqa.py
+@@ -314,22 +314,30 @@ def extension(private, family):
+
+
+ def full_sft(private, family, arm, b4=None):
+-    dest = private / f"b3_addendum3_{family}"
+-    decision = read(dest / "SCREEN.json")
+-    if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
+-        raise ValueError("B3 training requires a passing Qwen Addendum 3 receipt")
+-    if decision != screen(private, family) or any(
+-        sha256_file(dest / (mode + ".jsonl")) != evidence["choices_sha256"]
+-        for mode, evidence in decision["evidence"].items()
+-    ):
+-        raise ValueError("Corrected B3 receipt differs from its bound inference evidence")
++    from .a11_l2 import Cell as Addendum8Cell
++    add8 = type(b4) is Addendum8Cell
++    if add8 and (b4.family, b4.arm) != (family, arm):
++        raise ValueError("Mismatched Addendum 8 student or arm")
++    if add8 and family == "llama3":
++        from .a11_l2 import trigger
++        trigger(b4, private, execution_commit())
++    else:
++        dest = private / f"b3_addendum3_{family}"
++        decision = read(dest / "SCREEN.json")
++        if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
++            raise ValueError("B3 training requires a passing Qwen Addendum 3 receipt")
++        if decision != screen(private, family) or any(
++            sha256_file(dest / (mode + ".jsonl")) != evidence["choices_sha256"]
++            for mode, evidence in decision["evidence"].items()
++        ):
++            raise ValueError("Corrected B3 receipt differs from its bound inference evidence")
+     if arm in ("S2", "S4"):
+         receipt = read(private / f"extension_{family}.json")
+         hashes = {a: sha256_file(result_dir(family, a, "test") / "labels.jsonl") for a in ("P", "L")}
+         if (receipt["model"] != MODELS[family] or receipt["labels_sha256"] != hashes or receipt["passed"] is not True
+                 or receipt["contrast"]["delta_pp"] < 3 or not receipt["contrast"]["ci_excludes_zero"]):
+             raise ValueError("P minus L did not pass the extension rule")
+-    cell, name = ARMS[arm]
++    cell, name = b4.shape if add8 else ARMS[arm]
+     model = model_spec(family)
+     data, rows = read_examples(private, name)
+     size = full_lengths(rows, template_tokenizer(checked_snapshot(family), family))
+@@ -355,17 +363,22 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("phase", choices=("check", "infer", "worker", "screen", "extension", "train"))
+     parser.add_argument("family", choices=MODELS)
+-    parser.add_argument("--arm", choices=("base", *ARMS), default="base")
++    parser.add_argument("--arm", choices=("base", *ARMS, "E4", "E8"), default="base")
+     parser.add_argument("--mode", choices=("test", "pilot"), default="test")
+     parser.add_argument("--private", type=Path, required=True)
+     parser.add_argument("--assets", type=Path, required=True)
+-    parser.add_argument("--learning-rate", type=float, choices=(1e-6, 3e-6, 3e-5))
++    parser.add_argument("--learning-rate", type=float, choices=(1e-6, 3e-6, 1e-5, 3e-5))
++    parser.add_argument("--addendum8", action="store_true")
+     parser.add_argument("--training-seed", type=int, choices=(17, 29), default=17)
+     parser.add_argument("--device", type=int, choices=(0, 1))
+     parser.add_argument("--attempt", type=int, choices=(1, 2), default=1)
+     parser.add_argument("--eval-attempt", type=int, choices=(1, 2), default=1)
+     a = parser.parse_args()
+     os.umask(0o077)
++    if a.addendum8 and a.learning_rate is None:
++        parser.error("Addendum 8 requires a registered rate")
++    if not a.addendum8 and (a.arm in ("E4", "E8") or a.learning_rate == 1e-5):
++        parser.error("Use the explicit Addendum 8 route")
+     if a.learning_rate is not None:
+         from .a11_b4 import dispatch
+         return dispatch(a)
+diff --git a/operations/p012/a11_addendum7_b4_evidence.py b/operations/p012/a11_addendum7_b4_evidence.py
+index 1367bb52e5dac131d78d561ddd79ca460e9dd025..698e103a3141e5b39b800908dcdc864bf2a0b834 100644
+--- a/operations/p012/a11_addendum7_b4_evidence.py
++++ b/operations/p012/a11_addendum7_b4_evidence.py
+@@ -11,7 +11,7 @@ from operations.p012.a11_b3_output_tokens import attach
+
+
+ def public_choices(private, c):
+-    rows = b3.choice_rows(private, "qwen", c.arm, "test", c)
++    rows = b3.choice_rows(private, getattr(c, "family", "qwen"), c.arm, "test", c)
+     complete = b3.read(c.result_dir / "COMPLETE.json")
+     label = b3.pilot_scorer()
+     if [r["id"] for r in rows] != [f"logiqa/test/{i:05d}" for i in range(1572)]:
+@@ -55,8 +55,8 @@ def export(private, c, science):
+                 or timer["hardware"].split(",")[0] != DEVICES[c.device]):
+             raise ValueError("B4 timing receipt differs")
+         times[role] = {k: timer[k] for k in ("wall_seconds", "peak_gpu_memory_MiB_sampled", "samples")}
+-    meta = {**c.binding, "science_commit": science, "model": b3.MODELS["qwen"],
+-            "revision": b3.model_spec("qwen")["revision"], "gpu_uuid": DEVICES[c.device],
++    meta = {**c.binding, "science_commit": science, "model": b3.MODELS[c.family],
++            "revision": b3.model_spec(c.family)["revision"], "gpu_uuid": DEVICES[c.device],
+             "training_file_sha256": c.check()["data"]["sha256"], "training_manifest_sha256": sha256_file(run / "MANIFEST.json"),
+             "checkpoint_manifest_sha256": proof["checkpoint_manifest_sha256"], "training_steps": steps,
+             "private_raw_sha256": proof["raw_sha256"], "private_labels_sha256": proof["labels_sha256"],
+diff --git a/operations/p012/a11_addendum7_b4_exec.py b/operations/p012/a11_addendum7_b4_exec.py
+index 80d49994d436c5039bc9bdf84e0bcdc26d2df39d..9ae4b5a45cdf8eddc56637e4281d8fd53d8f148c 100644
+--- a/operations/p012/a11_addendum7_b4_exec.py
++++ b/operations/p012/a11_addendum7_b4_exec.py
+@@ -7,7 +7,7 @@ from pathlib import Path
+ import subprocess
+ import sys
+
+-from experiments.p012 import a11_b4 as b4, a11_logiqa as b3, local_b0
++from experiments.p012 import a11_b4 as b4, a11_l2 as l2, a11_logiqa as b3, local_b0
+ from experiments.p012.evaluation import sha256_file
+ from operations.p012 import a11_b3_adam_transport as adam
+ from operations.p012.a11_addendum7_exec import TRANSPORT, TRANSPORT_SHA, verify_device
+@@ -55,7 +55,7 @@ def adapter(c, science):
+
+     local_b0.launch = launch
+     try:
+-        sys.argv = [b3.__file__, "train", "qwen", *cell_args(c)]
++        sys.argv = [b3.__file__, "train", c.family, *cell_args(c)]
+         b3.main()
+     finally:
+         local_b0.launch = original
+@@ -90,7 +90,8 @@ def worker(c, science, uuid):
+
+
+ def cell_args(c):
+-    return ["--arm", c.arm, "--learning-rate", str(c.rate), "--training-seed", str(c.seed),
++    prefix = ["--addendum8"] if isinstance(c, l2.Cell) else []
++    return prefix + ["--arm", c.arm, "--learning-rate", str(c.rate), "--training-seed", str(c.seed),
+             "--device", str(c.device), "--attempt", str(c.attempt), "--eval-attempt", str(c.eval_attempt),
+             "--private", str(local_b0.ROOT / "private"), "--assets", str(local_b0.ROOT / "assets")]
+
+@@ -98,6 +99,7 @@ def cell_args(c):
+ def main():
+     p = argparse.ArgumentParser(description=__doc__)
+     p.add_argument("phase", choices=("check", "train", "greedy", "worker"))
++    p.add_argument("--addendum8", action="store_true")
+     p.add_argument("--arm", required=True)
+     p.add_argument("--training-seed", type=int, required=True)
+     p.add_argument("--learning-rate", type=float, required=True)
+@@ -107,23 +109,25 @@ def main():
+     p.add_argument("--private", type=Path, choices=(local_b0.ROOT / "private",))
+     p.add_argument("--assets", type=Path, choices=(local_b0.ROOT / "assets",))
+     args = p.parse_args()
+-    c = b4.Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
++    registry = l2 if args.addendum8 else b4
++    c = registry.Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
+     os.umask(0o077)
+     if sha256_file(adam.SCRIPT) != b4.ADAPTER or sha256_file(TRANSPORT) != TRANSPORT_SHA:
+         raise ValueError("B3 training or generation transport changed")
+     if args.phase == "check":
+-        sys.argv = [b3.__file__, "check", "qwen", *cell_args(c)]
++        sys.argv = [b3.__file__, "check", c.family, *cell_args(c)]
+         return b3.main()
+     science = checkout(Path.cwd(), "P012_CODE_COMMIT")
+     uuid = verify_device(c.device)
+     if args.phase == "worker":
+         return worker(c, science, uuid)
+-    b4.trigger(c, local_b0.ROOT / "private", science)
++    registry.trigger(c, local_b0.ROOT / "private", science)
+     record = {**c.binding, "git_head": science, "expected_gpu_uuid": uuid, "phase": args.phase,
+               "entry_sha256": sha256_file(Path(__file__)), "attempt": c.attempt, "eval_attempt": c.eval_attempt,
+               "generation_transport_sha256": TRANSPORT_SHA if args.phase == "greedy" else None}
+     if args.phase == "train":
+-        record["storage"] = b4.check_space("qwen_instruct", c.train_dir.parent, c.result_dir.parent)
++        student = "qwen_instruct" if c.family == "qwen" else "llama_instruct"
++        record["storage"] = b4.check_space(student, c.train_dir.parent, c.result_dir.parent)
+         record.update(host_ram=ram(), adam_adapter_sha256=b4.ADAPTER, parity=probe(uuid))
+     dest = local_b0.ROOT / "routes" / f"{c.train_dir.name[4:]}_{args.phase}_v{c.eval_attempt}.json"
+     dest.parent.mkdir(parents=True, exist_ok=True)
+@@ -132,7 +136,7 @@ def main():
+     if args.phase == "train":
+         return adapter(c, science)
+     os.environ["P012_TRANSPORT_COMMIT"] = science
+-    cmd = [sys.executable, str(TRANSPORT), "a11_logiqa", "infer", "qwen", *cell_args(c)]
++    cmd = [sys.executable, str(TRANSPORT), "a11_logiqa", "infer", c.family, *cell_args(c)]
+     return subprocess.run(cmd).returncode
+
+
+diff --git a/operations/p012/a11_addendum8_logiqa_analysis.py b/operations/p012/a11_addendum8_logiqa_analysis.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a080f1377ea48cba976a0136900c3e1f45fee989
+--- /dev/null
++++ b/operations/p012/a11_addendum8_logiqa_analysis.py
+@@ -0,0 +1,164 @@
++"""LogiQA continuation, rate selection and registered decisions from public choices only."""
++import argparse
++from dataclasses import replace
++import json
++from pathlib import Path
++
++from experiments.p012 import a11_l2 as reg, a11_logiqa as b3
++from experiments.p012.a11_grid_data import read
++from experiments.p012.evaluation import sha256_file
++from operations.p012 import a11_addendum7_b4_analysis as old
++from operations.p012.a11_addendum6_analysis import available
++from operations.p012.a11_addendum6_evidence import within
++from operations.p012.a11_addendum7_analysis import positive, edges
++from operations.p012.a11_addendum8_analysis import PREVIOUS, ladder
++
++ROOT = b3.REPORT / PREVIOUS / "b4"
++MAIN, METRICS, PAIRS = reg.b4.MAIN, old.METRICS, old.PAIRS
++
++
++def b4_data():
++    return old.read_index(ROOT / "B4_4_INDEX.json")
++
++
++def compare(data, order, arms, seeds, pairs):
++    return {metric: old.tables(data, order, metric, arms, seeds, pairs) for metric in METRICS}
++
++
++def replay():
++    data = b4_data()
++    order = old.order_of(data)
++    path = ROOT / "b4_4/ANALYSIS.json"
++    historical = read(path)
++    if json.loads(json.dumps(old.analyze(data))) != historical:
++        raise ValueError("B4 final analysis differs")
++    for label, seeds, arms, pairs in (("seed17", [17], old.ARMS, (*PAIRS, ("S4", "P"), ("S4", "L"))),
++                                      ("two_seed_common_rates", [17, 29], MAIN, PAIRS)):
++        for m, v in compare(data, order, arms, seeds, pairs).items():
++            if json.loads(json.dumps(v)) != historical["metrics"][m][label]:
++                raise ValueError("LogiQA comparison differs")
++    return {"matched": True, "reference_sha256": sha256_file(path), "questions": len(order), "endpoints": len(data),
++            "metrics": historical["metrics"], "conditional": historical["conditional"], "predictions": historical["predictions"]}
++
++
++def load(path, logiqa_e2):
++    index = read(path)
++    if index["protocol"] != reg.PROTOCOL:
++        raise ValueError("Unexpected protocol")
++    cells = {f"{c.name}_s{c.seed}": c for c in reg.registered() if (c.block == "e2_logiqa") == logiqa_e2}
++    data = {}
++    order = old.baseline()["L", 17, 1e-5]["order"]
++    for key, row in index["endpoints"].items():
++        c = cells[key]
++        meta = read(within(path.parent, row["evidence"]["metrics"]))
++        choices = within(path.parent, row["evidence"]["choices"])
++        c = replace(c, device=meta["physical_index"])
++        if (row["status"] != "accepted" or row["block"] != c.block
++                or row["science_commit"] != row["launch"]["target_commit"]
++                or row["science_commit"] != meta["science_commit"] or meta["model"] != b3.MODELS[c.family]
++                or meta["revision"] != b3.model_spec(c.family)["revision"]
++                or meta["training_steps"] != c.check()["dose"]["expected_updates"]
++                or meta["training_run_id"] not in {replace(c, attempt=n).train_dir.name for n in (1, 2)}):
++            raise ValueError("Uncleared or misbound LogiQA evidence")
++        v = old.public_endpoint(c, choices, meta)
++        if v["order"] != order:
++            raise ValueError("LogiQA question order or answer key differs")
++        if c.block == "l2_1" and c.arm == "P":
++            v["gate"] = reg.gate([json.loads(line) for line in choices.read_bytes().splitlines()])
++        data[c.arm, c.seed, c.rate] = v
++    return data
++
++
++def summary(data):
++    return {f"{a}_s{s}_{r:g}": {k: v[k] for k in ("scores", "choices_sha256", "private_raw_sha256")}
++            for (a, s, r), v in data.items()}
++
++
++def e2(data):
++    baseline = old.baseline()
++    order = old.order_of(baseline)
++    result = {"primary": "strict", "questions": len(order)}
++    points = {e: (baseline if e in (2, 16) else data)[a, 17, 1e-5]
++              for e, a in ((2, "L"), (4, "E4"), (8, "E8"), (16, "R"))}
++    result["endpoints"] = summary({(a, 17, 1e-5): points[e] for e, a in ((2, "L"), (4, "E4"), (8, "E8"), (16, "R"))})
++    for m in METRICS:
++        result[m] = ladder(order, {e: v["labels"][m] for e, v in points.items()}, 1e-5)
++    c = result["strict"]["correct"]
++    p = baseline["P", 17, 1e-5]
++    result["P_1e-5_reference"] = summary({("P", 17, 1e-5): p})
++    result["predictions"] = {"E2-d": min(c[4], c[8]) >= c[2], "E2-e": 100*(c[8]-c[2]) >= 2*len(order),
++                             "E2-f": max(c[4], c[8]) <= p["scores"]["strict_correct"]}
++    return result
++
++
++def rate_choices(data):
++    out = {}
++    for a in MAIN:
++        counts = {r: v["scores"]["strict_correct"] for (arm, s, r), v in data.items() if arm == a and s == 17}
++        if set(counts) == set(reg.RATES):
++            selected = reg.second_rate(counts)
++            out[a] = {"seed17_strict_correct": counts, "selected_seed29_rate": selected}
++        else:
++            selected = None
++        if any(arm == a and s == 29 and r != selected for arm, s, r in data):
++            raise ValueError("Untriggered L2-4 endpoint")
++    return out
++
++
++def predictions(data, strict, conditional, qwen):
++    cross = strict["crossfit_contrasts"]
++    common = {(a, 17, r) for a in MAIN for r in reg.RATES}
++    if not common <= data.keys() or not common <= qwen.keys():
++        raise ValueError("Need all nine shared seed-17 settings")
++    return {"L2-a": positive(cross["P_minus_L"]), "L2-b": positive(cross["P_minus_R"]),
++            "L2-c": cross["R_minus_L"]["delta_pp"] > 0,
++            "L2-d": conditional["P"]["selected_seed29_rate"] in (1e-5, 3e-5),
++            "L2-e": all(data[k]["scores"]["strict_correct"] < qwen[k]["scores"]["strict_correct"] for k in common),
++            "L2-f": data["L", 17, 1e-5]["scores"]["length_limit"] >= data["P", 17, 1e-5]["scores"]["length_limit"]}
++
++
++def l2(data):
++    order = old.order_of(data)
++    gate = data["P", 17, 1e-5]["gate"]
++    initial = {("L", 17, 1e-5), ("P", 17, 1e-5)}
++    if not gate["continue"] and data.keys() != initial:
++        raise ValueError("Continuation after a failed P gate")
++    preds = {"L2-0": gate["continue"]}
++    arms = [a for a in MAIN if any(k[0] == a and k[1] == 17 for k in data)]
++    pairs = [(a, b) for a, b in PAIRS if a in arms and b in arms]
++    one = compare(data, order, arms, [17], pairs)
++    conditional = rate_choices(data)
++    metrics = {m: {"seed17": v, "edge_limits": {"seed17": edges(v)}} for m, v in one.items()}
++    result = {"primary": "strict", "questions": len(order), "gate": gate, "endpoints": summary(data),
++              "conditional": conditional, "metrics": metrics, "predictions": preds}
++    if not gate["continue"]:
++        return {**result, "stopped": "L2-1 P gate failed", "not_adjudicated": [f"L2-{s}" for s in "abcdef"]}
++    if len(conditional) == len(MAIN):
++        qwen = b4_data()
++        preds.update(predictions(data, one["strict"], conditional, qwen))
++        result["seed17_qwen_strict_correct"] = {a: {r: qwen[a, 17, r]["scores"]["strict_correct"]
++                                                  for r in reg.RATES} for a in MAIN}
++        if all((a, 29, v["selected_seed29_rate"]) in data for a, v in conditional.items()):
++            for m, v in compare(data, order, MAIN, [17, 29], PAIRS).items():
++                metrics[m]["two_seed_common_rates"] = v
++                metrics[m]["edge_limits"]["two_seed"] = edges(v)
++    return result
++
++
++def analyze(path, block):
++    data = load(path, block == "e2_logiqa")
++    return {"protocol": reg.PROTOCOL, "block": block, **available(lambda: e2(data) if block == "e2_logiqa" else l2(data))}
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--b4-replay", action="store_true")
++    mode.add_argument("--block", choices=("e2_logiqa", "l2_1", "l2_2", "l2_3", "l2_4"))
++    parser.add_argument("--index", type=Path)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    if args.block and not args.index:
++        parser.error("Supply the published result index")
++    result = replay() if args.b4_replay else analyze(args.index, args.block)
++    args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+diff --git a/operations/p012/a11_addendum8_logiqa_data.py b/operations/p012/a11_addendum8_logiqa_data.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..031d14295ea4151f0926dbb2934e847de3b50a16
+--- /dev/null
++++ b/operations/p012/a11_addendum8_logiqa_data.py
+@@ -0,0 +1,34 @@
++"""Verify both tokenizers against the same private B3 examples on CPU."""
++import json
++
++from experiments.p012 import a11_logiqa as b3
++from experiments.p012.evaluation import sha256_file
++from operations.p012.a11_addendum7_b4_native import native_data
++
++
++def data():
++    prior = native_data()
++    report = b3.REPORT / "amendment11_addendum7_review_b_v1"
++    if prior != b3.read(report / "LOGIQA_DATA.json"):
++        raise ValueError("B3 archive, Qwen tokenizer or test bytes differ")
++    result = {"protocol": "9a5e80486c38bc9c796adfd2612bea408f902f61", "cpu_only": True,
++              "evaluation_sha256": prior["evaluation_sha256"], "questions": prior["questions"],
++              "prior_data_sha256": sha256_file(report / "LOGIQA_DATA.json"), "models": {}, "files": {}}
++    for family in ("llama3", "qwen"):
++        model = b3.model_spec(family)
++        index = b3.REPORT / "c1" / (model["repo"].replace("/", "__") + "_FILES.json")
++        result["models"][family] = {"repo": model["repo"], "revision": model["revision"],
++                                    "files_checked": len(model["files"]), "manifest_sha256": sha256_file(index)}
++        tok = b3.template_tokenizer(b3.checked_snapshot(family), family)
++        files = result["files"][family] = {}
++        for name in (("p512_k1", "p4096_k1") if family == "llama3" else ("p512_k1",)):
++            path, rows = b3.read_examples(b3.ROOT / "private", name)
++            spec = prior["files"][name]
++            if (sha256_file(path), len(rows)) != (spec["sha256"], spec["rows"]):
++                raise ValueError("Training hashes or counts differ")
++            files[name] = dict(spec, length_report=b3.full_lengths(rows, tok))
++    return result
++
++
++if __name__ == "__main__":
++    print(json.dumps(data(), indent=2))
+diff --git a/operations/p012/a11_addendum8_logiqa_review.py b/operations/p012/a11_addendum8_logiqa_review.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee3b4348f7ad70222e187cfd98b1630ac5507fe0
+--- /dev/null
++++ b/operations/p012/a11_addendum8_logiqa_review.py
+@@ -0,0 +1,47 @@
++"""Replay the LogiQA CLI allowlist, B3 bindings and unchanged scorer on CPU."""
++from collections import Counter
++from concurrent.futures import ThreadPoolExecutor
++from dataclasses import replace
++import json
++import subprocess
++import sys
++
++from experiments.p012 import a11_l2 as reg, a11_logiqa as b3, a11_b4 as b4
++from operations.p012.a11_addendum7_b4_review import equivalent_source, sources, write, MODULE, cell_args, DEVICES
++
++
++def check(c):
++    args = [sys.executable, "-B", "-m", MODULE, "check", *cell_args(c)]
++    row = json.loads(subprocess.check_output(args))
++    if row != c.check() or row["dose"]["expected_updates"] != {"L": 128, "P": 1024, "R": 1024,
++                                                               "E4": 256, "E8": 512}[c.arm]:
++        raise ValueError("Configuration or steps differ")
++    return row
++
++
++def packet_b():
++    if sources() != b3.read(b4.REVIEW_B / "LOGIQA_SOURCES.json"):
++        raise ValueError("B3 training sources changed")
++    cells = list(reg.registered())
++    with ThreadPoolExecutor(4) as pool:
++        rows = list(pool.map(check, cells))
++        alt = list(pool.map(check, (replace(c, device=0) for c in cells)))
++        old = list(pool.map(check_b4, b4.registered()))
++    if alt != [dict(row, physical_index=0) for row in rows]:
++        raise ValueError("Unexpected device-dependent difference")
++    if old != b3.read(b4.REVIEW_B / "LOGIQA_CHECKS.json")["checks"]:
++        raise ValueError("Old B4 check changed")
++    counts = Counter(c.block for c in cells)
++    if counts != {"l2_1": 2, "l2_2": 4, "l2_3": 3, "l2_4": 9, "e2_logiqa": 2}:
++        raise ValueError("Wrong L2 or E2 candidate set")
++    write(reg.REVIEW, "CHECKS.json", {"counts": dict(counts), "maximum_l2_4": 3, "devices": DEVICES,
++          "alternate_route_only_changes_physical_index": True, "unchanged_b4_checks": len(old),
++          "source_comparison": equivalent_source(), "checks": rows})
++
++
++def check_b4(c):
++    return json.loads(subprocess.check_output([sys.executable, "-B", "-m", MODULE, "check", *cell_args(c)]))
++
++
++if __name__ == "__main__":
++    packet_b()
+diff --git a/operations/p012/a11_b3_addendum5_analysis.py b/operations/p012/a11_b3_addendum5_analysis.py
+index 7a590eee97d78b497346f51bbcaec221512b1c8b..c68bd49a8de7efcaf548b177b8546c5ba33386de 100644
+--- a/operations/p012/a11_b3_addendum5_analysis.py
++++ b/operations/p012/a11_b3_addendum5_analysis.py
+@@ -30,8 +30,8 @@ def checked_rows(raw):
+     scores, outcomes = evaluate(rows)
+     ended = {r["id"] for r in rows if r["recognition_category"] != "length_limit"}
+     total_tokens = sum(r["output_tokens"] for r in rows)
+-    scores.update(strict_accuracy_pct_among_finished=100 * scores["strict_correct"] / len(ended),
+-                  tolerant_accuracy_pct_among_finished=100 * scores["tolerant_correct"] / len(ended),
++    scores.update(strict_accuracy_pct_among_finished=100 * scores["strict_correct"] / len(ended) if ended else None,
++                  tolerant_accuracy_pct_among_finished=100 * scores["tolerant_correct"] / len(ended) if ended else None,
+                   mean_output_tokens=total_tokens / len(rows), total_output_tokens=total_tokens)
+     return scores, outcomes, ended, [(row["id"], row["gold"]) for row in rows]
+
+diff --git a/tests/test_p012_a11_addendum8_logiqa.py b/tests/test_p012_a11_addendum8_logiqa.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e9806e810c31fbc49abc9246b0813362f0d846f
+--- /dev/null
++++ b/tests/test_p012_a11_addendum8_logiqa.py
+@@ -0,0 +1,123 @@
++import contextlib
++from dataclasses import replace
++import io
++import json
++from pathlib import Path
++import unittest
++from unittest.mock import patch
++
++from experiments.p012 import a11_l2 as reg, a11_logiqa as b3
++from operations.p012 import a11_addendum8_logiqa_analysis as analysis
++from operations.p012.a11_addendum7_b4_exec import cell_args
++
++
++def sample(finished=1300, valid=1240, correct=472, peak=558):
++    result = []
++    for i in range(1572):
++        letter = "A" if i < peak else "BCD"[i % 3]
++        gold = letter if i < correct else ("B" if letter == "A" else "A")
++        category = "length_limit" if i >= finished else "valid_box" if i < valid else "unresolved"
++        result.append({"id": f"logiqa/test/{i:05d}", "draw": 0, "gold": gold,
++                       "strict_prediction": letter if category == "valid_box" else None,
++                       "recognized_letter": None, "recognition_category": category,
++                       "output_tokens": 4096 if category == "length_limit" else 10})
++    return result
++
++
++class LogiQATests(unittest.TestCase):
++    def test_scope(self):
++        cells = list(reg.registered())
++        self.assertEqual(len(cells), 20)
++        self.assertEqual(len({c.train_dir for c in cells}), 20)
++        self.assertEqual({(c.arm, c.rate, c.seed) for c in cells if c.family == "llama3"},
++                         {(a, r, s) for a in ("L", "P", "R") for r in (3e-6, 1e-5, 3e-5) for s in (17, 29)})
++        self.assertEqual({(c.arm, c.rate, c.seed) for c in cells if c.family == "qwen"},
++                         {("E4", 1e-5, 17), ("E8", 1e-5, 17)})
++        for args in (("S4", 3e-6, 17), ("L", 1e-6, 17), ("E4", 1e-5, 29), ("E8", 3e-5, 17), ("P", 1e-5, 42)):
++            with self.assertRaises(ValueError):
++                reg.Cell(*args)
++
++    def test_route_and_recipe(self):
++        for c in reg.registered():
++            self.assertEqual(replace(c, device=0).check(), dict(c.check(), physical_index=0))
++            self.assertEqual(c.check()["config"]["cutoff_len"], 4352)
++            self.assertEqual(c.check()["config"]["template"], c.family)
++            self.assertEqual(c.check()["config"]["model_name_or_path"], b3.MODELS[c.family])
++            self.assertIn("--addendum8", cell_args(c))
++            if c.family == "qwen":
++                self.assertEqual(set(c.check()["actual_differences"]), {"num_train_epochs"})
++            else:
++                self.assertEqual(c.check()["dose"], b3.grid_dose(b3.ARMS[c.arm][0]))
++
++    def test_reject_wrong_family_and_legacy_entry(self):
++        for c in (reg.Cell("L", 1e-5, 17), reg.Cell("E4", 1e-5, 17)):
++            args = cell_args(c)
++            other = "qwen" if c.family == "llama3" else "llama3"
++            with patch("sys.argv", ["main", "check", other, *args]), self.assertRaises(ValueError):
++                b3.main()
++            with patch("sys.argv", ["main", "check", c.family, *args[1:]]), contextlib.redirect_stderr(io.StringIO()):
++                with self.assertRaises(SystemExit):
++                    b3.main()
++
++    def test_screen_exception_is_l2_only(self):
++        with patch.object(b3, "read", return_value={}), patch.object(b3, "read_examples", side_effect=LookupError):
++            with self.assertRaises(ValueError):
++                b3.full_sft(Path("."), "llama3", "L")
++            with self.assertRaises(ValueError):
++                b3.full_sft(Path("."), "qwen", "E4", reg.Cell("E4", 1e-5, 17))
++            with patch.object(b3, "execution_commit", return_value="f"*40), self.assertRaises(LookupError):
++                b3.full_sft(Path("."), "llama3", "L", reg.Cell("L", 1e-5, 17))
++
++    def test_gate_uses_valid_finished_only(self):
++        g = reg.gate(sample())
++        self.assertTrue(g["continue"])
++        self.assertEqual(g["strict_correct"], 472)
++        self.assertEqual(g["valid_letters"]["A"], 558)
++        self.assertTrue(reg.gate(sample(valid=1235, peak=555))["continue"])
++        self.assertTrue(reg.gate(sample(finished=1258, valid=1240))["continue"])
++        for kwargs in ({"correct": 471}, {"peak": 559}, {"finished": 1257}, {"valid": 1234, "peak": 555},
++                       {"finished": 0, "valid": 0}):
++            self.assertFalse(reg.gate(sample(**kwargs))["continue"])
++        with self.assertRaises(ValueError):
++            reg.gate(sample()[:-1])
++
++    def test_failed_gate_and_exempt_e2(self):
++        with patch.object(reg, "completed", return_value=None), patch.object(b3, "choice_rows", return_value=sample(0, 0)):
++            for c in reg.registered():
++                if c.block in ("l2_1", "e2_logiqa"):
++                    reg.trigger(c, Path("."), "f"*40)
++                else:
++                    with self.assertRaises(ValueError):
++                        reg.trigger(c, Path("."), "f"*40)
++
++    def test_l2_4_selection(self):
++        self.assertEqual(reg.second_rate({3e-6: 1, 1e-5: 4, 3e-5: 4}), 1e-5)
++        self.assertEqual(reg.second_rate({3e-6: 4, 1e-5: 4, 3e-5: 4}), 3e-6)
++        for bad in ({1e-5: 1}, {3e-6: 0, 1e-5: 0, 3e-5: 1573}):
++            with self.assertRaises(ValueError):
++                reg.second_rate(bad)
++        d = {("P", 17, r): {"scores": {"strict_correct": 500}} for r in reg.RATES}
++        with self.assertRaises(ValueError):
++            analysis.rate_choices({**d, ("P", 29, 1e-5): {}})
++
++    def test_no_unfinished_credit_or_extra_fields(self):
++        rows = sample(0, 0)
++        for row in rows:
++            row["strict_prediction"] = row["gold"]
++        def payload():
++            return b"\n".join(json.dumps(x).encode() for x in rows)
++        stats = analysis.old.b3.checked_rows(payload())[0]
++        self.assertEqual((stats["strict_correct"], stats["tolerant_correct"]), (0, 0))
++        self.assertIsNone(stats["strict_accuracy_pct_among_finished"])
++        rows[0]["text"] = "forbidden"
++        with self.assertRaises(ValueError):
++            analysis.old.b3.checked_rows(payload())
++
++    def test_failed_gate_leaves_six_unadjudicated(self):
++        d = {k: v for k, v in analysis.old.baseline().items() if k in (("L", 17, 1e-5), ("P", 17, 1e-5))}
++        d["P", 17, 1e-5]["gate"] = reg.gate(sample(correct=471))
++        result = analysis.l2(d)
++        self.assertEqual(result["predictions"], {"L2-0": False})
++        self.assertEqual(len(result["not_adjudicated"]), 6)
++        with self.assertRaises(ValueError):
++            analysis.l2({**d, ("P", 17, 3e-6): d["P", 17, 1e-5]})

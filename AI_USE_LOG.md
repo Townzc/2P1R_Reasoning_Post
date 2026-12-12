@@ -5444,3 +5444,7 @@ Codex executed 73 reviewed fits on two A800s and released greedy evidence for ea
 ## Amendment 11 Addendum 8, packet A, 2026-12-12 PST
 
 Codex implemented the restricted M2 and numeric E2 grids, paired analyses and prediction decisions. Both device arguments gave identical check outputs for all 26 runs. The 139 CPU tests passed and replay of 24 released MATH endpoints reproduced both M1 comparison tables. [Review A](reports/p012_20261111/amendment11_addendum8_review_a_v1/README.md)
+
+## Amendment 11 Addendum 8, packet B, 2026-12-12 PST
+
+Codex implemented the Llama LogiQA gate, conditional rate selection, two Qwen epoch controls and restricted public evidence checks. The 148 CPU tests passed. Both tokenizers fit the existing cutoff, all seven B3 export streams matched and the B4-4 analysis reproduced from 20 endpoints. [Review B](reports/p012_20261111/amendment11_addendum8_review_b_v1/README.md)

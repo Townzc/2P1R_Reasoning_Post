@@ -30,8 +30,8 @@ def checked_rows(raw):
     scores, outcomes = evaluate(rows)
     ended = {r["id"] for r in rows if r["recognition_category"] != "length_limit"}
     total_tokens = sum(r["output_tokens"] for r in rows)
-    scores.update(strict_accuracy_pct_among_finished=100 * scores["strict_correct"] / len(ended),
-                  tolerant_accuracy_pct_among_finished=100 * scores["tolerant_correct"] / len(ended),
+    scores.update(strict_accuracy_pct_among_finished=100 * scores["strict_correct"] / len(ended) if ended else None,
+                  tolerant_accuracy_pct_among_finished=100 * scores["tolerant_correct"] / len(ended) if ended else None,
                   mean_output_tokens=total_tokens / len(rows), total_output_tokens=total_tokens)
     return scores, outcomes, ended, [(row["id"], row["gold"]) for row in rows]
 

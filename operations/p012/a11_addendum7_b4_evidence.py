@@ -11,7 +11,7 @@ from operations.p012.a11_b3_output_tokens import attach
 
 
 def public_choices(private, c):
-    rows = b3.choice_rows(private, "qwen", c.arm, "test", c)
+    rows = b3.choice_rows(private, getattr(c, "family", "qwen"), c.arm, "test", c)
     complete = b3.read(c.result_dir / "COMPLETE.json")
     label = b3.pilot_scorer()
     if [r["id"] for r in rows] != [f"logiqa/test/{i:05d}" for i in range(1572)]:
@@ -55,8 +55,8 @@ def export(private, c, science):
                 or timer["hardware"].split(",")[0] != DEVICES[c.device]):
             raise ValueError("B4 timing receipt differs")
         times[role] = {k: timer[k] for k in ("wall_seconds", "peak_gpu_memory_MiB_sampled", "samples")}
-    meta = {**c.binding, "science_commit": science, "model": b3.MODELS["qwen"],
-            "revision": b3.model_spec("qwen")["revision"], "gpu_uuid": DEVICES[c.device],
+    meta = {**c.binding, "science_commit": science, "model": b3.MODELS[c.family],
+            "revision": b3.model_spec(c.family)["revision"], "gpu_uuid": DEVICES[c.device],
             "training_file_sha256": c.check()["data"]["sha256"], "training_manifest_sha256": sha256_file(run / "MANIFEST.json"),
             "checkpoint_manifest_sha256": proof["checkpoint_manifest_sha256"], "training_steps": steps,
             "private_raw_sha256": proof["raw_sha256"], "private_labels_sha256": proof["labels_sha256"],

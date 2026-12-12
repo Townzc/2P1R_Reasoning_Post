@@ -32,6 +32,10 @@ class Cell:
             raise ValueError("Unregistered B4 cell")
 
     @property
+    def family(self):
+        return "qwen"
+
+    @property
     def block(self):
         if self.seed == 29:
             return "b4_4"
@@ -92,7 +96,7 @@ class Cell:
         if (manifest["config"] != cfg or manifest["effective_config"] != effective
                 or manifest["run_id"] != self.train_dir.name or manifest["code_commit"] != science
                 or manifest["dataset"]["sha256"] != row["data"]["sha256"] or manifest["dose"] != row["dose"]
-                or manifest["length_report"] != row["data"]["length_report"] or manifest["model"] != b3.model_spec("qwen")
+                or manifest["length_report"] != row["data"]["length_report"] or manifest["model"] != b3.model_spec(self.family)
                 or sha256_file(self.train_dir / "inputs/examples.jsonl") != row["data"]["sha256"]):
             raise ValueError("B4 checkpoint recipe, data, dose or identity differs")
 
@@ -149,9 +153,13 @@ def trigger(cell, private, science):
 
 
 def dispatch(args):
-    if args.family != "qwen" or args.mode != "test" or args.phase not in {"check", "train", "infer", "worker"}:
-        raise ValueError("B4 is restricted to Qwen test-set greedy evaluation")
-    c = Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
+    factory, admission = Cell, trigger
+    if getattr(args, "addendum8", False):
+        from . import a11_l2
+        factory, admission = a11_l2.Cell, a11_l2.trigger
+    c = factory(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
+    if args.family != c.family or args.mode != "test" or args.phase not in {"check", "train", "infer", "worker"}:
+        raise ValueError("Unregistered LogiQA student, phase or evaluation")
     if args.phase == "check":
         print(json.dumps(c.check()))
         return
@@ -159,12 +167,12 @@ def dispatch(args):
     from operations.p012.a11_gpu_exec import checkout
     science = checkout(Path.cwd(), "P012_CODE_COMMIT")
     verify_device(c.device)
-    trigger(c, args.private, science)
+    admission(c, args.private, science)
     if args.phase == "worker":
         if os.environ.get("CUDA_VISIBLE_DEVICES") != str(c.device):
             raise ValueError("Evaluation worker sees the wrong device")
         c.verify_training(science)
-        b3.generate(args.private, "qwen", c.arm, "test", c)
+        b3.generate(args.private, c.family, c.arm, "test", c)
         return
     if args.phase == "train":
         if os.environ.get("P012_B4_ADAPTER") != ADAPTER:
@@ -173,8 +181,8 @@ def dispatch(args):
             first = replace(c, attempt=1).train_dir
             if not first.is_dir() or (first / "STATUS.json").exists() and b3.read(first / "STATUS.json")["success"]:
                 raise ValueError("No unsuccessful first training attempt")
-        check_space("qwen_instruct", ROOT / "training", ROOT / "runs")
-        b3.full_sft(args.private, "qwen", c.arm, c)
+        check_space("qwen_instruct" if c.family == "qwen" else "llama_instruct", ROOT / "training", ROOT / "runs")
+        b3.full_sft(args.private, c.family, c.arm, c)
         c.verify_training(science)
     else:
         if os.environ.get("P012_TRANSPORT_COMMIT") != science:

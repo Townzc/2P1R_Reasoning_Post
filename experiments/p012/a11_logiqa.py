@@ -314,22 +314,30 @@ def extension(private, family):
 
 
 def full_sft(private, family, arm, b4=None):
-    dest = private / f"b3_addendum3_{family}"
-    decision = read(dest / "SCREEN.json")
-    if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
-        raise ValueError("B3 training requires a passing Qwen Addendum 3 receipt")
-    if decision != screen(private, family) or any(
-        sha256_file(dest / (mode + ".jsonl")) != evidence["choices_sha256"]
-        for mode, evidence in decision["evidence"].items()
-    ):
-        raise ValueError("Corrected B3 receipt differs from its bound inference evidence")
+    from .a11_l2 import Cell as Addendum8Cell
+    add8 = type(b4) is Addendum8Cell
+    if add8 and (b4.family, b4.arm) != (family, arm):
+        raise ValueError("Mismatched Addendum 8 student or arm")
+    if add8 and family == "llama3":
+        from .a11_l2 import trigger
+        trigger(b4, private, execution_commit())
+    else:
+        dest = private / f"b3_addendum3_{family}"
+        decision = read(dest / "SCREEN.json")
+        if family != "qwen" or decision.get("rule") != SCREEN_RULE or decision.get("passed") is not True:
+            raise ValueError("B3 training requires a passing Qwen Addendum 3 receipt")
+        if decision != screen(private, family) or any(
+            sha256_file(dest / (mode + ".jsonl")) != evidence["choices_sha256"]
+            for mode, evidence in decision["evidence"].items()
+        ):
+            raise ValueError("Corrected B3 receipt differs from its bound inference evidence")
     if arm in ("S2", "S4"):
         receipt = read(private / f"extension_{family}.json")
         hashes = {a: sha256_file(result_dir(family, a, "test") / "labels.jsonl") for a in ("P", "L")}
         if (receipt["model"] != MODELS[family] or receipt["labels_sha256"] != hashes or receipt["passed"] is not True
                 or receipt["contrast"]["delta_pp"] < 3 or not receipt["contrast"]["ci_excludes_zero"]):
             raise ValueError("P minus L did not pass the extension rule")
-    cell, name = ARMS[arm]
+    cell, name = b4.shape if add8 else ARMS[arm]
     model = model_spec(family)
     data, rows = read_examples(private, name)
     size = full_lengths(rows, template_tokenizer(checked_snapshot(family), family))
@@ -355,17 +363,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("check", "infer", "worker", "screen", "extension", "train"))
     parser.add_argument("family", choices=MODELS)
-    parser.add_argument("--arm", choices=("base", *ARMS), default="base")
+    parser.add_argument("--arm", choices=("base", *ARMS, "E4", "E8"), default="base")
     parser.add_argument("--mode", choices=("test", "pilot"), default="test")
     parser.add_argument("--private", type=Path, required=True)
     parser.add_argument("--assets", type=Path, required=True)
-    parser.add_argument("--learning-rate", type=float, choices=(1e-6, 3e-6, 3e-5))
+    parser.add_argument("--learning-rate", type=float, choices=(1e-6, 3e-6, 1e-5, 3e-5))
+    parser.add_argument("--addendum8", action="store_true")
     parser.add_argument("--training-seed", type=int, choices=(17, 29), default=17)
     parser.add_argument("--device", type=int, choices=(0, 1))
     parser.add_argument("--attempt", type=int, choices=(1, 2), default=1)
     parser.add_argument("--eval-attempt", type=int, choices=(1, 2), default=1)
     a = parser.parse_args()
     os.umask(0o077)
+    if a.addendum8 and a.learning_rate is None:
+        parser.error("Addendum 8 requires a registered rate")
+    if not a.addendum8 and (a.arm in ("E4", "E8") or a.learning_rate == 1e-5):
+        parser.error("Use the explicit Addendum 8 route")
     if a.learning_rate is not None:
         from .a11_b4 import dispatch
         return dispatch(a)

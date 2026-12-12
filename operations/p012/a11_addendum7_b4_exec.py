@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from experiments.p012 import a11_b4 as b4, a11_logiqa as b3, local_b0
+from experiments.p012 import a11_b4 as b4, a11_l2 as l2, a11_logiqa as b3, local_b0
 from experiments.p012.evaluation import sha256_file
 from operations.p012 import a11_b3_adam_transport as adam
 from operations.p012.a11_addendum7_exec import TRANSPORT, TRANSPORT_SHA, verify_device
@@ -55,7 +55,7 @@ def adapter(c, science):
 
     local_b0.launch = launch
     try:
-        sys.argv = [b3.__file__, "train", "qwen", *cell_args(c)]
+        sys.argv = [b3.__file__, "train", c.family, *cell_args(c)]
         b3.main()
     finally:
         local_b0.launch = original
@@ -90,7 +90,8 @@ def worker(c, science, uuid):
 
 
 def cell_args(c):
-    return ["--arm", c.arm, "--learning-rate", str(c.rate), "--training-seed", str(c.seed),
+    prefix = ["--addendum8"] if isinstance(c, l2.Cell) else []
+    return prefix + ["--arm", c.arm, "--learning-rate", str(c.rate), "--training-seed", str(c.seed),
             "--device", str(c.device), "--attempt", str(c.attempt), "--eval-attempt", str(c.eval_attempt),
             "--private", str(local_b0.ROOT / "private"), "--assets", str(local_b0.ROOT / "assets")]
 
@@ -98,6 +99,7 @@ def cell_args(c):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("phase", choices=("check", "train", "greedy", "worker"))
+    p.add_argument("--addendum8", action="store_true")
     p.add_argument("--arm", required=True)
     p.add_argument("--training-seed", type=int, required=True)
     p.add_argument("--learning-rate", type=float, required=True)
@@ -107,23 +109,25 @@ def main():
     p.add_argument("--private", type=Path, choices=(local_b0.ROOT / "private",))
     p.add_argument("--assets", type=Path, choices=(local_b0.ROOT / "assets",))
     args = p.parse_args()
-    c = b4.Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
+    registry = l2 if args.addendum8 else b4
+    c = registry.Cell(args.arm, args.learning_rate, args.training_seed, args.device, args.attempt, args.eval_attempt)
     os.umask(0o077)
     if sha256_file(adam.SCRIPT) != b4.ADAPTER or sha256_file(TRANSPORT) != TRANSPORT_SHA:
         raise ValueError("B3 training or generation transport changed")
     if args.phase == "check":
-        sys.argv = [b3.__file__, "check", "qwen", *cell_args(c)]
+        sys.argv = [b3.__file__, "check", c.family, *cell_args(c)]
         return b3.main()
     science = checkout(Path.cwd(), "P012_CODE_COMMIT")
     uuid = verify_device(c.device)
     if args.phase == "worker":
         return worker(c, science, uuid)
-    b4.trigger(c, local_b0.ROOT / "private", science)
+    registry.trigger(c, local_b0.ROOT / "private", science)
     record = {**c.binding, "git_head": science, "expected_gpu_uuid": uuid, "phase": args.phase,
               "entry_sha256": sha256_file(Path(__file__)), "attempt": c.attempt, "eval_attempt": c.eval_attempt,
               "generation_transport_sha256": TRANSPORT_SHA if args.phase == "greedy" else None}
     if args.phase == "train":
-        record["storage"] = b4.check_space("qwen_instruct", c.train_dir.parent, c.result_dir.parent)
+        student = "qwen_instruct" if c.family == "qwen" else "llama_instruct"
+        record["storage"] = b4.check_space(student, c.train_dir.parent, c.result_dir.parent)
         record.update(host_ram=ram(), adam_adapter_sha256=b4.ADAPTER, parity=probe(uuid))
     dest = local_b0.ROOT / "routes" / f"{c.train_dir.name[4:]}_{args.phase}_v{c.eval_attempt}.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -132,7 +136,7 @@ def main():
     if args.phase == "train":
         return adapter(c, science)
     os.environ["P012_TRANSPORT_COMMIT"] = science
-    cmd = [sys.executable, str(TRANSPORT), "a11_logiqa", "infer", "qwen", *cell_args(c)]
+    cmd = [sys.executable, str(TRANSPORT), "a11_logiqa", "infer", c.family, *cell_args(c)]
     return subprocess.run(cmd).returncode
 
 
