@@ -23,3 +23,15 @@ The [script](recount.py) checks the evidence index, each exported file, checkpoi
 On the host, the approved exporter separately reconstructed the LogiQA choice file from the original responses after weight retirement. All seven retained B3 raw-response hashes matched [the previous replay](../../amendment11_addendum7_review_b_v1/B3_EXPORT_REPLAY.json). The 30 permanent Addendum 6 entries, including 13 V1 names, and the eight earlier retirements matched their manifest and shard records.
 
 [Packet A checkout](a-checkout.json) · [Packet B checkout](b-checkout.json) · [Packet A CPU checks](native-a.json) · [Packet B CPU checks](native-b.json) · [Device probes](GPU_PROBES.json)
+
+## Verify the learning-rate comparisons
+
+The [independent table checker](check_tables.py) reconstructs odd and even fold choices, ties, per-seed point estimates, held-out and full-test differences, fixed-rate comparisons and interval decisions from public labels. For each contrast it recomputes the 10,000 question draws, checks their SHA-256 digest and interpolates the two percentile bounds. It also checks the registered formula targets, M1 upper-rate triggers, B4 second-seed choices and final prediction decisions. It reads the official analysis as a comparison target. It imports no training or analysis modules and writes no results.
+
+From the repository root with NumPy 2.5.4, pass the names of completed blocks. Omit the names after all eight reports have been published. For example, after H5 is complete run
+
+```sh
+python3 reports/p012_20261111/amendment11_addendum7_results_v1/verification/check_tables.py h5
+```
+
+Valid names are `h5`, `f1`, `t2`, `m1`, `b4_1`, `b4_2`, `b4_3` and `b4_4`. The first three B4 reports are cumulative snapshots. Only the last contributes to the final prediction count. The registered analysis remains the source for all block results.
