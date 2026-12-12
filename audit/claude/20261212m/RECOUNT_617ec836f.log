@@ -1,0 +1,21 @@
+endpoints published: 9 numeric, 2 LogiQA; newly checked this run: 0
+issues: none | index protocol: ok | across cells: none
+first-step loss groups (same student, file, seed): 3 with more than one cell, all equal within each group: True
+MATH re-scored with my extraction and math-verify 0.8.0: 45000 greedy responses, 0 differ []
+
+M2
+  llama_instruct    math  ( 512,1, 2) lr 1e-06   s29  greedy 27.54% (1377)  capped 877  first loss 0.7145  final 0.427  peak 72211 MiB  card 0  commit 39337ea2  train  147s eval  522s  21:24-21:36  retired: yes (14s after release commit)
+  llama_instruct    math  ( 512,1,16) lr 1e-06   s29  greedy 21.82% (1091)  capped 177  first loss 0.7145  final 0.017  peak 72211 MiB  card 0  commit 39337ea2  train  583s eval  250s  22:13-22:28  retired: yes (13s after release commit)
+  llama_instruct    math  ( 512,8, 2) lr 1e-06   s29  greedy 31.96% (1598)  capped 685  first loss 0.6092  final 0.371  peak 76691 MiB  card 0  commit 39337ea2  train  562s eval  418s  21:55-22:12  retired: yes (15s after release commit)
+  llama_instruct    math  (4096,1, 2) lr 1e-06   s29  greedy 31.90% (1595)  capped 715  first loss 0.5373  final 0.384  peak 66793 MiB  card 0  commit 39337ea2  train  572s eval  429s  21:37-21:54  retired: yes (12s after release commit)
+  llama_instruct    math  ( 512,1, 2) lr 3e-06   s29  greedy 31.16% (1558)  capped 615  first loss 0.7145  final 0.335  peak 72211 MiB  card 0  commit 39337ea2  train  125s eval  370s  20:25-20:34  retired: yes (11s after release commit)
+  llama_instruct    math  ( 512,1,16) lr 3e-06   s29  greedy 24.18% (1209)  capped 146  first loss 0.7145  final 0.000  peak 72211 MiB  card 0  commit 39337ea2  train  568s eval  230s  21:09-21:23  retired: yes (12s after release commit)
+  llama_instruct    math  ( 512,8, 2) lr 3e-06   s29  greedy 31.50% (1575)  capped 541  first loss 0.6092  final 0.304  peak 76691 MiB  card 0  commit 39337ea2  train  575s eval  346s  20:52-21:08  retired: yes (13s after release commit)
+  llama_instruct    math  (4096,1, 2) lr 3e-06   s29  greedy 31.98% (1599)  capped 567  first loss 0.5373  final 0.313  peak 76813 MiB  card 0  commit 39337ea2  train  591s eval  358s  20:34-20:51  retired: yes (13s after release commit)
+  qwen_instruct     math  ( 512,1,16) lr 1e-06   s29  greedy 39.62% (1981)  capped 175  first loss 0.6097  final 0.155  peak 74889 MiB  card 1  commit 39337ea2  train  787s eval  232s  20:25-20:43  retired: yes (13s after release commit)
+
+LogiQA (strict)
+  l2_llama3 L  lr 1e-05 s17 [l2_1]  strict 35.69% (561)  tolerant 561  at limit 38  first loss 1.3302  final 0.810  card 1  commit 12deec33  train 10 min eval 2 min  20:43-20:56  retired: yes (9s after release commit)
+      continuation conditions on this cell: finished 97.58% (>=80), valid box among finished 98.76% (>=95), strict 35.69% (>=30), most frequent letter D 32.61% (<=45) -> all four hold   letters {'A': 339, 'B': 320, 'D': 494, 'C': 362}
+  l2_llama3 P  lr 1e-05 s17 [l2_1]  strict 38.74% (609)  tolerant 609  at limit 18  first loss 1.4303  final 0.730  card 1  commit 12deec33  train 80 min eval 2 min  20:56-22:20  retired: yes (10s after release commit)
+      continuation conditions on this cell: finished 98.85% (>=80), valid box among finished 100.00% (>=95), strict 38.74% (>=30), most frequent letter D 35.46% (<=45) -> all four hold   letters {'B': 310, 'D': 551, 'A': 331, 'C': 362}
