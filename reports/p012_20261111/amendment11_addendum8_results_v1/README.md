@@ -16,4 +16,12 @@ Each packet runs at its own accepted commit. The [CPU recount](verification/reco
 
 Built with Qwen. Qwen2.5-3B-Instruct is used under the [Qwen Research License Agreement](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/aa8e72537993ba99e69dfaafa59ed015b17504d1/LICENSE) for noncommercial research and evaluation. This release excludes weights and optimizer states.
 
-[Numeric evidence index](INDEX.json)
+## Published analyses
+
+| Completed block | Estimates | Audit |
+| --- | --- | --- |
+| [L2-1 · LogiQA continuation decision](logiqa/l2_1/README.md) | [Analysis](logiqa/l2_1/ANALYSIS.json) | [Reconciliation](logiqa/l2_1/RECONCILIATION.json) |
+
+## Per-cell evidence
+
+[GSM8K and MATH](INDEX.json) · [LogiQA](logiqa/INDEX.json)
