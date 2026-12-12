@@ -21,6 +21,8 @@ def route(phase, a, seed, attempt, eval_attempt, device=0, reg=reg):
         grid.route_device(a, seed, device)
     if a.device != 0 or phase not in {"train", "greedy", "sampled", "check"}:
         raise ValueError("Invalid numeric grid route")
+    if phase == "train" and mode == "untuned":
+        raise ValueError("Untuned models receive greedy evaluation only")
     if phase != "check" and mode == "reuse_b0":
         raise ValueError("B0 endpoints cannot be rerun")
     if phase == "sampled" and not reg.samples(a):

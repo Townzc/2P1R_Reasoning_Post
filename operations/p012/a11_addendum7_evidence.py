@@ -26,7 +26,7 @@ def unpack(a, seed, paths, science, registry=reg):
     correct, spec = registry.validate_greedy(a, seed, path, cfg, raw, science)
     order, values = greedy(path)
     with ZipFile(path) as z:
-        loss = last_losses(z, a.p*a.k*a.e//8)
+        loss = last_losses(z, a.p*a.k*a.e//8) if a.p else None
     if sum(values.values()) != correct or len(order) != len(raw.splitlines()):
         raise ValueError("Greedy totals or question count differ")
     scores = {"greedy": values}

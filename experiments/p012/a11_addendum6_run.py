@@ -51,6 +51,8 @@ def describe(a, seed, private, references, reg=reg):
         if a.group == "e2":
             source_dose = grid.grid_dose(grid.SHAPES[512, 1, 2])
             permitted.add("num_train_epochs")
+        if a.group == "s5":
+            permitted.update(("model_name_or_path", "model_revision"))
         if (set(old) != set(recipe) or file["sha256"] != t["dataset"]["sha256"] or
                 any(source_dose[k] != t["dose"][k] for k in ("parents", "paths_per_parent", "epochs", "expected_updates"))):
             raise ValueError("Dose, data, or training keys differ from reference")
@@ -132,5 +134,9 @@ def dispatch(a, args, reg=reg):
     if a.p and mode != "retained_h1_h2" and spec["training_run_id"] != f"a11_{reg.key(a, args.seed)}_v{args.attempt}":
         raise ValueError("Scored greedy archive names a different training attempt")
     work = root / "runs" / f"a11_{reg.key(a, args.seed)}_v{args.attempt}_sampled_v{args.eval_attempt}"
-    v1.evaluate(work, a.name, v1.sampled_config(spec, raw), spec, raw, git, grid.launch, grid.write_evidence)
+    launcher = grid.launch
+    if a.group == "s5":
+        training = root / "training" / spec["training_run_id"]
+        launcher = reg.s5.sample_launcher(device, training, packet.parent, launcher)
+    v1.evaluate(work, a.name, v1.sampled_config(spec, raw), spec, raw, git, launcher, grid.write_evidence)
     return True

@@ -82,6 +82,8 @@ def check(a, private):
         if train["dose"]["expected_updates"] != a.p * a.k * a.e // 8:
             raise ValueError("Wrong step count")
         allowed = {"learning_rate", "seed", "data_seed"} if a.group == "m2" else {"learning_rate", "num_train_epochs"}
+        if a.group == "s5":
+            allowed = {"model_name_or_path", "model_revision", "learning_rate"}
         if set(train["actual_differences"]) - allowed:
             raise ValueError("Unregistered change to recipe")
     return row
@@ -105,6 +107,6 @@ if __name__ == "__main__":
     parser.add_argument("--native", action="store_true")
     args = parser.parse_args()
     if args.native:
-        print(json.dumps(native_files(args.private, grid.MODEL_IDS), indent=2))
+        print(json.dumps(native_files(args.private, ("qwen_instruct", "llama_instruct", "llama_base")), indent=2))
     else:
         packet_a(args.private)

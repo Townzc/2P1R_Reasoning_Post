@@ -29,6 +29,7 @@ from .training_config import CONFIG_CELLS, grid_dose, training_config
 REPORT = Path("reports/p012_20261111")
 REVIEW = REPORT / "amendment11_grid_review_v1"
 MODEL_IDS = {
+    **add8.s5.REPOS,
     "qwen_instruct": "Qwen/Qwen2.5-1.5B-Instruct",
     "llama_instruct": "meta-llama/Llama-3.2-1B-Instruct",
     "llama_base": "meta-llama/Llama-3.2-1B",
@@ -155,6 +156,8 @@ def dataspec(a, private, d0_sha):
 def model_spec(a):
     repo = MODEL_IDS[a.model]
     spec = read(REPORT / "c1" / (repo.replace("/", "__") + "_FILES.json"))
+    if a.model in add8.s5.REPOS and (spec["repo"], spec["revision"]) != (repo, add8.s5.REVISIONS[a.model]):
+        raise ValueError("S5 model or revision differs")
     return {"repo": repo, "revision": spec["revision"], "family": a.family, "files": spec["files"]}
 
 
@@ -340,7 +343,8 @@ def train_arm(a, args, run, git_info):
 
 def eval_request(a, run, reference_root):
     specs = read(REVIEW / "EVALUATION_SOURCES.json")
-    ref = specs[a.model + "_" + a.task]
+    source_model = "qwen_instruct" if a.group == "s5" else a.model
+    ref = specs[source_model + "_" + a.task]
     archive = checked(reference_root / ref["path"], ref["sha256"])
     with zipfile.ZipFile(archive) as z:
         ev = json.loads(z.read("evaluation/REQUEST.json"))

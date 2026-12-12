@@ -5448,3 +5448,7 @@ Codex implemented the restricted M2 and numeric E2 grids, paired analyses and pr
 ## Amendment 11 Addendum 8, packet B, 2026-12-12 PST
 
 Codex implemented the Llama LogiQA gate, conditional rate selection, two Qwen epoch controls and restricted public evidence checks. The 148 CPU tests passed. Both tokenizers fit the existing cutoff, all seven B3 export streams matched and the B4-4 analysis reproduced from 20 endpoints. [Review B](reports/p012_20261111/amendment11_addendum8_review_b_v1/README.md)
+
+## Amendment 11 Addendum 8, packet C, 2026-12-12 PST
+
+Codex checked the 22 files in two anonymous Qwen downloads against the pinned upstream identities, recorded the licenses and verified offline tokenizer loading in both environments. The 155 CPU tests passed. All 30 S5 candidates have identical check payloads on both routes, including 28 sampled configurations matching V1 and H5. The H5 Qwen analysis and the A and B preflight payloads reproduced. [Review C](reports/p012_20261111/amendment11_addendum8_review_c_v1/README.md)
