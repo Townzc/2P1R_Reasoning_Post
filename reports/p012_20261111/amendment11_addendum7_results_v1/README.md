@@ -13,3 +13,18 @@ The [numeric evidence index](INDEX.json) links to each evaluated checkpoint. Eac
 Each `RETIREMENT.json` records the public evidence commit, independent Git tree and SHA-256 checks on the host, and UTC times for each removed weight shard. Other checkpoints remain protected. The LogiQA release uses a separate index and the B3 choice-only schema. Its private input and raw response text stay on the host.
 
 All blocks are exploratory. The final decisions will use the frozen comparisons in revision 1 of Addendum 7.
+
+## Two-card generation checks
+
+Packet B runs on `ac69f89b9192043998736c4c16b0ef2594337c6e` under acceptance `88c5eed75457ba01ad87b4d42e1f3002de35cf32`. Both devices returned the same UUID from CUDA and NVML. Each worker saw exactly one card. [Packet B](../amendment11_addendum7_review_b_v1/README.md) · [Timestamped probe outputs](verification/GPU_PROBES.json)
+
+| Probe | CUDA UUID | NVML UUID |
+| --- | --- | --- |
+| `--probe 0` | `GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb` | `GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb` |
+| `--probe 1` | `GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08` | `GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08` |
+
+The standalone check on card 1 preceded its first B4 training. Card 0 completed its first F1 evaluations under Packet A before the Packet B verdict arrived. Both F1 workers ran the identical `bind_numeric_device` check before generation. The standalone check on card 0 followed F1 and preceded the first H5 evaluation and all Packet B evaluations.
+
+## First F1 endpoint
+
+Greedy scoring found 724 of 1,319 correct (54.89%). The frozen eight-draw sample yielded 49.05% across 10,552 responses. The formula predicted 55.22%, an observed error of −0.33 percentage points. The registered six-cell comparisons follow completion of F1.
