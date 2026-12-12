@@ -1,0 +1,237 @@
+{
+  "cell": "f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06_s17",
+  "training_run_id": "a11_f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06_s17_v1",
+  "launch": {
+    "target_commit": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+    "packet": "a",
+    "verdict": "accepted",
+    "audit_path": "audit/claude/20261211b/VERDICT_ADDENDUM7_A.json",
+    "audit_commit": "4cf96117053386c758af6f17e6e19839e8ddd690",
+    "conditions_sha256": "ef6005510784e5ae2751b9d76df8650f0712a979320428fae456d12ce630c43e"
+  },
+  "science_commit": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+  "check_sha256": "6cf0fe714b0b7e5dcf61f2995a1f895b622f0a12a1502d5396fc8a1f94080bba",
+  "attempt": 1,
+  "started_utc": "2026-12-12T10:48:56.870524+00:00",
+  "completed_utc": "2026-12-12T11:00:02.993581+00:00",
+  "phase_records": {
+    "check": {
+      "phase": "check",
+      "science": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+      "started_utc": "2026-12-12T10:48:56.993157+00:00",
+      "completed_utc": "2026-12-12T10:48:57.200892+00:00",
+      "device": 0,
+      "gpu_uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "attempt": 1,
+      "eval_attempt": 1,
+      "returncode": 0,
+      "name": "a11_f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06_s17_v1",
+      "check_sha256": "6cf0fe714b0b7e5dcf61f2995a1f895b622f0a12a1502d5396fc8a1f94080bba"
+    },
+    "train": {
+      "phase": "train",
+      "science": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+      "started_utc": "2026-12-12T10:48:57.201484+00:00",
+      "completed_utc": "2026-12-12T10:54:51.050401+00:00",
+      "device": 0,
+      "gpu_uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "attempt": 1,
+      "eval_attempt": 1,
+      "returncode": 0,
+      "name": "a11_f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06_s17_v1",
+      "route_sha256": "1d26a398c96cbf01e8ba190f718805df9ac487ba426a58760a0170824a688a86",
+      "first_loss": 0.6648,
+      "smoke": {
+        "observed": 0.6648,
+        "reference_losses": {
+          "a11_e1_llama_instruct_gsm8k_p2048_k1_e4_s17_v1": 0.6648,
+          "a11_t1_llama_instruct_gsm8k_p2048_k1_e4_lr3em06_s17_v1": 0.6648
+        },
+        "tolerance": 0.0002,
+        "max_abs_difference": 0.0,
+        "pass": true
+      },
+      "seed": 17,
+      "model": "meta-llama/Llama-3.2-1B-Instruct",
+      "data_sha256": "7414d474563fca7e8b431d07219e4f5f8a2e6895d1c5a1c1363e9f15d1c3b9ed",
+      "training_steps": 512,
+      "checkpoint_manifest_sha256": "1d0f02d4404e28cc0de2db24c5789a86ad06e2c2097b9c82eed224f9ac8d90f0",
+      "training_manifest_sha256": "87c220ead144831e1ceead72128984238f7c94a797c9654a524e37a8fd935067",
+      "storage": {
+        "training_free_bytes": 46042705920,
+        "training_required_bytes": 5905580032,
+        "evaluation_free_bytes": 137343631360,
+        "evaluation_required_bytes": 2147483648
+      }
+    },
+    "greedy": {
+      "phase": "greedy",
+      "science": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+      "started_utc": "2026-12-12T10:54:51.073552+00:00",
+      "completed_utc": "2026-12-12T10:55:58.647420+00:00",
+      "device": 0,
+      "gpu_uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "attempt": 1,
+      "eval_attempt": 1,
+      "returncode": 0,
+      "name": "a11_f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06_s17_v1",
+      "route_sha256": "023706d58228845d387ea29c6fdaf221dcd2f51d16713c7f8fea2786168f7399",
+      "archive_sha256": "4948fec1b67296ce38029155acb02e8051b641c21a0a7342a46b703740053cea"
+    },
+    "sampled": {
+      "phase": "sampled",
+      "science": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+      "started_utc": "2026-12-12T10:55:58.655159+00:00",
+      "completed_utc": "2026-12-12T11:00:02.971931+00:00",
+      "device": 0,
+      "gpu_uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "attempt": 1,
+      "eval_attempt": 1,
+      "returncode": 0,
+      "name": "a11_f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06_s17_v1",
+      "route_sha256": "89a92113f1f4cc8cec80d2149d09de4af012fa5eaaf7c6368c39f4cb9032d720",
+      "archive_sha256": "4ae9fb749769e1e9ff6f14723e0a78d2273b6e9bca4503cb47a13ede58e2e2ff"
+    }
+  },
+  "routes": {
+    "train": {
+      "arm": "f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06",
+      "attempt": 1,
+      "entry_sha256": "522953f553693e4ab65a05c702f40b39f146387e1290907daf28c42377cf9561",
+      "eval_attempt": 1,
+      "expected_gpu_uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "generation_transport_sha256": null,
+      "git_head": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+      "phase": "train",
+      "physical_index": 0,
+      "seed": 17
+    },
+    "greedy": {
+      "arm": "f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06",
+      "attempt": 1,
+      "entry_sha256": "522953f553693e4ab65a05c702f40b39f146387e1290907daf28c42377cf9561",
+      "eval_attempt": 1,
+      "expected_gpu_uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "generation_transport_sha256": "9df9050d88ada3e4e1c41b5bfe5b9fce0752f3c11cafa30c351804f59c802cdc",
+      "git_head": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+      "phase": "greedy",
+      "physical_index": 0,
+      "seed": 17
+    },
+    "sampled": {
+      "arm": "f1_llama_instruct_gsm8k_p2048_k1_e2_lr3em06",
+      "attempt": 1,
+      "entry_sha256": "522953f553693e4ab65a05c702f40b39f146387e1290907daf28c42377cf9561",
+      "eval_attempt": 1,
+      "expected_gpu_uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "generation_transport_sha256": "9df9050d88ada3e4e1c41b5bfe5b9fce0752f3c11cafa30c351804f59c802cdc",
+      "git_head": "ffc0c32fc8fbe6e51270bd3164952d3b7ff54567",
+      "phase": "sampled",
+      "physical_index": 0,
+      "seed": 17
+    }
+  },
+  "native_bindings": {
+    "greedy": {
+      "native_archive_sha256": "4948fec1b67296ce38029155acb02e8051b641c21a0a7342a46b703740053cea",
+      "released_archive_sha256": "53b930c4fa83b916451b63b8fdffa7eb83b1d2b4aff071fed71ccc9b0249ca09",
+      "unchanged_members": {
+        "evaluation/GPU_MEMORY.csv": "b3e44cd11414efdc3495e6825b36dc07cc8d93dc2d85c80df40e6d187ee04234",
+        "RESULTS.json": "c82a46293083a076c53d2add5efe29f4710ce7236dabfb54a7176dd77af5ef00",
+        "TERMINATION.json": "c47c18df99a3886a8e22f2f177612a7e32af2d849148c4a4468fede639296ade",
+        "evaluation/TIMING.json": "21b5f8d618b712dba7d1d08042c4e83cd3da4dbc2046bbdd63a043fce0f41531",
+        "evaluation/generation/GENERATION_COMPLETE.json": "2f457d865f9ac5e08dcaca146199a0af1a2679984e7a1d4119c1ac8c8e01f94b",
+        "evaluation/generation/raw.jsonl": "493716fd03b28fbb1c1990b69511783638f807b0e8f12ec448a928809e2fab8e",
+        "evaluation/generation/timing.jsonl": "f3da1196a81b096e953f6322ad16355363707b200a2eec1e257f9225bbd81288",
+        "evaluation/inputs.jsonl": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+        "scores/SUMMARY.json": "567c1a3d059076c1b69cdc3f0c9d7ebf931bd888a5e40a12738fc7969b98e135",
+        "scores/judge_inputs.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scores/labels.jsonl": "f2fa4b97f56a58c906e8cad46d5a7946c3d6c39cd5f2711e83625c6ead309505",
+        "training/A11_BINDING.json": "d998409e8e8b1ef5e230a865411cd5cd6f76b084ff40035e1f21c8482e4812b3",
+        "training/CHECKPOINT_FILES.json": "1d0f02d4404e28cc0de2db24c5789a86ad06e2c2097b9c82eed224f9ac8d90f0",
+        "training/GPU_MEMORY.csv": "17ddcb4e71abb5581bff76fb38b391d02cc8549ed3218275624f1db14a2c0791",
+        "training/MANIFEST.json": "87c220ead144831e1ceead72128984238f7c94a797c9654a524e37a8fd935067",
+        "training/STATUS.json": "5b34f8e4a9f1dd9c184f63db8907cb376d79034a2fa553e2f33afa03f3806bc6",
+        "training/TIMING.json": "c6e9b0bf8ddfd1405ad9d66c736374c466162575cde703a1a4ecf6b504bcaea9",
+        "training/checkpoint/all_results.json": "8fab8774b1318808c1beb07099614737f84a9493af4b8560b5c718a0391fd624",
+        "training/checkpoint/train_results.json": "8fab8774b1318808c1beb07099614737f84a9493af4b8560b5c718a0391fd624",
+        "training/checkpoint/trainer_state.json": "15939b721f072f2b9092e4deab8e78fc513fe4e20c4af1785e89dc91b2ddf4de",
+        "training/inputs/dataset_info.json": "6e2a97aa47d4563803fc39248518965d3c34cae141603c5e486b5fab9f22b505",
+        "training/inputs/examples.jsonl": "7414d474563fca7e8b431d07219e4f5f8a2e6895d1c5a1c1363e9f15d1c3b9ed"
+      },
+      "path_normalization_and_rebound_digests": {
+        "evaluation/REQUEST.json": {
+          "native": "f357fdfef0bebc93a7f18a30e94a2bdc1d1d970a7ef7c81a36c2b2855754675f",
+          "public": "da2dad0777b4799e01967307ea0bfe8c1acdcdbccda0370cfb84c3fa2f027f96"
+        },
+        "evaluation/TRANSPORT.json": {
+          "native": "bbc23e05cf59b3faac25d06f1efb52c55a7ffff3754b00fcbf6039fc6702d8c7",
+          "public": "ceb925f52642897f504c3556c2339b342e1b1eddd3caec173c3f2c20d8d85bda"
+        },
+        "evaluation/config.json": {
+          "native": "fc557390294d4c189e7a23c43824ace56334a432221c2b9468c33d6206fe1c43",
+          "public": "8d567492a256de9ec84f8b5dc9c935a1fbfc45b11548aed780d0067d9d5e213a"
+        },
+        "evaluation/generation/MANIFEST.json": {
+          "native": "42edf9172b237c8f3e70a7fc51b165b862f1c2da98a19bf44ad965889bd2c9bf",
+          "public": "0d1236549f4bc2f3359a695ba9d2ac9978544fed3804e6c5954c81d486f8b08f"
+        },
+        "scores/MANIFEST.json": {
+          "native": "0aa66c1440dacf8ed2ea80bfbbbe5ff3e9904f109c4e6ae5d049383581aa98c4",
+          "public": "cbee5a9882775398b8415cbdabcaab56f57f06dfc5a4f756c815bbcfac6c7da3"
+        }
+      },
+      "retained_on_host": {
+        "evaluation/generation.log": "1c5dae6a8f8af0e4c1852f9a5dadfac487c27c82172b0cf58e1450310ec494cc",
+        "training/config.yaml": "5c692925fbdb89501d6d512694f515cf26fa70cdfd78c124a348607bf5e9cdbc",
+        "training/training.log": "239777c7292d5ff01161a0c00619cc644ed159e8bcde2ae8360ac17998bd9def"
+      }
+    },
+    "sampled": {
+      "native_archive_sha256": "4ae9fb749769e1e9ff6f14723e0a78d2273b6e9bca4503cb47a13ede58e2e2ff",
+      "released_archive_sha256": "cad081d5b22f6b06f9dcaa48b0ad71550280b9d0569277e6127ab1b4c6ef1915",
+      "unchanged_members": {
+        "evaluation/GPU_MEMORY.csv": "a4c76be4c9e239b0a5b97a3dac9e8847eebfea0c4e6b28bb71f913fad882cf04",
+        "RESULTS.json": "24866b6c31850dc4ca09b2841e6337462e958064b3af189bff773f48b57c0ca4",
+        "evaluation/TIMING.json": "326aca025cf908a7f525a10b79a9b65dd895845e5f19900b014c29b0496e47cb",
+        "evaluation/generation/GENERATION_COMPLETE.json": "f28c9bda698dd0b90471787438a7cf4cbba52580b396c30b050a97e024bc245a",
+        "evaluation/generation/raw.jsonl": "2596b0ed171e93300489cfe6008ed31777f02f90cb2d9a74ed95afc7bee4346f",
+        "evaluation/generation/timing.jsonl": "077cb31f8d116812158a7e51011480198cf23e0880922b8a41ef249bf1f7b729",
+        "evaluation/inputs.jsonl": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+        "scores/QUESTIONS.json": "652ce024ed935a8dd4a2f8d794c7ab0866e4c867784cdbf11a2be529cda42137",
+        "scores/SUMMARY.json": "728430b8967312d8e343d00d3c8ff2d39bb0351569e18df26a68c1063a37b8e5",
+        "scores/judge_inputs.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scores/labels.jsonl": "3bbb188cf706363ecfab734da69ad25709cf6094c6a8b7b3c4fc40507e9e7f27"
+      },
+      "path_normalization_and_rebound_digests": {
+        "evaluation/REQUEST.json": {
+          "native": "4936d2869add48943b85ebede6d2d11ed18bad60639b0b53a1b6b17b28c699f8",
+          "public": "65982d2104b3c6a708ca9615ca97072febfc7450a92965a43738b38bd5f910ff"
+        },
+        "evaluation/SOURCE_CHECKPOINT.json": {
+          "native": "c53d6d01238e79a3d76f9d6a054dcd4127bde114111716713e5a5874931a2014",
+          "public": "aeb227c4027a6c0735811cca591f6298de9292f29f4215bdd78145606873d17c"
+        },
+        "evaluation/TRANSPORT.json": {
+          "native": "70279eb1165c48131f06d8db380026e0e24ddd857a0505f04c5291d6ffc48ab7",
+          "public": "980e9192887d2df5dc8b30f3d48e1078501a59bf667e385a226337b5aefd288b"
+        },
+        "evaluation/config.json": {
+          "native": "55782c5cbb987415fd0c2302b2d7de80f0757e7aeecdb4fc56606d9ac98d7819",
+          "public": "701fbea0da7171f2ffd9831e0b180089937eeca3d5c5db0035b5b7b2fb64533a"
+        },
+        "evaluation/generation/MANIFEST.json": {
+          "native": "a7a36458248320b328345c586a8c9e4979562292b26a4590a63f80bcf766747d",
+          "public": "64a9fc74fc3e6432e2b6379bc940e6c6f9e480c82ef01c62d300629c736c8b58"
+        },
+        "scores/MANIFEST.json": {
+          "native": "1aee67bc6ea0b499dd04d7393bd42702a15aad9abcae5d54ed8de1f5abef50a7",
+          "public": "41e6d92b803842474c686d8cbcec32a68ad49d4cd1bef848966489dbfcb434ff"
+        }
+      },
+      "retained_on_host": {
+        "evaluation/generation.log": "e0ffad44a576d9751d168d62b2aeae98e4ba3f236a60eaac56f5d7a90b97b774"
+      }
+    }
+  }
+}
