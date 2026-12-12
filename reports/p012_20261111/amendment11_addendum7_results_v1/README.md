@@ -35,9 +35,11 @@ Packet B runs on `ac69f89b9192043998736c4c16b0ef2594337c6e` under acceptance `88
 
 The standalone check on card 1 preceded its first B4 training. Card 0 completed its first F1 evaluations under Packet A before the Packet B verdict arrived. Both F1 workers ran the identical `bind_numeric_device` check before generation. The standalone check on card 0 followed F1 and preceded the first H5 evaluation and all Packet B evaluations.
 
-## First F1 endpoint
+## F1 training exposure and platform result
 
-Greedy scoring found 724 of 1,319 correct (54.89%). The frozen eight-draw sample yielded 49.05% across 10,552 responses. The formula predicted 55.22%, an observed error of −0.33 percentage points. The registered six-cell comparisons follow completion of F1.
+Greedy scoring found 724 of 1,319 correct (54.89%). The frozen eight-draw sample yielded 49.05% across 10,552 responses. The formula predicted 55.22%, an observed error of −0.33 percentage points.
+
+The [F1 comparison](f1/README.md) spans three training budgets. The P reference uses 1,024 optimizer steps with eight examples per step. Three holdouts used 512 steps, two used 2,048 and one used 4,096. All six differ from P in training exposure. The nearest anchor was more accurate for (2048, 1, 2) and (512, 4, 2), both at half the exposure of P. The formula had lower RMSE across the full set. The comparison between four solutions per question and one at 4,096 questions quadrupled training exposure. T2 holds exposure fixed at 8,192 examples.
 
 ## Recount and current evidence
 
