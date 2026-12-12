@@ -1,0 +1,27 @@
+[1] Archives, recipes, sampling streams
+  [ok] 72 greedy archives (56 from this release, 16 earlier) and 32 sampled archives: hashes, question order, decoding settings, recipes, step counts, loss logs, checkpoint bindings, draw seeds []
+  [ok] 54 trainings in this release (52 fixed and the two conditional P cells at 3e-7), all at the reviewed commit 0b780449 54; cards {'GPU-2ce00b18-0986-ac24-ed28-55f9be4c333b': 54}
+  [ok] first-step loss is identical within every group of runs sharing student, training file and seed 16 groups
+      re-scored with my extraction: 94968 greedy responses, 8 differ; 337664 sampled responses, 80 differ; score paths of the differing ones: {'math_verify_fallback': 88}
+  [ok] every response where my extraction disagrees was credited by the math-verify fallback (an unevaluated expression in the box); none the other way round 
+
+[2] Endpoint numbers against the published ANALYSIS.json
+  [ok] accuracy, length-capped count, no-box count and final training loss of all 104 evaluations equal the published values []
+
+[3] Cross-fitted contrasts with my separate implementation
+  [ok] the 20 cross-fitted contrasts (anchor greedy and sampled over two seeds; Llama base and Qwen Instruct on one seed) equal the published points, intervals and classes to 1e-9 
+  [ok] odd-half, even-half and whole-test learning-rate selections equal the published ones for all 12 arms 
+  [ok] all 24 predictions come out as published (20 supported; H3-b, T1-c, H4-a, H4-f not) {}
+  [ok] every supported directional prediction has the intended sign 
+
+      Llama Instruct x GSM8K, each allocation at its own best rate (pp, 95% interval):
+        P  - L   greedy  +4.13 [+2.01, +6.29] clear          sampled  +5.43 [+4.50, +6.40] clear
+        P  - K8  greedy  -0.45 [-2.50, +1.63] equivalent     sampled  +1.25 [+0.31, +2.21] equivalent
+        P  - R   greedy  +6.60 [+4.51, +8.72] clear          sampled  +6.30 [+5.11, +7.52] clear
+        L  - R   greedy  +2.46 [+0.38, +4.59] indeterminate  sampled  +0.87 [-0.25, +2.01] equivalent
+        K8 - R   greedy  +7.05 [+4.93, +9.17] clear          sampled  +5.06 [+3.84, +6.25] clear
+      Llama base (seed 17): P-L +15.16 [+12.59, +17.82] threshold_met; P-K8 +6.14 [+3.49, +8.79] threshold_met; P-R +17.21 [+14.56, +19.79] threshold_met; L-R +2.05 [-0.23, +4.25] below_threshold; K8-R +11.07 [+8.64, +13.42] threshold_met
+      Qwen Instruct (seed 17): P-L +6.44 [+4.17, +8.79] threshold_met; P-K8 +3.56 [+1.44, +5.69] threshold_met; P-R +7.81 [+5.16, +10.54] threshold_met; L-R +1.36 [-1.29, +4.02] below_threshold; K8-R +4.25 [+1.67, +6.90] threshold_met
+      fixed 1e-5 (two seeds): P-K8 +6.48 [+4.36, +8.57]; L-R +11.45 [+9.36, +13.53]
+
+checks passed: 9 of 9

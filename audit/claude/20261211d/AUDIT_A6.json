@@ -1,0 +1,46 @@
+{
+ "release": "amendment11_addendum6_results_v1",
+ "science_commit": "0b780449f8b186b219151d4c3ec4c64dadb51067",
+ "greedy_responses_rescored": 94968,
+ "greedy_differ": 8,
+ "sampled_responses_rescored": 337664,
+ "sampled_differ": 80,
+ "checks": [
+  {
+   "check": "72 greedy archives (56 from this release, 16 earlier) and 32 sampled archives: hashes, question order, decoding settings, recipes, step counts, loss logs, checkpoint bindings, draw seeds",
+   "passed": true
+  },
+  {
+   "check": "54 trainings in this release (52 fixed and the two conditional P cells at 3e-7), all at the reviewed commit 0b780449",
+   "passed": true
+  },
+  {
+   "check": "first-step loss is identical within every group of runs sharing student, training file and seed",
+   "passed": true
+  },
+  {
+   "check": "every response where my extraction disagrees was credited by the math-verify fallback (an unevaluated expression in the box); none the other way round",
+   "passed": true
+  },
+  {
+   "check": "accuracy, length-capped count, no-box count and final training loss of all 104 evaluations equal the published values",
+   "passed": true
+  },
+  {
+   "check": "the 20 cross-fitted contrasts (anchor greedy and sampled over two seeds; Llama base and Qwen Instruct on one seed) equal the published points, intervals and classes to 1e-9",
+   "passed": true
+  },
+  {
+   "check": "odd-half, even-half and whole-test learning-rate selections equal the published ones for all 12 arms",
+   "passed": true
+  },
+  {
+   "check": "all 24 predictions come out as published (20 supported; H3-b, T1-c, H4-a, H4-f not)",
+   "passed": true
+  },
+  {
+   "check": "every supported directional prediction has the intended sign",
+   "passed": true
+  }
+ ]
+}
