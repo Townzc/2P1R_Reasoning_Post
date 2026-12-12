@@ -10,6 +10,7 @@ This is a new two-A800 server instance with a restored environment. Treat the ho
 | --- | --- | --- | --- | --- |
 | [H5](h5/README.md) | GSM8K, second seed | 24 | [100](h5/RECONCILIATION.json) | [JSON](h5/ANALYSIS.json) |
 | [F1](f1/README.md) | GSM8K, six formula targets | 6 | [1](f1/RECONCILIATION.json) | [JSON](f1/ANALYSIS.json) |
+| [T2](t2/README.md) | GSM8K, fixed exposure | 8 | [48](t2/RECONCILIATION.json) | [JSON](t2/ANALYSIS.json) |
 | [B4-1](b4/b4_1/README.md) | LogiQA, L/P/R lower rates | 6 | [60](b4/b4_1/RECONCILIATION.json) | [JSON](b4/b4_1/ANALYSIS.json) |
 | [B4-2](b4/b4_2/README.md) | LogiQA, S4 | 2 | [68](b4/b4_2/RECONCILIATION.json) | [JSON](b4/b4_2/ANALYSIS.json) |
 
