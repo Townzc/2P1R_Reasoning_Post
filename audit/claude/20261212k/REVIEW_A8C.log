@@ -1,0 +1,44 @@
+[1] What changed
+  [ok] against the accepted packet B commit, ten code files changed; the LogiQA side is untouched ['experiments/p012/a11_addendum6_run.py', 'experiments/p012/a11_addendum8.py', 'experiments/p012/a11_grid.py', 'experiments/p012/a11_s5.py', 'operations/p012/a11_addendum7_evidence.py', 'operations/p012/a11_addendum7_exec.py', 'operations/p012/a11_addendum8_review.py', 'operations/p012/a11_addendum8_s5_analysis.py', 'operations/p012/a11_addendum8_s5_review.py', 'tests/test_p012_a11_addendum8_s5.py']
+  [ok] the packet binds the changed files by hash, and the hashes match the reviewed commit 
+  [ok] functions changed in existing files: grid entry (eval_request, model_spec), dispatcher (describe, dispatch), Addendum 8 registry (seven functions, one new), evidence loader (unpack), phase entry (route), packet A generator (check); none removed {'a11_addendum6_run.py': ['describe', 'dispatch'], 'a11_addendum8.py': ['check_condition', 'disposition', 'greedy_packet', 'recipe_key', 'recipe_source', 'registered', 'samples', 'source_arm'], 'a11_grid.py': ['eval_request', 'model_spec'], 'a11_addendum7_evidence.py': ['unpack'], 'a11_addendum7_exec.py': ['route'], 'a11_addendum8_review.py': ['check']}
+  [ok] the generation transport is the reviewed file, and the device table is unchanged 
+  [ok] running the packet generator on this commit reproduces packet C byte for byte (30 check rows, 28 sampling requests, recipe sources) []
+  [ok] under this commit the 26 packet A check rows (M2 and numeric E2) regenerate byte for byte, so those cells behave as reviewed []
+  [ok] under this commit the 20 packet B check rows regenerate identically; the only differing block is a table of syntax-tree hashes that depends on the Python version (3.12 on the host, 3.13 here) ['reports/p012_20261111/amendment11_addendum8_review_b_v1/CHECKS.json']
+
+[2] Scope: which cells, seeds, phases and cards are admitted
+  [ok] the registry holds exactly the S5 cells of Addendum 8: per student one untuned evaluation, 12 fixed fits and 2 possible boundary fits (30 names in all) 
+  [ok] dispositions: 2 untuned, 20 unconditional fits, 8 conditional (the four boundary fits, and the four 3B fits at 1e-5 that the time rule can cancel) {'untuned': 2, 'train': 20, 'conditional': 8}
+  [ok] phase entry over 30 cells x 2 seeds x 2 cards x 4 phases: seed 17 only; fits may train, greedy-evaluate and sample on either card; untuned models get greedy only; other tasks, rates and models are refused []
+  [ok] M2 and the numeric E2 cells are unchanged in this registry: same 26 cells, same seeds, still no sampling 
+  [ok] greedy evaluation on a card other than the training card is refused for all 28 fits 
+
+[3] Boundary fits, the 3B time rule and admission order
+  [ok] boundary rule equals my reading on all 216 count patterns: only P or R, only when the edge rate is strictly best (0.5B: 1e-5 -> 3e-5; 3B: 1e-6 -> 3e-7); ties do not open a fit 
+  [ok] 3B time rule: training plus greedy plus sampled evaluation strictly above 3,000 seconds restricts 3B to 1e-6 and 3e-6; exactly 3,000 does not; invalid timings are refused 
+  [ok] admission at run time: 0.5B fits and the 3B short fits at 1e-6 and 3e-6 need nothing; every other 3B fit waits for the P fit at 3e-6 with both evaluations; a slow trial cancels the 3B fits at 1e-5 and the 3B boundary fits; a boundary fit needs all three counts and a strict maximum at the edge []
+  [ok] sampling follows the fit: it is launched on the card that trained and greedy-evaluated the cell (either card), refuses a card that differs from them, and forwards only the unmodified V1 generation request 
+  [ok] storage reserve before each fit: 15 GiB for 3B and 4 GiB for 0.5B on the training volume, plus 3 GiB for evaluation 
+
+[4] Students, recipes, data and evaluation settings
+  [ok] both new students are pinned to one revision each, with a file inventory; their four tokenizer files (which carry the chat template) are byte-identical to the Qwen2.5-1.5B-Instruct ones already in use 
+  [ok] licences recorded: 0.5B under Apache 2.0, 3B under the Qwen research licence, each bound to the hash of the LICENSE file in the snapshot {'qwen_05b_instruct': 'Apache License 2.0', 'qwen_3b_instruct': 'Qwen RESEARCH LICENSE AGREEMENT'}
+  [ok] one check row per cell; both cards give identical payloads 
+  [ok] all 28 recipes equal the main-grid Qwen2.5-1.5B-Instruct recipe of the same shape except the student, its revision and the learning rate; same three GSM8K training files; full fine-tuning, cosine, batch 8, seed 17 []
+  [ok] evaluation: greedy on 1,319 questions for all 30 cells with the Qwen template; the two untuned models are evaluated from the pinned snapshots, greedy only; each fit also gets 8 draws at temperature 0.7, top-p 1.0, otherwise identical to its greedy request []
+  [ok] sampling is the V1 and H5 procedure: same implementation hashes, the same 10,552 ordered seeds (20261203 + 8 x question position + draw), and every request equal to the V1 and H5 requests apart from which checkpoint is sampled 
+  [ok] the host reports both snapshots loadable offline in the training and evaluation environments, with the expected sizes (0.5B: 24 layers, width 896; 3B: 36 layers, width 2,048) and the shared vocabulary 
+
+[5] Analysis
+  [ok] the analysis code reproduces the Qwen part of the published H5 analysis exactly, greedy and sampled 28
+  [ok] the 1.5B reference for the size trend is the published seed-17 analysis: P - L = +6.44 6.444
+  [ok] S5 single-seed view on three stand-in students built from published cells: 30 contrasts (greedy and 8-draw) equal my independent implementation to 1e-9, with the same classifications; a cell at an unregistered rate is refused 
+  [ok] S5 prediction decisions: all eleven come out as registered on constructed inputs, each exercised both ways; a difference in the wrong direction never counts as reaching the threshold; the size trend and the untuned levels use strict comparisons {'S5-a': True, 'S5-b': True, 'S5-c': True, 'S5-d': True, 'S5-e': True, 'S5-f': True, 'S5-g': True, 'S5-h': True, 'S5-i': True, 'S5-j': True, 'S5-k': True}
+
+[6] Packet hygiene
+  [ok] SHA256SUMS matches every listed packet file 12
+  [ok] no user paths, credentials, addresses or access tokens in the packet text []
+  [ok] the packet reports a CPU-only run with no training or generation 155
+
+31 of 31 checks passed

@@ -1,0 +1,26 @@
+{
+ "protocol": "audit/claude/20261212h/P012_AMENDMENT_11_ADDENDUM_8.md @ 9a5e80486c38bc9c796adfd2612bea408f902f61",
+ "packet": "C",
+ "packet_path": "reports/p012_20261111/amendment11_addendum8_review_c_v1/",
+ "target_commit": "4b02471d4dc3932a9f0bb33c7307e4d2bd5f72dc",
+ "verdict": "accepted",
+ "scope": "S5: Qwen2.5-0.5B-Instruct and Qwen2.5-3B-Instruct on GSM8K, seed 17; 24 fixed fits, up to 4 boundary fits, 2 untuned greedy evaluations. Greedy and 8-draw sampling for fits. Either physical card.",
+ "packets_a_and_b_regenerate_under_this_commit": true,
+ "conditions": [
+  "S5 用 target_commit。包 A、包 B 的检查回执在本提交上可以原样重新生成，所以还没开始的 M2、E2、L2 的格也可以用本提交；已经在跑的照旧。同一个学生的 M2 整块用同一个提交。",
+  "3B 的顺序：L 在 1e-6、3e-6 的两格随时可以跑；P 在 3e-6 连同 greedy 和采样评测必须先跑完，之后才跑其它 3B 的格。P 这一格发布时一并公布三段用时和是否只跑两档。超过 3,000 秒就不跑 3B 的 1e-5 四格，也不补 3e-7，并在结果里写明。",
+  "边界格：某个学生的 P 或 R 三档都已发布之后才判定是否补格；并列不补。判定连同三档的正确数一起公布。",
+  "未微调的两个模型只做 greedy，直接用钉住的快照。",
+  "一张卡同一时间只跑一个训练或评测进程；同一格的训练、greedy 和采样都在同一张卡上。",
+  "第一步 loss：两个新学生没有参照，只记录。同一学生、同一训练文件的各档学习率第一步 loss 应当相同（L 与 R 用同一个文件，也应当相同），不同就停下这个学生并报告。",
+  "存储：每次训练前检查空间；3B 的检查点在证据公开并核对后立即删除，删除规则与补充 7 相同。",
+  "许可：3B 在 Qwen 研究许可下，只用于非商业的研究与评测。公开仓库只放评测输出、配置和哈希，不放权重和优化器状态；结果的 README 里保留 Built with Qwen，并写明哪个学生在研究许可下。",
+  "分析索引里只有在已通过预审的提交上跑的格可以标为 accepted。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 31,
+  "independent_cpu_checks_total": 31,
+  "unit_tests_passed_locally": 155
+ },
+ "review": "audit/claude/20261212k/REVIEW_4b02471d_ADDENDUM8_PACKET_C.md"
+}
