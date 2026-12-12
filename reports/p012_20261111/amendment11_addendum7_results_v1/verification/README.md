@@ -35,3 +35,17 @@ python3 reports/p012_20261111/amendment11_addendum7_results_v1/verification/chec
 ```
 
 Valid names are `h5`, `f1`, `t2`, `m1`, `b4_1`, `b4_2`, `b4_3` and `b4_4`. The first three B4 reports are cumulative snapshots. Only the last contributes to the final prediction count. The registered analysis remains the source for all block results.
+
+## Final verification
+
+The [final recount](RECOUNT.json) covers all 73 newly trained cells, with 497,118 responses. The [host checks](HOST.json) record the native archive and private LogiQA digests after weight retirement. The [operations audit](OPERATIONS.json) checks all approved source bindings, chronological phase order, per-GPU exclusions, volume admission, first-step references and retirement receipts. The [ledger](../CLOSEOUT.json) binds each endpoint to its publication and retirement commits.
+
+[CPU rescoring](RESCORE.json) regenerated all 126 numeric label files byte for byte from public inputs and response text. It covers 476,682 fresh GSM8K and MATH responses and 64,079 earlier ones. The historical set comprises H4 greedy, H3 P at 3e-6 with both decoders, and the two reused MATH B0 endpoints. The script checks the archived hashes of the scoring, extraction and normalization code before applying the frozen scorer. In the 28-endpoint numerical snapshot at `616d982d0`, one of 36,932 greedy responses and 26 of 295,456 sampled responses received credit through the registered math-verify fallback.
+
+Run the [recount](recount.py), [comparison checks](check_tables.py) and [label regeneration](rescore.py) from the repository root. The comparison checks require NumPy 2.5.4. The rescoring environment used math-verify 0.8.0, SymPy 1.14.0 and latex2sympy2_extended 1.10.2. All three checks run on CPU.
+
+```sh
+python3 reports/p012_20261111/amendment11_addendum7_results_v1/verification/recount.py
+python3 reports/p012_20261111/amendment11_addendum7_results_v1/verification/check_tables.py
+python3 reports/p012_20261111/amendment11_addendum7_results_v1/verification/rescore.py
+```

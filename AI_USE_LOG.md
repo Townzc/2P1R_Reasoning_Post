@@ -5436,3 +5436,7 @@ Both packets received acceptance before execution. Codex ran the requested cross
 ## Amendment 11 Addendum 7, packet C, 2026-12-12 PST
 
 Codex prepared the M1 device-routing revision requested at `37afa522a`. The 131 CPU tests passed. Both device arguments reproduced the 32 M1 check outputs from packet B byte for byte. All 38 earlier numeric checks, the H4 replay and the B3 replay matched. This review adds no cells or training runs. The original A and B queues continue during review.
+
+## Amendment 11 Addendum 7, results and reconciliation, 2026-12-12 PST
+
+Codex executed 73 reviewed fits on two A800s and released greedy evidence for each, plus 30 eight-draw evaluations. The analysis replays matched all eight block snapshots and an independent reconstruction matched the 36 prediction decisions. The release includes the review bindings, host checks, protected inventory comparison, per-cell weight retirement records and two generated display-text masks with identical rescored labels. LogiQA evidence uses the restricted choice schema. Private response text was retained on the host.
