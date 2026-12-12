@@ -1,0 +1,30 @@
+=== H5: Llama base and Qwen Instruct x GSM8K, two seeds ===
+  llama_base  accuracy % (seed 17 / seed 29), greedy; sampled seed 29 in brackets
+    L  1e-06: 10.31 /  9.33 [ 7.28]  3e-06: 15.01 / 15.01 [10.56]  1e-05: 15.47 / 16.53 [14.07]   3e-05 (s17): 12.13
+    P  1e-06: 22.74 / 22.06 [17.42]  3e-06: 28.81 / 30.17 [24.85]  1e-05: 30.63 / 31.92 [28.51]   3e-05 (s17): 27.29
+    K8 1e-06: 20.55 / 20.85 [16.42]  3e-06: 25.85 / 25.55 [22.63]  1e-05: 24.56 / 25.78 [23.19]   3e-05 (s17): 17.97
+    R  1e-06: 11.07 / 10.31 [ 9.97]  3e-06: 14.10 / 14.25 [13.56]  1e-05: 13.50 / 14.40 [13.85]   3e-05 (s17):  9.02
+    each allocation at its own best rate (two seeds, greedy | seed 29, sampled):
+      P  - L   +15.28 [+13.31, +17.29] clear   |  +14.43 [+13.11, +15.75] threshold_met
+      P  - K8  +6.52 [+4.55, +8.49] clear   |  +6.03 [+4.88, +7.16] threshold_met
+      P  - R   +17.63 [+15.62, +19.67] clear   |  +14.66 [+13.18, +16.17] threshold_met
+      L  - R   +2.35 [+0.80, +3.90] indeterminate   |  +0.23 [-0.92, +1.37] below_threshold
+      K8 - R   +11.11 [+9.36, +12.85] clear   |  +8.63 [+7.34, +9.95] threshold_met
+    selected rates (for even half, for odd half, whole test): {'L': (1e-05, 1e-05, 1e-05), 'P': (1e-05, 1e-05, 1e-05), 'K8': (1e-05, 3e-06, 3e-06), 'R': (1e-05, 3e-06, 3e-06)}
+    fixed 1e-5 (two seeds): P-K8 +6.10 [+4.13, +8.08] clear; L-R +2.05 [+0.45, +3.64] indeterminate
+  qwen_instruct  accuracy % (seed 17 / seed 29), greedy; sampled seed 29 in brackets
+    L  1e-06: 65.28 / 64.52 [58.33]  3e-06: 67.02 / 67.63 [63.77]  1e-05: 65.66 / 68.39 [65.66]   3e-05 (s17): 51.02
+    P  1e-06: 72.18 / 72.40 [67.56]  3e-06: 73.46 / 72.78 [70.34]  1e-05: 70.28 / 72.25 [67.97]   3e-05 (s17): 57.70
+    K8 1e-06: 70.66 / 72.18 [67.21]  3e-06: 70.89 / 70.13 [69.31]  1e-05: 66.03 / 67.93 [65.98]   3e-05 (s17): 50.11
+    R  1e-06: 61.11 / 60.42 [59.61]  3e-06: 65.66 / 66.03 [65.53]  1e-05: 59.14 / 60.80 [59.59]   3e-05 (s17): 33.89
+    each allocation at its own best rate (two seeds, greedy | seed 29, sampled):
+      P  - L   +6.14 [+4.28, +8.04] clear   |  +4.68 [+3.53, +5.80] threshold_met
+      P  - K8  +2.69 [+0.91, +4.47] indeterminate   |  +1.02 [+0.05, +2.00] below_threshold
+      P  - R   +7.28 [+5.23, +9.40] clear   |  +4.80 [+3.33, +6.36] threshold_met
+      L  - R   +1.14 [-0.80, +3.07] indeterminate   |  +0.12 [-1.24, +1.55] below_threshold
+      K8 - R   +4.59 [+2.54, +6.75] clear   |  +3.78 [+2.35, +5.26] threshold_met
+    selected rates (for even half, for odd half, whole test): {'L': (1e-05, 3e-06, 3e-06), 'P': (3e-06, 3e-06, 3e-06), 'K8': (1e-06, 3e-06, 1e-06), 'R': (3e-06, 3e-06, 3e-06)}
+    fixed 1e-5 (two seeds): P-K8 +4.28 [+2.35, +6.25] clear; L-R +7.05 [+4.97, +9.10] clear
+  predictions: {'H5-a': True, 'H5-b': True, 'H5-c': False, 'H5-d': False, 'H5-e': True, 'H5-f': True, 'H5-g': True, 'H5-h': False, 'H5-i': True, 'H5-j': False, 'H5-k': True, 'H5-l': True} | same best rate 4/8, sampled lower 24/24
+
+H5 predictions equal the published analysis: True {}
