@@ -20,6 +20,7 @@ Built with Qwen. Qwen2.5-3B-Instruct is used under the [Qwen Research License Ag
 
 | Completed block | Estimates | Audit |
 | --- | --- | --- |
+| [E2 · LogiQA epoch ladder](logiqa/e2_logiqa/README.md) | [Analysis](logiqa/e2_logiqa/ANALYSIS.json) | [Reconciliation](logiqa/e2_logiqa/RECONCILIATION.json) |
 | [L2-1 · LogiQA continuation decision](logiqa/l2_1/README.md) | [Analysis](logiqa/l2_1/ANALYSIS.json) | [Reconciliation](logiqa/l2_1/RECONCILIATION.json) |
 
 ## Per-cell evidence
