@@ -1,0 +1,44 @@
+[1] What changed
+  [ok] against the accepted Addendum 7 packet C commit, nine code files changed: three existing execution files, one existing test, five new files ['experiments/p012/a11_addendum6_run.py', 'experiments/p012/a11_addendum8.py', 'experiments/p012/a11_grid.py', 'operations/p012/a11_addendum7_exec.py', 'operations/p012/a11_addendum8_analysis.py', 'operations/p012/a11_addendum8_exec.py', 'operations/p012/a11_addendum8_review.py', 'tests/test_p012_a11_addendum7_device.py', 'tests/test_p012_a11_addendum8.py']
+  [ok] the packet binds those nine files by hash, and the hashes match the reviewed commit 
+  [ok] functions changed in existing files: grid entry (arms, arm_recipe, dataspec, eval_request, evaluate, main, route_device), dispatcher (describe), phase entry (main, route); none removed (['arm_recipe', 'arms', 'dataspec', 'eval_request', 'evaluate', 'main', 'route_device'], ['describe'], ['main', 'route'])
+  [ok] the generation transport is the reviewed file, and the device table is unchanged 
+  [ok] arms registered before this packet route exactly as before: default card unchanged, and card 1 still refused for everything except M1 (224 earlier arms) 
+  [ok] the new branch of arm_recipe is conditional on the two new groups only 
+
+[2] Scope: which cells, seeds and phases are admitted
+  [ok] the registry holds exactly the 26 cells of Addendum 8 (M2 16, numeric E2 10), each with one name 
+  [ok] each cell is admitted at its own seed only; other seeds, rates, shapes, redraws and loss-curve variants are refused []
+  [ok] phase entry over 26 cells x 2 seeds x 2 cards x 4 phases: training, greedy and check at the registered seed on either card; sampling always refused; the Addendum 7 entry refuses these cells []
+  [ok] calling the grid entry directly also refuses the wrong seed and sampling for all 26 cells, before any dispatch []
+  [ok] the earlier seed rules are untouched: all 32 registered M1 cells (24 fixed, 8 conditional) still refuse seed 29 through their own registry 
+  [ok] evaluation on a card other than the training card is refused for all 26 cells 
+
+[3] Recipes, data and evaluation settings (CHECKS.json against the reference archives)
+  [ok] one check row per cell, and both cards gave identical check payloads {'m2': 16, 'e2': 10}
+  [ok] all 26 recipes equal the main-grid recipe of the same student and task except learning rate and seed (M2) or number of epochs and learning rate (E2); the reference archives are the published ones []
+  [ok] training data: M2 uses the three registered MATH files; every E2 cell uses the 512-question L file of its task; hashes equal the protocol tables and the bytes inside the reference archives 
+  [ok] update counts: M2 128 / 1,024 / 1,024 / 1,024; E2 256 and 512 
+  [ok] DATA.json lists the same hashes and the three pinned model revisions used by Addendum 7 
+  [ok] first-loss smoke rule: a reference within 0.0002 passes, beyond fails, no reference is recorded without a verdict 
+
+[4] Analysis
+  [ok] the analysis code reproduces the published M1 analysis exactly (both students: selected rates, 25 contrasts each, intervals, classifications) 
+     second seed identical    TTTTTTTT
+     reversed repetition      ffTffTfT
+     more problems help       fffffffT
+     repetition catches up    fTTTTffT
+     second seed far off      TTTTTTfT
+     Qwen near untuned        TTTTTTTf
+  [ok] M2 two-seed analysis on six scenarios (real seed-17 labels, constructed seed-29 labels): 60 contrasts equal my independent implementation to 1e-9, with the same classifications 
+  [ok] M2 prediction decisions equal mine in all six scenarios, and each of the eight predictions is exercised both ways {}
+  [ok] E2 joins to the right published endpoints: the L and R accuracies it loads equal the ten values in the Addendum 8 table {('gsm8k', 'llama_instruct', 'L'): 49.51, ('gsm8k', 'llama_instruct', 'R'): 47.61, ('gsm8k', 'llama_base', 'L'): 15.47, ('gsm8k', 'llama_base', 'R'): 13.5, ('gsm8k', 'qwen_instruct', 'L'): 67.02, ('gsm8k', 'qwen_instruct', 'R'): 65.66, ('math', 'llama_instruct', 'L'): 31.18, ('math', 'llama_instruct', 'R'): 24.88, ('math', 'qwen_instruct', 'L'): 45.8, ('math', 'qwen_instruct', 'R'): 35.28}
+  [ok] E2 ladder: strict decrease requires four strictly falling counts (ties fail), and its paired contrasts equal mine 
+  [ok] E2 decisions at the boundaries: a 1.5-point drop on MATH counts (75 of 5,000) and 74 does not; within 3 points on GSM8K counts at 39 of 1,319 and not at 40; five of six is enough and four is not ({'E2-a': True, 'E2-b': True, 'E2-c': True, 'E2-g': True}, {'E2-a': False, 'E2-b': True, 'E2-c': False, 'E2-g': False}, {'E2-a': True, 'E2-b': False, 'E2-c': True, 'E2-g': True})
+
+[5] Packet hygiene
+  [ok] SHA256SUMS matches every listed packet file 8
+  [ok] no user paths, credentials, addresses or tokens in the packet text []
+  [ok] the packet reports a CPU-only run with no training or generation 
+
+27 of 27 checks passed

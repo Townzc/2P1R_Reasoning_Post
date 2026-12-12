@@ -1,0 +1,116 @@
+{
+ "commit": "39337ea243bcc2fdee166da827f05172081c2d49",
+ "base": "fedc82205a8dfcaa3679e8ac7dfd342e4d88125f",
+ "passed": 27,
+ "total": 27,
+ "checks": [
+  {
+   "check": "against the accepted Addendum 7 packet C commit, nine code files changed: three existing execution files, one existing test, five new files",
+   "ok": true
+  },
+  {
+   "check": "the packet binds those nine files by hash, and the hashes match the reviewed commit",
+   "ok": true
+  },
+  {
+   "check": "functions changed in existing files: grid entry (arms, arm_recipe, dataspec, eval_request, evaluate, main, route_device), dispatcher (describe), phase entry (main, route); none removed",
+   "ok": true
+  },
+  {
+   "check": "the generation transport is the reviewed file, and the device table is unchanged",
+   "ok": true
+  },
+  {
+   "check": "arms registered before this packet route exactly as before: default card unchanged, and card 1 still refused for everything except M1 (224 earlier arms)",
+   "ok": true
+  },
+  {
+   "check": "the new branch of arm_recipe is conditional on the two new groups only",
+   "ok": true
+  },
+  {
+   "check": "the registry holds exactly the 26 cells of Addendum 8 (M2 16, numeric E2 10), each with one name",
+   "ok": true
+  },
+  {
+   "check": "each cell is admitted at its own seed only; other seeds, rates, shapes, redraws and loss-curve variants are refused",
+   "ok": true
+  },
+  {
+   "check": "phase entry over 26 cells x 2 seeds x 2 cards x 4 phases: training, greedy and check at the registered seed on either card; sampling always refused; the Addendum 7 entry refuses these cells",
+   "ok": true
+  },
+  {
+   "check": "calling the grid entry directly also refuses the wrong seed and sampling for all 26 cells, before any dispatch",
+   "ok": true
+  },
+  {
+   "check": "the earlier seed rules are untouched: all 32 registered M1 cells (24 fixed, 8 conditional) still refuse seed 29 through their own registry",
+   "ok": true
+  },
+  {
+   "check": "evaluation on a card other than the training card is refused for all 26 cells",
+   "ok": true
+  },
+  {
+   "check": "one check row per cell, and both cards gave identical check payloads",
+   "ok": true
+  },
+  {
+   "check": "all 26 recipes equal the main-grid recipe of the same student and task except learning rate and seed (M2) or number of epochs and learning rate (E2); the reference archives are the published ones",
+   "ok": true
+  },
+  {
+   "check": "training data: M2 uses the three registered MATH files; every E2 cell uses the 512-question L file of its task; hashes equal the protocol tables and the bytes inside the reference archives",
+   "ok": true
+  },
+  {
+   "check": "update counts: M2 128 / 1,024 / 1,024 / 1,024; E2 256 and 512",
+   "ok": true
+  },
+  {
+   "check": "DATA.json lists the same hashes and the three pinned model revisions used by Addendum 7",
+   "ok": true
+  },
+  {
+   "check": "first-loss smoke rule: a reference within 0.0002 passes, beyond fails, no reference is recorded without a verdict",
+   "ok": true
+  },
+  {
+   "check": "the analysis code reproduces the published M1 analysis exactly (both students: selected rates, 25 contrasts each, intervals, classifications)",
+   "ok": true
+  },
+  {
+   "check": "M2 two-seed analysis on six scenarios (real seed-17 labels, constructed seed-29 labels): 60 contrasts equal my independent implementation to 1e-9, with the same classifications",
+   "ok": true
+  },
+  {
+   "check": "M2 prediction decisions equal mine in all six scenarios, and each of the eight predictions is exercised both ways",
+   "ok": true
+  },
+  {
+   "check": "E2 joins to the right published endpoints: the L and R accuracies it loads equal the ten values in the Addendum 8 table",
+   "ok": true
+  },
+  {
+   "check": "E2 ladder: strict decrease requires four strictly falling counts (ties fail), and its paired contrasts equal mine",
+   "ok": true
+  },
+  {
+   "check": "E2 decisions at the boundaries: a 1.5-point drop on MATH counts (75 of 5,000) and 74 does not; within 3 points on GSM8K counts at 39 of 1,319 and not at 40; five of six is enough and four is not",
+   "ok": true
+  },
+  {
+   "check": "SHA256SUMS matches every listed packet file",
+   "ok": true
+  },
+  {
+   "check": "no user paths, credentials, addresses or tokens in the packet text",
+   "ok": true
+  },
+  {
+   "check": "the packet reports a CPU-only run with no training or generation",
+   "ok": true
+  }
+ ]
+}

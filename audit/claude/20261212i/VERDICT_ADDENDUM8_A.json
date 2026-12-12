@@ -1,0 +1,23 @@
+{
+ "protocol": "audit/claude/20261212h/P012_AMENDMENT_11_ADDENDUM_8.md @ 9a5e80486c38bc9c796adfd2612bea408f902f61",
+ "packet": "A",
+ "packet_path": "reports/p012_20261111/amendment11_addendum8_review_a_v1/",
+ "target_commit": "39337ea243bcc2fdee166da827f05172081c2d49",
+ "verdict": "accepted",
+ "scope": "M2 (16 MATH cells at seed 29) and the ten numeric E2 cells (GSM8K and MATH, seed 17). Greedy only. Either physical card.",
+ "conditions": [
+  "M2 和 E2 的数字格用 target_commit。之后的评审包若被接受，且我在那份结论里写明数字路径没有变化，这些格也可以用那个提交；同一个学生的 M2 整块用同一个提交。",
+  "一张卡同一时间只跑一个训练或评测进程；同一格的训练和评测在同一张卡上。包 B 通过之前，1 号卡可以从末尾接手 M2 的 qwen_instruct。",
+  "第一步 loss：E2 的格（seed 17）必须与同一学生、同一 L 文件、seed 17 的已有记录相同（已知的参照：llama_instruct 的 gsm8k 0.5956、math 0.5924；qwen_instruct 的 math 0.5463；其余以已发布证据为准），相差超过 0.0002 就停下这一块并报告。M2（seed 29）没有参照，只记录；同一学生、同一文件在两档学习率下的第一步 loss 应当相同，不同就停下报告。",
+  "每格公布第一步 loss 和实际用的卡。",
+  "删除检查点的规则与补充 7 相同：证据公开并与主机文件核对一致之后才删，留回执。",
+  "分析索引里只有在已通过预审的提交上跑的格可以标为 accepted。",
+  "E2 的分析要等 LogiQA 的两格（包 B）一起才完整；数字部分的四条预测（E2-a、E2-b、E2-c、E2-g）可以先判定。从索引到表格的整条路径我只分段检查过，第一批 E2 的格发布后我会逐格重数。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 27,
+  "independent_cpu_checks_total": 27,
+  "unit_tests_passed_locally": 139
+ },
+ "review": "audit/claude/20261212i/REVIEW_39337ea2_ADDENDUM8_PACKET_A.md"
+}
