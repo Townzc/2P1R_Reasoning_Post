@@ -1,0 +1,170 @@
+{
+  "review": {
+    "a": {
+      "submission_utc": "2026-12-12T20:06:11.940631+00:00",
+      "acceptance_utc": "2026-12-12T20:22:12+00:00",
+      "verdict_observed_utc": "2026-12-12T20:24:33.141053+00:00",
+      "target_commit": "39337ea243bcc2fdee166da827f05172081c2d49",
+      "review_commit": "2f1923614147681d77ee98eb0a2752a61938ddbb",
+      "check_rows": 26,
+      "device_checks": 52,
+      "cpu_passes": 139,
+      "scientific_source_bindings": 9,
+      "checked_out_source_files": 87
+    },
+    "b": {
+      "submission_utc": "2026-12-12T20:10:35.823812+00:00",
+      "acceptance_utc": "2026-12-12T20:28:50+00:00",
+      "verdict_observed_utc": "2026-12-12T20:29:33.141172+00:00",
+      "target_commit": "12deec33d9f83ca4728e2a2dca2770f439f60644",
+      "review_commit": "71439ff56a04af4491169591e963485b2f535422",
+      "check_rows": 20,
+      "device_checks": 40,
+      "cpu_passes": 148,
+      "scientific_source_bindings": 10,
+      "checked_out_source_files": 114
+    },
+    "c": {
+      "submission_utc": "2026-12-12T20:20:43.111345+00:00",
+      "acceptance_utc": "2026-12-12T20:36:51+00:00",
+      "verdict_observed_utc": "2026-12-12T20:39:33.147438+00:00",
+      "target_commit": "4b02471d4dc3932a9f0bb33c7307e4d2bd5f72dc",
+      "review_commit": "45f031c3269a6b582e9d90c3b165904bd24f14c0",
+      "check_rows": 30,
+      "device_checks": 60,
+      "cpu_passes": 155,
+      "scientific_source_bindings": 12,
+      "checked_out_source_files": 99
+    }
+  },
+  "audit_poll": {
+    "interval_seconds": 300,
+    "attempts": 163,
+    "fetch_errors": 0,
+    "first_utc": "2026-12-12T19:59:33.087607+00:00",
+    "last_utc": "2026-12-13T09:29:33.202882+00:00",
+    "latest_commit": "9193b97bb5115b85f4ef09baab5d90c1c85e2543"
+  },
+  "counts": {
+    "greedy": 66,
+    "sampled": 24,
+    "retired_shards": 102,
+    "retired_bytes": 386813278512,
+    "training_updates": 45312,
+    "trained": 64,
+    "fresh_logiqa_native_outputs_retained": 14,
+    "untuned": 2
+  },
+  "by_block": {
+    "m2": 16,
+    "l2_1": 2,
+    "e2_logiqa": 2,
+    "e2": 10,
+    "l2_2": 4,
+    "s5": 26,
+    "l2_3": 3,
+    "l2_4": 3
+  },
+  "phase_seconds_by_block": {
+    "m2": {
+      "check": 5.058,
+      "train": 9449.673,
+      "greedy": 6218.735
+    },
+    "l2_1": {
+      "check": 0.255,
+      "train": 5479.942,
+      "greedy": 271.448
+    },
+    "e2_logiqa": {
+      "check": 0.258,
+      "train": 3519.802,
+      "greedy": 418.462
+    },
+    "e2": {
+      "check": 2.784,
+      "train": 2808.129,
+      "greedy": 1613.489
+    },
+    "l2_2": {
+      "check": 0.51,
+      "train": 13958.05,
+      "greedy": 656.957
+    },
+    "s5": {
+      "check": 7.48,
+      "greedy": 2211.667,
+      "train": 12716.578,
+      "sampled": 6740.041
+    },
+    "l2_3": {
+      "check": 0.385,
+      "train": 9660.335,
+      "greedy": 423.136
+    },
+    "l2_4": {
+      "check": 0.387,
+      "train": 10732.396,
+      "greedy": 442.453
+    }
+  },
+  "physical_devices": {
+    "0": {
+      "uuid": "GPU-257157fd-d98b-ccdd-4db0-1ccaf0805cfb",
+      "endpoints": 51,
+      "no_phase_overlap": true,
+      "first_start": "2026-12-12T20:25:09.044285+00:00",
+      "last_phase_or_retirement": "2026-12-13T08:20:28.064864+00:00"
+    },
+    "1": {
+      "uuid": "GPU-21c1fed8-942e-17f2-dbd3-98a2b8009f08",
+      "endpoints": 15,
+      "no_phase_overlap": true,
+      "first_start": "2026-12-12T20:25:09.429731+00:00",
+      "last_phase_or_retirement": "2026-12-13T09:30:07.555312+00:00"
+    }
+  },
+  "admission": {
+    "training": {
+      "checks": 64,
+      "minimum_free_bytes": 31762706432,
+      "minimum_headroom_bytes": 22914932736
+    },
+    "evaluation": {
+      "checks": 64,
+      "minimum_free_bytes": 126482100224,
+      "minimum_headroom_bytes": 123609759744
+    }
+  },
+  "smoke": {
+    "m2": {
+      "recorded_without_reference": 6,
+      "passed_with_references": 10
+    },
+    "l2_1": {
+      "recorded_without_reference": 2
+    },
+    "e2_logiqa": {
+      "passed_with_references": 2
+    },
+    "e2": {
+      "passed_with_references": 10
+    },
+    "l2_2": {
+      "passed_with_references": 4
+    },
+    "s5": {
+      "recorded_without_reference": 6,
+      "passed_with_references": 18
+    },
+    "l2_3": {
+      "passed_with_references": 3
+    },
+    "l2_4": {
+      "recorded_without_reference": 2,
+      "passed_with_references": 1
+    }
+  },
+  "maximum_absolute_first_loss_difference": 0.0,
+  "generated_text_masks": []
+}

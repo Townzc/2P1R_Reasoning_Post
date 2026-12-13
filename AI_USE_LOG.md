@@ -5452,3 +5452,7 @@ Codex implemented the Llama LogiQA gate, conditional rate selection, two Qwen ep
 ## Amendment 11 Addendum 8, packet C, 2026-12-12 PST
 
 Codex checked the 22 files in two anonymous Qwen downloads against the pinned upstream identities, recorded the licenses and verified offline tokenizer loading in both environments. The 155 CPU tests passed. All 30 S5 candidates have identical check payloads on both routes, including 28 sampled configurations matching V1 and H5. The H5 Qwen analysis and the A and B preflight payloads reproduced. [Review C](reports/p012_20261111/amendment11_addendum8_review_c_v1/README.md)
+
+## Amendment 11 Addendum 8, execution and reconciliation, 2026-12-13 PST
+
+Codex ran 64 new fits and 2 untuned evaluations on two A800s. Each endpoint has greedy evidence and 24 trained S5 endpoints also have eight-draw evidence. The approved programs reproduced 8 block analyses byte for byte. The release includes 33 prediction decisions, an independent comparison check, public numeric rescoring, restricted LogiQA choice records and timestamped removal receipts for 64 new checkpoints. The retained inventory and native LogiQA streams were checked on the host.
