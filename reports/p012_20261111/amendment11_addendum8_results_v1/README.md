@@ -28,6 +28,7 @@ Built with Qwen. Qwen2.5-3B-Instruct is used under the [Qwen Research License Ag
 | [L2-1 · LogiQA continuation decision](logiqa/l2_1/README.md) | [Analysis](logiqa/l2_1/ANALYSIS.json) | [Reconciliation](logiqa/l2_1/RECONCILIATION.json) |
 | [L2-2 · Llama on LogiQA at two rates](logiqa/l2_2/README.md) | [Analysis](logiqa/l2_2/ANALYSIS.json) | [Reconciliation](logiqa/l2_2/RECONCILIATION.json) |
 | [L2-3 · Llama on LogiQA at three rates](logiqa/l2_3/README.md) | [Analysis](logiqa/l2_3/ANALYSIS.json) | [Reconciliation](logiqa/l2_3/RECONCILIATION.json) |
+| [L2-4 · Second-seed confirmation on LogiQA](logiqa/l2_4/README.md) | [Analysis](logiqa/l2_4/ANALYSIS.json) | [Reconciliation](logiqa/l2_4/RECONCILIATION.json) |
 | [S5 · Qwen model size on GSM8K](s5/README.md) | [Analysis](s5/ANALYSIS.json) | [Reconciliation](s5/RECONCILIATION.json) |
 
 ## Per-cell evidence
