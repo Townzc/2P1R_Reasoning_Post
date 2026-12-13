@@ -1,0 +1,135 @@
+published and accepted (Addendum 8): {'e2 llama_base gsm8k': 2, 'e2 llama_instruct gsm8k': 2, 'e2 llama_instruct math': 2, 'e2 qwen_instruct gsm8k': 2, 'e2 qwen_instruct math': 2, 'm2 llama_instruct math': 8, 'm2 qwen_instruct math': 8, 's5 qwen_05b_instruct gsm8k': 13, 's5 qwen_3b_instruct gsm8k': 13}; LogiQA cells 13
+
+=== M2: MATH, second seed (candidates 1e-6 and 3e-6; greedy, 5,000 questions) ===
+  llama_instruct: 8 of 8 seed-29 cells published
+    L  seed 17 / seed 29   1e-06: 27.94 / 27.54 (-0.40)   3e-06: 31.18 / 31.16 (-0.02)      1e-05 (seed 17 only): 26.00
+    P  seed 17 / seed 29   1e-06: 32.02 / 31.90 (-0.12)   3e-06: 31.98 / 31.98 (+0.00)      1e-05 (seed 17 only): 27.96
+    K8 seed 17 / seed 29   1e-06: 32.08 / 31.96 (-0.12)   3e-06: 31.62 / 31.50 (-0.12)      1e-05 (seed 17 only): 25.32
+    R  seed 17 / seed 29   1e-06: 22.70 / 21.82 (-0.88)   3e-06: 24.88 / 24.18 (-0.70)      1e-05 (seed 17 only): 18.96
+    selected rates (for even half, for odd half, whole test): {'L': (3e-06, 3e-06, 3e-06), 'P': (3e-06, 1e-06, 3e-06), 'K8': (1e-06, 1e-06, 1e-06), 'R': (3e-06, 3e-06, 3e-06)}
+      P  - L   +0.26 [-0.68, +1.20] equivalent  (per seed +0.38, +0.14)   (two seeds, each at its own best rate)
+      P  - K8  -0.59 [-1.50, +0.33] equivalent  (per seed -0.52, -0.66)   (two seeds, each at its own best rate)
+      P  - R   +6.90 [+5.90, +7.91] clear  (per seed +6.68, +7.12)   (two seeds, each at its own best rate)
+      L  - R   +6.64 [+5.64, +7.64] clear  (per seed +6.30, +6.98)   (two seeds, each at its own best rate)
+      K8 - R   +7.49 [+6.47, +8.50] clear  (per seed +7.20, +7.78)   (two seeds, each at its own best rate)
+      fixed 1e-06 (two seeds): P-L +4.22 [+3.18, +5.31] clear; P-K8 -0.06 [-0.95, +0.81] equivalent; P-R +9.70 [+8.64, +10.79] clear; L-R +5.48 [+4.38, +6.59] clear; K8-R +9.76 [+8.73, +10.84] clear
+      fixed 3e-06 (two seeds): P-L +0.81 [-0.13, +1.76] equivalent; P-K8 +0.42 [-0.52, +1.36] equivalent; P-R +7.45 [+6.47, +8.46] clear; L-R +6.64 [+5.64, +7.64] clear; K8-R +7.03 [+6.06, +8.02] clear
+      whole-test rate (two seeds): P-L +0.81 [-0.13, +1.76] equivalent; P-K8 -0.04 [-0.97, +0.91] equivalent; P-R +7.45 [+6.47, +8.46] clear; L-R +6.64 [+5.64, +7.64] clear; K8-R +7.49 [+6.47, +8.50] clear
+      seed 29 alone: P-L +0.14 [-1.02, +1.30] below_threshold; P-K8 -0.66 [-1.76, +0.48] below_threshold; P-R +7.12 [+5.84, +8.40] threshold_met; L-R +6.98 [+5.70, +8.26] threshold_met; K8-R +7.78 [+6.50, +9.06] threshold_met
+  qwen_instruct: 8 of 8 seed-29 cells published
+    L  seed 17 / seed 29   1e-06: 44.36 / 44.76 (+0.40)   3e-06: 45.80 / 44.90 (-0.90)      1e-05 (seed 17 only): 43.16
+    P  seed 17 / seed 29   1e-06: 45.72 / 45.18 (-0.54)   3e-06: 45.54 / 45.52 (-0.02)      1e-05 (seed 17 only): 43.48
+    K8 seed 17 / seed 29   1e-06: 45.14 / 45.70 (+0.56)   3e-06: 46.04 / 45.80 (-0.24)      1e-05 (seed 17 only): 40.46
+    R  seed 17 / seed 29   1e-06: 38.74 / 39.62 (+0.88)   3e-06: 35.28 / 35.96 (+0.68)      1e-05 (seed 17 only): 32.70
+    selected rates (for even half, for odd half, whole test): {'L': (3e-06, 3e-06, 3e-06), 'P': (1e-06, 3e-06, 3e-06), 'K8': (3e-06, 3e-06, 3e-06), 'R': (1e-06, 1e-06, 1e-06)}
+      P  - L   +0.07 [-0.88, +1.03] equivalent  (per seed -0.28, +0.42)   (two seeds, each at its own best rate)
+      P  - K8  -0.50 [-1.48, +0.47] equivalent  (per seed -0.52, -0.48)   (two seeds, each at its own best rate)
+      P  - R   +6.24 [+5.14, +7.35] clear  (per seed +6.78, +5.70)   (two seeds, each at its own best rate)
+      L  - R   +6.17 [+5.07, +7.30] clear  (per seed +7.06, +5.28)   (two seeds, each at its own best rate)
+      K8 - R   +6.74 [+5.66, +7.86] clear  (per seed +7.30, +6.18)   (two seeds, each at its own best rate)
+      fixed 1e-06 (two seeds): P-L +0.89 [-0.17, +1.95] equivalent; P-K8 +0.03 [-0.81, +0.90] equivalent; P-R +6.27 [+5.17, +7.40] clear; L-R +5.38 [+4.27, +6.53] clear; K8-R +6.24 [+5.15, +7.36] clear
+      fixed 3e-06 (two seeds): P-L +0.18 [-0.78, +1.16] equivalent; P-K8 -0.39 [-1.35, +0.56] equivalent; P-R +9.91 [+8.85, +10.99] clear; L-R +9.73 [+8.64, +10.83] clear; K8-R +10.30 [+9.22, +11.40] clear
+      whole-test rate (two seeds): P-L +0.18 [-0.78, +1.16] equivalent; P-K8 -0.39 [-1.35, +0.56] equivalent; P-R +6.35 [+5.28, +7.45] clear; L-R +6.17 [+5.07, +7.30] clear; K8-R +6.74 [+5.66, +7.86] clear
+      seed 29 alone: P-L +0.76 [-0.44, +1.94] below_threshold; P-K8 -0.28 [-1.48, +0.92] below_threshold; P-R +5.90 [+4.62, +7.22] threshold_met; L-R +5.14 [+3.86, +6.48] threshold_met; K8-R +6.18 [+4.88, +7.48] threshold_met
+    Qwen Instruct best seed-29 cell: 2290 correct (45.80%); untuned 51.92%
+  cells within 2.0 points of seed 17: 16 of 16 published (needs 13 of 16)
+  predictions decided so far: {'M2-a': True, 'M2-b': True, 'M2-c': True, 'M2-d': True, 'M2-e': True, 'M2-f': True, 'M2-g': True, 'M2-h': True}
+  compared with published m2/ANALYSIS.json: 40 of my 40 contrasts found there, differ: none
+  prediction decisions compared with published m2/ANALYSIS.json: 8 in common, differ: none
+
+=== E2: epoch ladder at 512 problems, one solution each (seed 17, greedy) ===
+  gsm8k llama_instruct lr 3e-06   E2  49.51 (653)  E4  45.79 (604)  E8  47.31 (624)  E16 47.61 (628)   strictly decreasing: False
+        E4 - L  -3.71 [-6.29, -1.06] threshold_met    E4 - R  -1.82 [-4.47, +0.91] below_threshold
+        E8 - L  -2.20 [-4.93, +0.53] below_threshold    E8 - R  -0.30 [-2.81, +2.20] below_threshold
+  gsm8k llama_base     lr 1e-05   E2  15.47 (204)  E4  17.06 (225)  E8  14.48 (191)  E16 13.50 (178)   strictly decreasing: False
+        E4 - L  +1.59 [-0.68, +3.79] below_threshold    E4 - R  +3.56 [+1.29, +5.91] threshold_met
+        E8 - L  -0.99 [-3.18, +1.29] below_threshold    E8 - R  +0.99 [-1.21, +3.26] below_threshold
+  gsm8k qwen_instruct  lr 3e-06   E2  67.02 (884)  E4  70.36 (928)  E8  62.93 (830)  E16 65.66 (866)   strictly decreasing: False
+        E4 - L  +3.34 [+0.91, +5.76] threshold_met    E4 - R  +4.70 [+2.20, +7.28] threshold_met
+        E8 - L  -4.09 [-6.67, -1.44] threshold_met    E8 - R  -2.73 [-5.23, -0.23] below_threshold
+  math  llama_instruct lr 3e-06   E2  31.18 (1559)  E4  28.88 (1444)  E8  24.18 (1209)  E16 24.88 (1244)   strictly decreasing: False
+        E4 - L  -2.30 [-3.50, -1.12] below_threshold    E4 - R  +4.00 [+2.84, +5.18] threshold_met
+        E8 - L  -7.00 [-8.26, -5.74] threshold_met    E8 - R  -0.70 [-1.82, +0.44] below_threshold
+  math  qwen_instruct  lr 3e-06   E2  45.80 (2290)  E4  44.28 (2214)  E8  36.64 (1832)  E16 35.28 (1764)   strictly decreasing: True
+        E4 - L  -1.52 [-2.70, -0.32] below_threshold    E4 - R  +9.00 [+7.68, +10.32] threshold_met
+        E8 - L  -9.16 [-10.50, -7.82] threshold_met    E8 - R  +1.36 [+0.06, +2.64] below_threshold
+  GSM8K new cells within 3 points of L at the same rate: 3 of 6 published (needs 5 of 6)
+  predictions decided so far (numeric): {'E2-a': False, 'E2-b': True, 'E2-c': True, 'E2-g': False}
+  compared with published e2/ANALYSIS.json: 20 of my 20 contrasts found there, differ: none
+  compared with published e2_combined/ANALYSIS.json: 20 of my 20 contrasts found there, differ: none
+  prediction decisions compared with published e2/ANALYSIS.json: 4 in common, differ: none
+  prediction decisions compared with published e2_combined/ANALYSIS.json: 4 in common, differ: none
+
+=== E2 on LogiQA: Qwen Instruct at 1e-5, seed 17 (strict) ===
+  L (2 epochs) 675 (42.94%)   E4 726 (46.18%), at limit 82   E8 699 (44.47%), at limit 103   R (16 epochs) 729 (46.37%)   P at 1e-5 761 (48.41%)
+      E4 - L  +3.24 [+0.64, +5.92] threshold_met    E4 - R  -0.19 [-2.86, +2.54] below_threshold
+      E8 - L  +1.53 [-1.15, +4.26] below_threshold    E8 - R  -1.91 [-4.52, +0.76] below_threshold
+  predictions decided so far (LogiQA ladder): {'E2-d': True, 'E2-e': False, 'E2-f': True}
+  compared with published logiqa/e2_logiqa/ANALYSIS.json: 4 of my 4 contrasts found there, differ: none
+  prediction decisions compared with published logiqa/e2_logiqa/ANALYSIS.json: 3 in common, differ: none
+
+=== L2: LogiQA, Llama-3.2-1B-Instruct (strict) — 11 cells published ===
+    L  s17 3e-06: 34.67% (545; at limit 74; tolerant 545)   [Qwen 40.08%] | s17 1e-05: 35.69% (561; at limit 38; tolerant 561)   [Qwen 42.94%] | s17 3e-05: 34.67% (545; at limit 30; tolerant 545)   [Qwen 43.07%] | s29 1e-05: 36.32% (571; at limit 39; tolerant 571)   [Qwen 42.37%]
+    P  s17 3e-06: 34.99% (550; at limit 41; tolerant 550)   [Qwen 46.44%] | s17 1e-05: 38.74% (609; at limit 18; tolerant 609)   [Qwen 48.41%] | s17 3e-05: 38.23% (601; at limit 16; tolerant 601)   [Qwen 50.25%] | s29 1e-05: 38.74% (609; at limit 24; tolerant 609)   [Qwen 50.19%]
+    R  s17 3e-06: 34.92% (549; at limit 106; tolerant 550)   [Qwen 44.59%] | s17 1e-05: 35.11% (552; at limit 21; tolerant 552)   [Qwen 46.37%] | s17 3e-05: 34.48% (542; at limit 4; tolerant 542)   [Qwen 40.52%]
+  continuation conditions on P at 1e-5: finished 98.85% (>=80), valid box among finished 100.00% (>=95), strict 38.74% (>=30), most frequent letter 35.46% (<=45) -> all four hold
+    selected rates (even, odd, whole test): {'L': (1e-05, 3e-05, 1e-05), 'P': (1e-05, 3e-05, 1e-05), 'R': (1e-05, 3e-05, 1e-05)}; best on the whole test (ties to the lower rate): {'L': 1e-05, 'P': 1e-05, 'R': 1e-05}
+      P  - L   +3.37 [+0.51, +6.23] threshold_met   (seed 17, each at its own best rate)
+      P  - R   +4.26 [+1.21, +7.25] threshold_met   (seed 17, each at its own best rate)
+      R  - L   -0.89 [-3.82, +2.04] below_threshold   (seed 17, each at its own best rate)
+      fixed 3e-06: P-L +0.32 [-2.54, +3.12] below_threshold; P-R +0.06 [-2.80, +2.86] below_threshold; R-L +0.25 [-2.74, +3.18] below_threshold
+      fixed 1e-05: P-L +3.05 [+0.19, +5.92] threshold_met; P-R +3.63 [+0.64, +6.55] threshold_met; R-L -0.57 [-3.56, +2.48] below_threshold
+      fixed 3e-05: P-L +3.56 [+0.64, +6.55] threshold_met; P-R +3.75 [+0.64, +6.87] threshold_met; R-L -0.19 [-2.99, +2.74] below_threshold
+      tolerant scoring, each at its own best rate: P-L +3.37 [+0.51, +6.23] threshold_met; P-R +4.26 [+1.21, +7.25] threshold_met; R-L -0.89 [-3.82, +2.04] below_threshold
+    seed-29 rates by the rule: {'L': 1e-05, 'P': 1e-05, 'R': 1e-05}; still to run: [('R', 1e-05)]
+  predictions decided so far: {'L2-0': True, 'L2-a': True, 'L2-b': True, 'L2-c': False, 'L2-d': True, 'L2-e': True, 'L2-f': True}
+  compared with published logiqa/l2_3/ANALYSIS.json: 15 of my 15 contrasts found there, differ: none
+  prediction decisions compared with published logiqa/l2_3/ANALYSIS.json: 7 in common, differ: none
+  snapshot logiqa/l2_1/ANALYSIS.json (2 endpoints): 6 published contrasts, 6 recomputed on the same endpoints, differ: none
+  snapshot logiqa/l2_2/ANALYSIS.json (6 endpoints): 24 published contrasts, 24 recomputed on the same endpoints, differ: none
+  snapshot logiqa/l2_3/ANALYSIS.json (9 endpoints): 30 published contrasts, 30 recomputed on the same endpoints, differ: none
+
+=== S5: Qwen2.5 0.5B and 3B on GSM8K (seed 17; greedy, sampled in brackets) ===
+  1.5B reference (Qwen2.5-1.5B-Instruct, seed 17, rates 1e-6/3e-6/1e-5): P - L +6.44 [+4.17, +8.79] threshold_met
+      1.5B P  - L   +6.44 [+4.17, +8.79] threshold_met   (greedy; seed 17)
+      1.5B P  - K8  +3.56 [+1.44, +5.69] threshold_met   (greedy; seed 17)
+      1.5B P  - R   +7.81 [+5.16, +10.54] threshold_met   (greedy; seed 17)
+      1.5B L  - R   +1.36 [-1.29, +4.02] below_threshold   (greedy; seed 17)
+      1.5B K8 - R   +4.25 [+1.67, +6.90] threshold_met   (greedy; seed 17)
+      1.5B cells (greedy): L 1e-06: 65.28 3e-06: 67.02 1e-05: 65.66; P 1e-06: 72.18 3e-06: 73.46 1e-05: 70.28; K8 1e-06: 70.66 3e-06: 70.89 1e-05: 66.03; R 1e-06: 61.11 3e-06: 65.66 1e-05: 59.14; sampled seed-17 cells available: 0 of 12
+  qwen_05b_instruct: 12 fits published; untuned greedy 49.13% (648)
+    L  1e-06: 41.02 [33.67]  3e-06: 45.11 [39.00]  1e-05: 43.44 [38.76]
+    P  1e-06: 49.66 [42.97]  3e-06: 49.96 [45.38]  1e-05: 46.63 [44.05]
+    K8 1e-06: 48.29 [42.44]  3e-06: 51.10 [44.29]  1e-05: 44.58 [40.41]
+    R  1e-06: 37.60 [36.76]  3e-06: 40.86 [39.51]  1e-05: 35.25 [34.03]
+    boundary rule: extra 3e-05 cell opened for none; still to run: none
+      P  - L   +4.40 [+1.74, +7.05] threshold_met   |  sampled +6.39 [+5.23, +7.54] threshold_met
+      P  - K8  -1.59 [-4.17, +0.91] below_threshold   |  sampled +1.10 [+0.05, +2.17] below_threshold
+      P  - R   +8.64 [+5.84, +11.52] threshold_met   |  sampled +5.88 [+4.38, +7.39] threshold_met
+      L  - R   +4.25 [+1.21, +7.20] threshold_met   |  sampled -0.51 [-2.05, +1.00] below_threshold
+      K8 - R   +10.24 [+7.43, +13.12] threshold_met   |  sampled +4.78 [+3.32, +6.30] threshold_met
+    selected rates, greedy (even, odd, whole test): {'L': (3e-06, 3e-06, 3e-06), 'P': (1e-06, 3e-06, 3e-06), 'K8': (3e-06, 3e-06, 3e-06), 'R': (3e-06, 3e-06, 3e-06)}
+  qwen_3b_instruct: 12 fits published; untuned greedy 86.20% (1137)
+    L  1e-06: 76.42 [71.03]  3e-06: 78.85 [75.21]  1e-05: 76.19 [75.16]
+    P  1e-06: 79.15 [77.76]  3e-06: 81.73 [80.23]  1e-05: 79.30 [77.06]
+    K8 1e-06: 81.12 [77.40]  3e-06: 80.59 [79.32]  1e-05: 75.06 [73.12]
+    R  1e-06: 71.34 [71.32]  3e-06: 77.56 [76.19]  1e-05: 66.94 [67.12]
+    3B time rule on P at 3e-6: training 885 s + greedy 105 s + sampled 371 s = 1362 s (limit 3,000) -> all three rates
+    boundary rule: extra 3e-07 cell opened for none; still to run: none
+      P  - L   +2.88 [+0.76, +5.00] below_threshold   |  sampled +5.17 [+4.17, +6.19] threshold_met
+      P  - K8  +1.36 [-0.61, +3.34] below_threshold   |  sampled +0.91 [+0.06, +1.75] below_threshold
+      P  - R   +4.17 [+1.97, +6.37] threshold_met   |  sampled +4.04 [+2.69, +5.44] threshold_met
+      L  - R   +1.29 [-0.99, +3.64] below_threshold   |  sampled -1.14 [-2.45, +0.22] below_threshold
+      K8 - R   +2.81 [+0.53, +5.16] below_threshold   |  sampled +3.13 [+1.76, +4.53] threshold_met
+    selected rates, greedy (even, odd, whole test): {'L': (3e-06, 3e-06, 3e-06), 'P': (3e-06, 3e-06, 3e-06), 'K8': (1e-06, 3e-06, 1e-06), 'R': (3e-06, 3e-06, 3e-06)}
+      0.5B L  at 3e-06 minus untuned: -4.02 [-6.75, -1.29] threshold_met
+      0.5B P  at 3e-06 minus untuned: +0.83 [-1.97, +3.56] below_threshold
+      0.5B K8 at 3e-06 minus untuned: +1.97 [-0.76, +4.70] below_threshold
+      0.5B R  at 3e-06 minus untuned: -8.26 [-11.15, -5.38] threshold_met
+      3B   L  at 3e-06 minus untuned: -7.35 [-9.40, -5.38] threshold_met
+      3B   P  at 3e-06 minus untuned: -4.47 [-6.52, -2.43] threshold_met
+      3B   K8 at 1e-06 minus untuned: -5.08 [-7.05, -3.11] threshold_met
+      3B   R  at 3e-06 minus untuned: -8.64 [-10.84, -6.60] threshold_met
+  predictions decided so far: {'S5-a': True, 'S5-b': True, 'S5-c': True, 'S5-d': True, 'S5-e': False, 'S5-f': True, 'S5-g': False, 'S5-h': False, 'S5-i': True, 'S5-j': False, 'S5-k': True}
+  compared with published s5/ANALYSIS.json: 20 of my 20 contrasts found there, differ: none
+  prediction decisions compared with published s5/ANALYSIS.json: 11 in common, differ: none
