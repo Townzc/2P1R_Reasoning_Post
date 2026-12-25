@@ -110,7 +110,7 @@ def readme(report):
     a, b = report["complete_long"], report["complete_concise"]
     lines = ["# Addendum 9 T0 data for independent review", "",
         "Independent review of the paired MATH files, selection rules and test exclusions is pending.",
-        "T1 and T2 training remain on hold. T2 also requires the T2-0 evaluation.", "",
+        "Addendum 11 (27effac9a) allows T1 L and R on the frozen 512-row prefix. T1 P requires review of both files. T2 was cancelled. The historical T0 receipt retains the original USD 240 threshold. The current shared limit is USD 280.", "",
         "Both files preserve the first 512 rows byte for byte. New long answers start at candidate 571. "
         "New concise rewrites start at row 513. The offline replay used the frozen selection and scoring code.", "",
         f"Long answers qualified for 4,096 of {a['processed']:,} candidates ({a['eligible_rate']:.2%}). "
