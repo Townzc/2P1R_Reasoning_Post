@@ -5456,3 +5456,7 @@ Codex checked the 22 files in two anonymous Qwen downloads against the pinned up
 ## Amendment 11 Addendum 8, execution and reconciliation, 2026-12-13 PST
 
 Codex ran 64 new fits and 2 untuned evaluations on two A800s. Each endpoint has greedy evidence and 24 trained S5 endpoints also have eight-draw evidence. The approved programs reproduced 8 block analyses byte for byte. The release includes 33 prediction decisions, an independent comparison check, public numeric rescoring, restricted LogiQA choice records and timestamped removal receipts for 64 new checkpoints. The retained inventory and native LogiQA streams were checked on the host.
+
+## Amendment 11 Addendum 9, C1 draw construction, 2026-12-25 PST
+
+Codex generated the three paired redraws for each task, verified the frozen S1 bytes, reconstructed C6 selection and independently checked training lengths with both tokenizers. [Data review](reports/p012_20261111/amendment11_addendum9_review_a_v1/README.md)

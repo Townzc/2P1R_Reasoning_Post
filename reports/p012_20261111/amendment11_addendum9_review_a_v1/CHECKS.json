@@ -1,0 +1,1064 @@
+{
+  "protocol": "29c90cacc67c09bf7a72e7457857d9a206b43e03",
+  "data_manifest_sha256": "3fe4971fbaa9e8648e93835a8a7ce6344f5912693e68025babee7d8c82a1088d",
+  "transformers": "4.57.6",
+  "cpu_only": true,
+  "models": {
+    "llama_instruct": {
+      "repo": "meta-llama/Llama-3.2-1B-Instruct",
+      "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+      "files_checked": 11,
+      "snapshot_manifest_sha256": "abf7073401d27814eab748138e093a5812398f0121e03843aeec144e3f102913",
+      "validation": {
+        "gsm8k": {
+          "rows": 500,
+          "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+          "max_prompt_tokens": 179,
+          "model_context": 8192,
+          "ordered_prompt_ids_sha256": "ee0703c1eb79392553378f785a0f641b1f46fe3657612b11817d2fbf4d1341df"
+        },
+        "math": {
+          "rows": 500,
+          "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+          "max_prompt_tokens": 514,
+          "model_context": 8192,
+          "ordered_prompt_ids_sha256": "79d32dac7453130b197161cd30fbeaedf9a7d56678273f62ee24402fdae65e5b"
+        }
+      },
+      "training_row_lengths_checked": 52224
+    },
+    "qwen_instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "files_checked": 9,
+      "snapshot_manifest_sha256": "3dbb5b1dfcbf6610ebd84736f3a00a1b9e561c926327fdbc9ed25047e642f638",
+      "validation": {
+        "gsm8k": {
+          "rows": 500,
+          "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+          "max_prompt_tokens": 188,
+          "model_context": 8192,
+          "ordered_prompt_ids_sha256": "9c2044cf0ec24f9e4237aa57d9ea320e8924cc6d6d2a34d5716f5d29f9e8695e"
+        },
+        "math": {
+          "rows": 500,
+          "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+          "max_prompt_tokens": 538,
+          "model_context": 8192,
+          "ordered_prompt_ids_sha256": "755465cee54540b3cd2d43f26590e8861c9d5fd8faf9ece2e73652abdbee6519"
+        }
+      },
+      "training_row_lengths_checked": 52224
+    }
+  },
+  "checks": [
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "5fc82310c8a78fec3ef47927b1c69a0e04ff83a570d87d652c029fde63fa0efb",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 749
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "5fc82310c8a78fec3ef47927b1c69a0e04ff83a570d87d652c029fde63fa0efb",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 749
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "fa1bd3b8fe7a8663d795a62f44f655d2411056bea2ec06e2e55d8cb1a6ed6300",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 990
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "64ec7b6388fcdf227defe7bf1b495b0a99b350da5f8a5e66ae5d5d56ea70f6b7",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 982
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "baf09b74d05cd0db68c2eca5691ae47e9ac4d19b16ca460f5bd91907bfe57e9e",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 578
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "baf09b74d05cd0db68c2eca5691ae47e9ac4d19b16ca460f5bd91907bfe57e9e",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 578
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "85b8c572269b30171ec408eff72778e01c220f5e86981be6b6bc779edcface93",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 990
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "4fe8d81db777da0b501dd0a4d19a25c929530d60b04b93b125da99373772e4d2",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 882
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "3725e5d05f2f6e0e8cd0a01f300b0c16495f7054d5e2a8265f0ba515f2a45ca1",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 601
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "3725e5d05f2f6e0e8cd0a01f300b0c16495f7054d5e2a8265f0ba515f2a45ca1",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 601
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "187692f7a59c22473e99780469342f327d13e0f88695a47b1237161056d1c845",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 990
+    },
+    {
+      "task": "gsm8k",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "59ce29d97c20e53353b928cd471fc8f80338b3a616ac80ec90e5c90ba090a075",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 909
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1275
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1275
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "b1dace6d76693b7e9df3199a0ac0f3d411daa387f71631068e83c051e285d3ee",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1930
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261203,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "788752f32613166e7c19056f7640b62c9cf7ec7d1084bc413a74c7c51ba97830",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1410
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1773
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1773
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "7884eb891c1779b27ce8aa1c6184a3733c2cd6c472c1d815a4be83520fc82d4c",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1930
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261204,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "4338ef9a4ac40dab28847f579c95b1f61de6fecd3d791abba9e617e7da412b70",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 2012
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1249
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1249
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "84c7852d98d5c9de609c4d1bba62d1f8944f5c04b6f81e12c74658342920218b",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1930
+    },
+    {
+      "task": "math",
+      "student": "llama_instruct",
+      "draw": 20261205,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "7a20a8220cf842bd00112d45d0df055c4b40c42e59d2a1708cc759b4d6741c0a",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1356
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "5fc82310c8a78fec3ef47927b1c69a0e04ff83a570d87d652c029fde63fa0efb",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 817
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "5fc82310c8a78fec3ef47927b1c69a0e04ff83a570d87d652c029fde63fa0efb",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 817
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "fa1bd3b8fe7a8663d795a62f44f655d2411056bea2ec06e2e55d8cb1a6ed6300",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1093
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "64ec7b6388fcdf227defe7bf1b495b0a99b350da5f8a5e66ae5d5d56ea70f6b7",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1072
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "baf09b74d05cd0db68c2eca5691ae47e9ac4d19b16ca460f5bd91907bfe57e9e",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 638
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "baf09b74d05cd0db68c2eca5691ae47e9ac4d19b16ca460f5bd91907bfe57e9e",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 638
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "85b8c572269b30171ec408eff72778e01c220f5e86981be6b6bc779edcface93",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1093
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "4fe8d81db777da0b501dd0a4d19a25c929530d60b04b93b125da99373772e4d2",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 960
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "3725e5d05f2f6e0e8cd0a01f300b0c16495f7054d5e2a8265f0ba515f2a45ca1",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 631
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "3725e5d05f2f6e0e8cd0a01f300b0c16495f7054d5e2a8265f0ba515f2a45ca1",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 631
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "187692f7a59c22473e99780469342f327d13e0f88695a47b1237161056d1c845",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1093
+    },
+    {
+      "task": "gsm8k",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "59ce29d97c20e53353b928cd471fc8f80338b3a616ac80ec90e5c90ba090a075",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 937
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1306
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1306
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "b1dace6d76693b7e9df3199a0ac0f3d411daa387f71631068e83c051e285d3ee",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 2097
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261203,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "788752f32613166e7c19056f7640b62c9cf7ec7d1084bc413a74c7c51ba97830",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1554
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1888
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1888
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "7884eb891c1779b27ce8aa1c6184a3733c2cd6c472c1d815a4be83520fc82d4c",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 2097
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261204,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "4338ef9a4ac40dab28847f579c95b1f61de6fecd3d791abba9e617e7da412b70",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 2143
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "L",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 2,
+        "presentations": 1024,
+        "effective_batch": 8,
+        "expected_updates": 128,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1348
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "R",
+      "seed": 17,
+      "file": "p512_k1.jsonl",
+      "sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 1,
+        "distinct_rows": 512,
+        "epochs": 16,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1348
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "P",
+      "seed": 17,
+      "file": "p4096_k1.jsonl",
+      "sha256": "84c7852d98d5c9de609c4d1bba62d1f8944f5c04b6f81e12c74658342920218b",
+      "dose": {
+        "parents": 4096,
+        "paths_per_parent": 1,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 2097
+    },
+    {
+      "task": "math",
+      "student": "qwen_instruct",
+      "draw": 20261205,
+      "cell": "K8",
+      "seed": 17,
+      "file": "p512_k8.jsonl",
+      "sha256": "7a20a8220cf842bd00112d45d0df055c4b40c42e59d2a1708cc759b4d6741c0a",
+      "dose": {
+        "parents": 512,
+        "paths_per_parent": 8,
+        "distinct_rows": 4096,
+        "epochs": 2,
+        "presentations": 8192,
+        "effective_batch": 8,
+        "expected_updates": 1024,
+        "constraint": "sample_presentations",
+        "equal_tokens_or_flops_claimed": false
+      },
+      "max_training_tokens": 1447
+    }
+  ]
+}

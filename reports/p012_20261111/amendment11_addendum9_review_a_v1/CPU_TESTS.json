@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "mode": "CPU C1 data freeze, tokenizer and full redraw replay",
+  "cuda_visible_devices": "",
+  "new_model_training_runs": 0,
+  "new_model_generation_runs": 0,
+  "python": "3.12.14",
+  "packages": {
+    "pytest": "8.4.2",
+    "transformers": "4.57.6",
+    "tokenizers": "0.22.2",
+    "numpy": "2.5.4"
+  },
+  "tests": {
+    "passed": 147,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 0,
+    "modules": {
+      "test_p012_a11_addendum4": 4,
+      "test_p012_a11_addendum4_analysis": 4,
+      "test_p012_a11_addendum6": 11,
+      "test_p012_a11_addendum7": 8,
+      "test_p012_a11_addendum7_b": 8,
+      "test_p012_a11_addendum7_device": 6,
+      "test_p012_a11_addendum8": 8,
+      "test_p012_a11_grid": 5,
+      "test_p012_checkpoints": 8,
+      "test_p012_evaluation": 28,
+      "test_p012_generation": 1,
+      "test_p012_registered": 13,
+      "test_p012_scoring": 20,
+      "test_p012_training_config": 15,
+      "test_p012_a11_addendum9_data": 6,
+      "test_p012_grid": 2
+    },
+    "addendum9_data_test_cases": [
+      "test_cutoff_inclusive_both_families",
+      "test_frozen_split",
+      "test_manifest_coverage",
+      "test_overlap_wrong_task_order_and_duplicates_fail",
+      "test_shared_rows_are_exact_not_just_parent_ids",
+      "test_undersupplied_parent_is_never_replaced"
+    ],
+    "command": "CUDA_VISIBLE_DEVICES=\"\" HF_HUB_OFFLINE=1 python -B -m pytest -q -p no:cacheprovider tests/test_p012_a11_addendum4.py tests/test_p012_a11_addendum4_analysis.py tests/test_p012_a11_addendum6.py tests/test_p012_a11_addendum7.py tests/test_p012_a11_addendum7_b.py tests/test_p012_a11_addendum7_device.py tests/test_p012_a11_addendum8.py tests/test_p012_a11_grid.py tests/test_p012_checkpoints.py tests/test_p012_evaluation.py tests/test_p012_generation.py tests/test_p012_registered.py tests/test_p012_scoring.py tests/test_p012_training_config.py tests/test_p012_a11_addendum9_data.py tests/test_p012_grid.py"
+  },
+  "private_jsonl_byte_replays": 20,
+  "replay_equal_to_data_manifest": true,
+  "data_sha256": "3fe4971fbaa9e8648e93835a8a7ce6344f5912693e68025babee7d8c82a1088d",
+  "checks_sha256": "175ff24ad7a29c40ed263cca6c33ce6396fb88a6c6d97abfee96985433e8fee5"
+}

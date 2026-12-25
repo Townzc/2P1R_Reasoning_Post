@@ -1,0 +1,761 @@
+{
+  "protocol": "29c90cacc67c09bf7a72e7457857d9a206b43e03",
+  "cpu_only": true,
+  "c6_manifest_sha256": "c9e9916f23164e6977959c0686ca51389863ac651ed10e22eabc55533ab9e8a9",
+  "collection_database_sha256": "062d41b021a6da982e859cd7e8cd729b15ae0d6220b5a8f9ab1d5bc26d711d25",
+  "length_database_sha256": "fd18addbffff6fe1c3fb53597678d2e9bf7a42dd81b3a8dd1cb1cd5ce14a20e0",
+  "length_manifest_sha256": "1f1408a09b9c31af6d295a9da7a94e701b7972bce05fd22971f908b2bef61168",
+  "length_method": "source and target encoded separately, matching LLaMA-Factory encode_oneturn; no truncation; efficient_eos=False for both fixed templates",
+  "tokenizers": {
+    "qwen": {
+      "members": [
+        "Qwen__Qwen2.5-1.5B",
+        "Qwen__Qwen2.5-1.5B-Instruct"
+      ],
+      "backend_equivalent_without_postprocessor": true,
+      "backend_config_sha256": "bc3eeb5d24e044f937170085e9dd623765a55ed336b8e1c462f7ac7bf3654426",
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "assistant_suffix": "<|im_end|>\n"
+    },
+    "llama3": {
+      "members": [
+        "meta-llama__Llama-3.2-1B",
+        "meta-llama__Llama-3.2-1B-Instruct"
+      ],
+      "backend_equivalent_without_postprocessor": true,
+      "backend_config_sha256": "2b1fcec8414c85ba3facb5aae88433b03aff0dea2cafbd00371450a0188bd353",
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "assistant_suffix": "<|eot_id|>"
+    }
+  },
+  "tasks": {
+    "gsm8k": {
+      "parent_order_sha256": "5d2a4eb420f89cef46b1e68805fada9ef89173d539161935de974252c4297ceb",
+      "selected8_sha256": "53f892907b0179329f55f0472f0c89c23c6689f74929e96318a292a185f56584",
+      "eligible_excluding_holdout": 6897,
+      "reconstructed_c6_rows": 36768,
+      "holdout500": {
+        "rows": 500,
+        "sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+        "bytes": 184297
+      },
+      "holdout_gold_and_prompt_matches": 500,
+      "draws": {
+        "20261203": {
+          "files": {
+            "p512_k1.jsonl": {
+              "rows": 512,
+              "sha256": "5fc82310c8a78fec3ef47927b1c69a0e04ff83a570d87d652c029fde63fa0efb",
+              "bytes": 761621,
+              "parents": 512,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 121,
+                  "max": 749,
+                  "total": 117919,
+                  "mean": 230.310546875,
+                  "p25": 186,
+                  "p50": 222,
+                  "p75": 262,
+                  "p90": 310,
+                  "p95": 343,
+                  "p99": 398
+                },
+                "qwen": {
+                  "min": 141,
+                  "max": 817,
+                  "total": 132516,
+                  "mean": 258.8203125,
+                  "p25": 210,
+                  "p50": 251,
+                  "p75": 295,
+                  "p90": 347,
+                  "p95": 378,
+                  "p99": 454
+                }
+              }
+            },
+            "p4096_k1.jsonl": {
+              "rows": 4096,
+              "sha256": "fa1bd3b8fe7a8663d795a62f44f655d2411056bea2ec06e2e55d8cb1a6ed6300",
+              "bytes": 6064245,
+              "parents": 4096,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 111,
+                  "max": 990,
+                  "total": 944100,
+                  "mean": 230.4931640625,
+                  "p25": 185,
+                  "p50": 220,
+                  "p75": 264,
+                  "p90": 315,
+                  "p95": 349,
+                  "p99": 419
+                },
+                "qwen": {
+                  "min": 127,
+                  "max": 1093,
+                  "total": 1058191,
+                  "mean": 258.347412109375,
+                  "p25": 208,
+                  "p50": 247,
+                  "p75": 295,
+                  "p90": 352,
+                  "p95": 390,
+                  "p99": 468
+                }
+              }
+            },
+            "p512_k8.jsonl": {
+              "rows": 4096,
+              "sha256": "64ec7b6388fcdf227defe7bf1b495b0a99b350da5f8a5e66ae5d5d56ea70f6b7",
+              "bytes": 6074265,
+              "parents": 512,
+              "paths_per_parent": 8,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 121,
+                  "max": 982,
+                  "total": 942172,
+                  "mean": 230.0224609375,
+                  "p25": 185,
+                  "p50": 221,
+                  "p75": 263,
+                  "p90": 309,
+                  "p95": 344,
+                  "p99": 425
+                },
+                "qwen": {
+                  "min": 132,
+                  "max": 1072,
+                  "total": 1059376,
+                  "mean": 258.63671875,
+                  "p25": 209,
+                  "p50": 249,
+                  "p75": 295,
+                  "p90": 348,
+                  "p95": 388,
+                  "p99": 477
+                }
+              }
+            }
+          },
+          "L_equals_P_prefix": true,
+          "L_equals_first_K8_solutions": true,
+          "s1_sha256": "5fc82310c8a78fec3ef47927b1c69a0e04ff83a570d87d652c029fde63fa0efb",
+          "s1_byte_identical": true
+        },
+        "20261204": {
+          "files": {
+            "p512_k1.jsonl": {
+              "rows": 512,
+              "sha256": "baf09b74d05cd0db68c2eca5691ae47e9ac4d19b16ca460f5bd91907bfe57e9e",
+              "bytes": 752125,
+              "parents": 512,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 118,
+                  "max": 578,
+                  "total": 116759,
+                  "mean": 228.044921875,
+                  "p25": 184,
+                  "p50": 219,
+                  "p75": 260,
+                  "p90": 309,
+                  "p95": 337,
+                  "p99": 401
+                },
+                "qwen": {
+                  "min": 135,
+                  "max": 638,
+                  "total": 130574,
+                  "mean": 255.02734375,
+                  "p25": 204,
+                  "p50": 245,
+                  "p75": 290,
+                  "p90": 345,
+                  "p95": 377,
+                  "p99": 436
+                }
+              }
+            },
+            "p4096_k1.jsonl": {
+              "rows": 4096,
+              "sha256": "85b8c572269b30171ec408eff72778e01c220f5e86981be6b6bc779edcface93",
+              "bytes": 6071455,
+              "parents": 4096,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 118,
+                  "max": 990,
+                  "total": 945382,
+                  "mean": 230.80615234375,
+                  "p25": 185,
+                  "p50": 220,
+                  "p75": 264,
+                  "p90": 316,
+                  "p95": 352,
+                  "p99": 420
+                },
+                "qwen": {
+                  "min": 134,
+                  "max": 1093,
+                  "total": 1058989,
+                  "mean": 258.542236328125,
+                  "p25": 208,
+                  "p50": 246,
+                  "p75": 296,
+                  "p90": 352,
+                  "p95": 391,
+                  "p99": 473
+                }
+              }
+            },
+            "p512_k8.jsonl": {
+              "rows": 4096,
+              "sha256": "4fe8d81db777da0b501dd0a4d19a25c929530d60b04b93b125da99373772e4d2",
+              "bytes": 6019614,
+              "parents": 512,
+              "paths_per_parent": 8,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 113,
+                  "max": 882,
+                  "total": 936745,
+                  "mean": 228.697509765625,
+                  "p25": 181,
+                  "p50": 218,
+                  "p75": 264,
+                  "p90": 312,
+                  "p95": 345,
+                  "p99": 428
+                },
+                "qwen": {
+                  "min": 131,
+                  "max": 960,
+                  "total": 1047547,
+                  "mean": 255.748779296875,
+                  "p25": 202,
+                  "p50": 246,
+                  "p75": 293,
+                  "p90": 347,
+                  "p95": 382,
+                  "p99": 475
+                }
+              }
+            }
+          },
+          "L_equals_P_prefix": true,
+          "L_equals_first_K8_solutions": true,
+          "s1_sha256": "baf09b74d05cd0db68c2eca5691ae47e9ac4d19b16ca460f5bd91907bfe57e9e",
+          "s1_byte_identical": true
+        },
+        "20261205": {
+          "files": {
+            "p512_k1.jsonl": {
+              "rows": 512,
+              "sha256": "3725e5d05f2f6e0e8cd0a01f300b0c16495f7054d5e2a8265f0ba515f2a45ca1",
+              "bytes": 762903,
+              "parents": 512,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 111,
+                  "max": 601,
+                  "total": 118506,
+                  "mean": 231.45703125,
+                  "p25": 185,
+                  "p50": 220,
+                  "p75": 264,
+                  "p90": 320,
+                  "p95": 353,
+                  "p99": 419
+                },
+                "qwen": {
+                  "min": 127,
+                  "max": 631,
+                  "total": 133246,
+                  "mean": 260.24609375,
+                  "p25": 210,
+                  "p50": 248,
+                  "p75": 300,
+                  "p90": 357,
+                  "p95": 392,
+                  "p99": 461
+                }
+              }
+            },
+            "p4096_k1.jsonl": {
+              "rows": 4096,
+              "sha256": "187692f7a59c22473e99780469342f327d13e0f88695a47b1237161056d1c845",
+              "bytes": 6040600,
+              "parents": 4096,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 111,
+                  "max": 990,
+                  "total": 940010,
+                  "mean": 229.49462890625,
+                  "p25": 184,
+                  "p50": 219,
+                  "p75": 263,
+                  "p90": 315,
+                  "p95": 349,
+                  "p99": 415
+                },
+                "qwen": {
+                  "min": 127,
+                  "max": 1093,
+                  "total": 1053664,
+                  "mean": 257.2421875,
+                  "p25": 207,
+                  "p50": 246,
+                  "p75": 294,
+                  "p90": 351,
+                  "p95": 388,
+                  "p99": 465
+                }
+              }
+            },
+            "p512_k8.jsonl": {
+              "rows": 4096,
+              "sha256": "59ce29d97c20e53353b928cd471fc8f80338b3a616ac80ec90e5c90ba090a075",
+              "bytes": 6132275,
+              "parents": 512,
+              "paths_per_parent": 8,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 110,
+                  "max": 909,
+                  "total": 953290,
+                  "mean": 232.73681640625,
+                  "p25": 185,
+                  "p50": 222,
+                  "p75": 269,
+                  "p90": 318,
+                  "p95": 354,
+                  "p99": 436
+                },
+                "qwen": {
+                  "min": 124,
+                  "max": 937,
+                  "total": 1071482,
+                  "mean": 261.59228515625,
+                  "p25": 208,
+                  "p50": 250,
+                  "p75": 302,
+                  "p90": 358,
+                  "p95": 397,
+                  "p99": 480
+                }
+              }
+            }
+          },
+          "L_equals_P_prefix": true,
+          "L_equals_first_K8_solutions": true,
+          "s1_sha256": "3725e5d05f2f6e0e8cd0a01f300b0c16495f7054d5e2a8265f0ba515f2a45ca1",
+          "s1_byte_identical": true
+        }
+      },
+      "pairwise_shared_parents": {
+        "20261203_20261204": {
+          "512": 30,
+          "4096": 2433
+        },
+        "20261203_20261205": {
+          "512": 28,
+          "4096": 2468
+        },
+        "20261204_20261205": {
+          "512": 40,
+          "4096": 2416
+        }
+      }
+    },
+    "math": {
+      "parent_order_sha256": "f154a815e6d540e132f8fa4cef1c69cf00b9cf7d63266c6ead716be019caa650",
+      "selected8_sha256": "7889bd3de6fb57a225d76163cb6ec1556c417091242817f88e6a468b277a454c",
+      "eligible_excluding_holdout": 6123,
+      "reconstructed_c6_rows": 36768,
+      "holdout500": {
+        "rows": 500,
+        "sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+        "bytes": 155534
+      },
+      "holdout_gold_and_prompt_matches": 500,
+      "draws": {
+        "20261203": {
+          "files": {
+            "p512_k1.jsonl": {
+              "rows": 512,
+              "sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+              "bytes": 917475,
+              "parents": 512,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 95,
+                  "max": 1275,
+                  "total": 206180,
+                  "mean": 402.6953125,
+                  "p25": 248,
+                  "p50": 346,
+                  "p75": 511,
+                  "p90": 693,
+                  "p95": 888,
+                  "p99": 1092
+                },
+                "qwen": {
+                  "min": 107,
+                  "max": 1306,
+                  "total": 220341,
+                  "mean": 430.353515625,
+                  "p25": 267,
+                  "p50": 371,
+                  "p75": 547,
+                  "p90": 728,
+                  "p95": 918,
+                  "p99": 1137
+                }
+              }
+            },
+            "p4096_k1.jsonl": {
+              "rows": 4096,
+              "sha256": "b1dace6d76693b7e9df3199a0ac0f3d411daa387f71631068e83c051e285d3ee",
+              "bytes": 7279858,
+              "parents": 4096,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 95,
+                  "max": 1930,
+                  "total": 1633610,
+                  "mean": 398.83056640625,
+                  "p25": 244,
+                  "p50": 345,
+                  "p75": 497,
+                  "p90": 688,
+                  "p95": 853,
+                  "p99": 1086
+                },
+                "qwen": {
+                  "min": 107,
+                  "max": 2097,
+                  "total": 1746404,
+                  "mean": 426.3681640625,
+                  "p25": 266,
+                  "p50": 371,
+                  "p75": 529,
+                  "p90": 722,
+                  "p95": 895,
+                  "p99": 1129
+                }
+              }
+            },
+            "p512_k8.jsonl": {
+              "rows": 4096,
+              "sha256": "788752f32613166e7c19056f7640b62c9cf7ec7d1084bc413a74c7c51ba97830",
+              "bytes": 7293498,
+              "parents": 512,
+              "paths_per_parent": 8,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 95,
+                  "max": 1410,
+                  "total": 1629075,
+                  "mean": 397.723388671875,
+                  "p25": 243,
+                  "p50": 348,
+                  "p75": 499,
+                  "p90": 675,
+                  "p95": 835,
+                  "p99": 1065
+                },
+                "qwen": {
+                  "min": 107,
+                  "max": 1554,
+                  "total": 1740028,
+                  "mean": 424.8115234375,
+                  "p25": 263,
+                  "p50": 373,
+                  "p75": 532,
+                  "p90": 722,
+                  "p95": 870,
+                  "p99": 1118
+                }
+              }
+            }
+          },
+          "L_equals_P_prefix": true,
+          "L_equals_first_K8_solutions": true
+        },
+        "20261204": {
+          "files": {
+            "p512_k1.jsonl": {
+              "rows": 512,
+              "sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+              "bytes": 913383,
+              "parents": 512,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 106,
+                  "max": 1773,
+                  "total": 204380,
+                  "mean": 399.1796875,
+                  "p25": 254,
+                  "p50": 346,
+                  "p75": 515,
+                  "p90": 652,
+                  "p95": 788,
+                  "p99": 1053
+                },
+                "qwen": {
+                  "min": 122,
+                  "max": 1888,
+                  "total": 218416,
+                  "mean": 426.59375,
+                  "p25": 273,
+                  "p50": 376,
+                  "p75": 543,
+                  "p90": 690,
+                  "p95": 809,
+                  "p99": 1135
+                }
+              }
+            },
+            "p4096_k1.jsonl": {
+              "rows": 4096,
+              "sha256": "7884eb891c1779b27ce8aa1c6184a3733c2cd6c472c1d815a4be83520fc82d4c",
+              "bytes": 7336611,
+              "parents": 4096,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 91,
+                  "max": 1930,
+                  "total": 1651084,
+                  "mean": 403.0966796875,
+                  "p25": 246,
+                  "p50": 348,
+                  "p75": 509,
+                  "p90": 694,
+                  "p95": 849,
+                  "p99": 1060
+                },
+                "qwen": {
+                  "min": 101,
+                  "max": 2097,
+                  "total": 1766051,
+                  "mean": 431.164794921875,
+                  "p25": 267,
+                  "p50": 376,
+                  "p75": 540,
+                  "p90": 733,
+                  "p95": 894,
+                  "p99": 1109
+                }
+              }
+            },
+            "p512_k8.jsonl": {
+              "rows": 4096,
+              "sha256": "4338ef9a4ac40dab28847f579c95b1f61de6fecd3d791abba9e617e7da412b70",
+              "bytes": 7296212,
+              "parents": 512,
+              "paths_per_parent": 8,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 101,
+                  "max": 2012,
+                  "total": 1639983,
+                  "mean": 400.386474609375,
+                  "p25": 245,
+                  "p50": 356,
+                  "p75": 507,
+                  "p90": 665,
+                  "p95": 808,
+                  "p99": 1070
+                },
+                "qwen": {
+                  "min": 116,
+                  "max": 2143,
+                  "total": 1752746,
+                  "mean": 427.91650390625,
+                  "p25": 267,
+                  "p50": 385,
+                  "p75": 538,
+                  "p90": 704,
+                  "p95": 848,
+                  "p99": 1118
+                }
+              }
+            }
+          },
+          "L_equals_P_prefix": true,
+          "L_equals_first_K8_solutions": true
+        },
+        "20261205": {
+          "files": {
+            "p512_k1.jsonl": {
+              "rows": 512,
+              "sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+              "bytes": 914311,
+              "parents": 512,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 106,
+                  "max": 1249,
+                  "total": 204526,
+                  "mean": 399.46484375,
+                  "p25": 244,
+                  "p50": 347,
+                  "p75": 519,
+                  "p90": 682,
+                  "p95": 835,
+                  "p99": 998
+                },
+                "qwen": {
+                  "min": 122,
+                  "max": 1348,
+                  "total": 218495,
+                  "mean": 426.748046875,
+                  "p25": 265,
+                  "p50": 374,
+                  "p75": 545,
+                  "p90": 735,
+                  "p95": 886,
+                  "p99": 1025
+                }
+              }
+            },
+            "p4096_k1.jsonl": {
+              "rows": 4096,
+              "sha256": "84c7852d98d5c9de609c4d1bba62d1f8944f5c04b6f81e12c74658342920218b",
+              "bytes": 7314249,
+              "parents": 4096,
+              "paths_per_parent": 1,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 91,
+                  "max": 1930,
+                  "total": 1639949,
+                  "mean": 400.378173828125,
+                  "p25": 245,
+                  "p50": 344,
+                  "p75": 500,
+                  "p90": 701,
+                  "p95": 868,
+                  "p99": 1067
+                },
+                "qwen": {
+                  "min": 101,
+                  "max": 2097,
+                  "total": 1753212,
+                  "mean": 428.0302734375,
+                  "p25": 266,
+                  "p50": 373,
+                  "p75": 531,
+                  "p90": 735,
+                  "p95": 912,
+                  "p99": 1125
+                }
+              }
+            },
+            "p512_k8.jsonl": {
+              "rows": 4096,
+              "sha256": "7a20a8220cf842bd00112d45d0df055c4b40c42e59d2a1708cc759b4d6741c0a",
+              "bytes": 7358245,
+              "parents": 512,
+              "paths_per_parent": 8,
+              "holdout_overlap": 0,
+              "demonstration_overlap": 0,
+              "training_tokens": {
+                "llama3": {
+                  "min": 101,
+                  "max": 1356,
+                  "total": 1656385,
+                  "mean": 404.390869140625,
+                  "p25": 246,
+                  "p50": 356,
+                  "p75": 517,
+                  "p90": 682,
+                  "p95": 839,
+                  "p99": 1048
+                },
+                "qwen": {
+                  "min": 117,
+                  "max": 1447,
+                  "total": 1768340,
+                  "mean": 431.7236328125,
+                  "p25": 267,
+                  "p50": 380,
+                  "p75": 546,
+                  "p90": 720,
+                  "p95": 885,
+                  "p99": 1103
+                }
+              }
+            }
+          },
+          "L_equals_P_prefix": true,
+          "L_equals_first_K8_solutions": true
+        }
+      },
+      "pairwise_shared_parents": {
+        "20261203_20261204": {
+          "512": 39,
+          "4096": 2761
+        },
+        "20261203_20261205": {
+          "512": 38,
+          "4096": 2767
+        },
+        "20261204_20261205": {
+          "512": 35,
+          "4096": 2703
+        }
+      }
+    }
+  }
+}
