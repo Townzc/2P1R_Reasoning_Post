@@ -1,0 +1,65 @@
+{
+  "b2": "045c27ce9eb8794df9bc498198eb8d8eadd26226",
+  "c1_predictions_unchanged": 15,
+  "c1_selection_unchanged": true,
+  "draws": [
+    20261203,
+    20261204,
+    20261205
+  ],
+  "limit_gpu_hours": 60,
+  "m1": {
+    "aggregate": "sum by token over all three draws",
+    "implementation": "HF teacher forcing",
+    "targets": "LLaMA-Factory labels != -100, including EOS"
+  },
+  "m1_and_m3_prediction_lr": 3e-06,
+  "m2": {
+    "custom": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}.",
+    "order": [
+      "omi2",
+      "li_release_math",
+      "custom"
+    ],
+    "select": "highest holdout count, first on ties, for this diagnostic only"
+  },
+  "m3": {
+    "interval": "C1 paired bootstrap on question IDs after averaging draws",
+    "n": 1,
+    "seeds": "20261203 + i for zero-based test-file index i",
+    "temperature": 0.7
+  },
+  "note": 1,
+  "observed_c1_through": "c018922ec275063a683def557dddc9bc62826f2b",
+  "predictions": {
+    "N1-a": {
+      "confidence": 0.8,
+      "criterion": "L pooled p512_k1 token accuracy >= 85% for each of four pairs."
+    },
+    "N1-b": {
+      "confidence": 0.8,
+      "criterion": "R epoch 8 pooled p512_k1 token accuracy >= 97% for each of four pairs."
+    },
+    "N1-c": {
+      "confidence": 0.75,
+      "criterion": "R epoch 16 pooled holdout500_k1 token accuracy < L for each of four pairs."
+    },
+    "N2-a": {
+      "confidence": 0.75,
+      "criterion": "Selected untuned Llama Instruct MATH test accuracy >= 25%."
+    },
+    "N2-b": {
+      "confidence": 0.4,
+      "criterion": "Mean primary C1 L accuracy on Llama Instruct MATH minus N2-a model accuracy >= 3 percentage points."
+    },
+    "N3-a": {
+      "confidence": 0.75,
+      "criterion": "Pooled Llama Instruct MATH sampled L minus R >= 3 percentage points and paired 95% interval excludes zero."
+    },
+    "N3-b": {
+      "confidence": 0.85,
+      "criterion": "Pooled Llama Instruct MATH sampled P minus L within [-3, 3] percentage points."
+    }
+  },
+  "protocol": "29c90cacc67c09bf7a72e7457857d9a206b43e03"
+}
