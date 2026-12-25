@@ -22,6 +22,7 @@ from zipfile import ZipFile
 from operations.p012 import (a11_addendum9_publish as pub, a11_addendum10_queue as q,
                               a11_addendum10_budget as budget)
 from operations.p012.a11_addendum9_evidence import encode, require, sha
+from operations.p012 import a11_addendum10_uptime as clock, a11_addendum10_reporting as reporting
 from operations.p012.a11_addendum10_queue import tr, ev
 
 TARGET = "2f087bf449b8df74b1822b4b87e29d2460efd248"
@@ -53,7 +54,9 @@ def check(host=False):
                 _, name, _, digest = q.run.endpoint(request, phase)
                 require(q.sha256_file(q.ROOT.parent / "data" / request["task"] / name) == digest,
                         "Endpoint file changed")
-    return dict(bindings_sha256=BINDINGS, dispatcher_sha256=q.sha256_file(Path(__file__)))
+    return dict(bindings_sha256=BINDINGS, dispatcher_sha256=q.sha256_file(Path(__file__)),
+                timing_sha256=q.sha256_file(Path(clock.__file__)),
+                reporting_sha256=q.sha256_file(Path(reporting.__file__)))
 
 
 def accepted(approval):
@@ -113,15 +116,28 @@ def state_file(block, key):
     return STATE / f"{block}_{key}.json"
 
 
+def worker_alive(pid):
+    require(type(pid) is int and pid > 1, "Invalid worker PID")
+    try:
+        # The command in parentheses can itself contain spaces or parentheses.
+        stat = (Path("/proc") / str(pid) / "stat").read_bytes()
+    except (FileNotFoundError, ProcessLookupError):
+        return False
+    return stat.rsplit(b")", 1)[1].split()[0] not in (b"Z", b"X", b"x")
+
+
 def snapshot(block):
     start = state_file(block, "START")
     if not start.exists():
         finished()
-        return dict(status="ready", ledger=budget.ledger(q.ROOT.parent))
+        return dict(status="ready", ledger=budget.ledger(q.ROOT.parent),
+                    uptime=clock.boundary_clock(q.ROOT.parent, "C1" if block=="S1" else "S1"))
     ticket = tr.read(start)
     ready = sorted(p.stem for p in (q.ROOT / "completed").glob("*.json")
                    if p.stem.startswith("a11_a10_" + block.lower() + "_"))
     item = dict(ticket=ticket, completed=ready)
+    # Read liveness first. A child can publish DONE and exit during a poll.
+    alive = worker_alive(tr.read(state_file(block, "PID")))
     for key in ("DONE", "FAILED"):
         path = state_file(block, key)
         if path.is_file():
@@ -129,10 +145,7 @@ def snapshot(block):
             if key == "DONE":
                 item["completed"] = [r["run_id"] for r in tr.read(path)["result"]["rows"]]
             return dict(item, status=key.lower(), **tr.read(path))
-    pid = tr.read(state_file(block, "PID"))
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
+    if not alive:
         return dict(item, status="failed", error="worker disappeared")
     return dict(item, status="running")
 
@@ -178,7 +191,8 @@ def start(ticket):
                 result = q.run_block(block, q.HostBackend(), s1_rows=rows)
                 require(len(result["rows"]) == (12 if block == "S1" else 27), "Incomplete block")
                 ev.publish(state_file(block, "DONE"),
-                           encode(dict(result=result, ledger=budget.ledger(q.ROOT.parent))))
+                           encode(dict(result=result, ledger=clock.timed_ledger(
+                               q.ROOT.parent, block, budget.ledger(q.ROOT.parent)))))
             except BaseException as error:
                 import traceback
                 traceback.print_exc()
@@ -193,13 +207,96 @@ def rpc(*args, module=MODULE):
     return json.loads(pub.remote("cd code && " + shlex.join(cmd)))
 
 
+class ConnectionOutage(RuntimeError):
+    """The same operation has failed continuously for 30 minutes."""
+
+
+def retry(operation, *args, publishing=False):
+    """Retry in place. Unrelated successful polls never restart this clock."""
+    since = None
+    while True:
+        try:
+            return operation(*args)
+        except ValueError as error:
+            if not publishing or str(error) not in {"Unpublished changes", "Unconfirmed release"}:
+                raise
+            pub.log("publication pending", type(error).__name__, str(error))
+            since = None
+            time.sleep(25)
+        except (sp.CalledProcessError, sp.TimeoutExpired, ConnectionError, TimeoutError) as error:
+            # Another publisher can move the branch between ls-remote and push.
+            if (publishing and isinstance(error, sp.CalledProcessError) and error.returncode == 1
+                    and isinstance(error.cmd, (list, tuple)) and list(error.cmd[:2]) == ["git", "push"]):
+                pub.log("publication pending", "git push rejected")
+                since = None
+                time.sleep(25)
+                continue
+            now = time.monotonic()
+            if since is None:
+                since = now
+                pub.log("connection pending", getattr(operation, "__name__", "RPC"),
+                        type(error).__name__)
+            if now - since >= 1800:
+                raise ConnectionOutage from None
+            time.sleep(min(5, 1800 - (now - since)))
+
+
+def wait_for_c1():
+    last_stop = None
+    # Lock only for the final event read. Never create the lock or steal it
+    # from a running scheduler. A busy lock means a standby may have taken over.
+    probe = """(
+        if flock -n -s -E 75 9; then
+            tail -n 1 events.jsonl
+        else
+            rc=$?
+            test "$rc" = 75 || exit "$rc"
+            echo '{"event":"scheduler_active"}'
+        fi
+    ) 9<gpu0.lock"""
+    while True:
+        raw = retry(pub.remote, "tail -n 1 events.jsonl")
+        event = json.loads(raw)["event"]
+        if event == "finished":
+            return
+        if event != "stopped":
+            last_stop = None
+        elif last_stop is None or raw != last_stop[0]:
+            last_stop = (raw, time.monotonic())
+        elif time.monotonic() - last_stop[1] >= 600:
+            latest = retry(pub.remote, probe)
+            require(latest != raw, "C1 idle for 10 minutes without a scheduler")
+            if json.loads(latest)["event"] == "finished":
+                return
+            last_stop = None
+        time.sleep(10)
+
+
+def launch(block, ticket):
+    # A broken SSH reply does not imply a failed start. Adopt the worker
+    # before retrying, and never relaunch an admitted block.
+    uncertain = False
+
+    def start_or_adopt():
+        nonlocal uncertain
+        if uncertain:
+            state = rpc("snapshot", block)
+            if state["status"] != "ready":
+                return state
+        uncertain = True
+        rpc("start", base64.urlsafe_b64encode(encode(ticket)).decode())
+        return rpc("snapshot", block)
+
+    return retry(start_or_adopt)
+
+
 def release(files, subject):
     require(not BASE.is_symlink() and files and all(BASE in path.parents and path.resolve().is_relative_to(BASE.resolve())
                           and not path.is_symlink() for path in files), "Outside results directory")
     old = pub.BASE
     try:
         pub.BASE = BASE
-        return pub.release(files, subject)
+        return retry(pub.release, files, subject, publishing=True)
     finally:
         pub.BASE = old
 
@@ -278,42 +375,41 @@ def summarize(block, rows, result, ledger, ticket, next_decision=None):
                ledger_sha256=sha(encode(ledger)), next_decision=next_decision)
     items = {"ANALYSIS.json": q.analysis.encode(report), "BLOCK.json": encode(run),
              "LEDGER.json": encode(ledger)}
+    items.update(reporting.render(block, report, rows, ledger))
     require(not any(ev.SENSITIVE.search(raw) for raw in items.values()), "Sensitive block archive")
     release([pub.store(target / key, data) for key, data in items.items()],
-            "Publish exploratory Addendum 10 results through " + block)
+            "Publish exploratory Addendum 10 results pending review through " + block)
 
 
 def _watch():
     checks = check()
-    while True:
-        event = json.loads(pub.remote("tail -n 1 events.jsonl"))["event"]
-        if event == "finished":
-            break
-        require(event != "stopped", "C1 stopped before finishing")
-        time.sleep(10)
+    wait_for_c1()
     previous, rows, pending = None, [], None
     for block in budget.ORDER:
-        state = rpc("snapshot", block)
+        state = retry(rpc, "snapshot", block)
         if state["status"] == "ready":
             ledger = state["ledger"]
+            timer = state.get("uptime")
+            if timer:
+                pub.store(HERE / (block + "_CLOCK_BEFORE.json"), encode(timer))
             pub.store(HERE / (block + "_BEFORE.json"), encode(ledger))
             if block == "S1":
                 b = ledger["by_block"]
-                notify(f"C1 完成，用时 {b['C1']['hours']:.4f} 卡时。附注 1 用时 {b['note1']['hours']:.4f} 卡时。累计 {ledger['used_hours']:.4f} 卡时。")
+                notify(f"C1 完成，用时 {b['C1']['hours']:.4f} 卡时。附注 1 用时 {b['note1']['hours']:.4f} 卡时。累计 {ledger['used_hours']:.4f} 卡时。"
+                       + clock.summary(timer))
             decision = boundary(block, ledger, previous, rows)
-            approval = audit() if decision["admission"]["admit"] else {}
+            approval = retry(audit) if decision["admission"]["admit"] else {}
             ticket = dict(decision, checks=checks, audit=approval)
             if not decision["admission"]["admit"] or not accepted(approval):
                 reason = "未达 S2 门槛" if not decision["gate"]["run"] else (
                     "预算不足" if not decision["admission"]["admit"] else "未取得指定版本的最新通过结论")
-                notify(f"{block} {reason}，已无可运行任务。请负责人立即关机。")
+                notify(f"{block} {reason}，已无可运行任务。" + clock.unresolved(timer) + "请负责人立即关机。")
                 pub.store(HERE / ("STOP_" + sha(encode(ticket)) + ".json"), encode(ticket))
                 if pending:
                     summarize(*pending, next_decision=decision)
                 return
             pub.store(HERE / (block + "_START.json"), encode(ticket))
-            rpc("start", base64.urlsafe_b64encode(encode(ticket)).decode())
-            state = rpc("snapshot", block)
+            state = launch(block, ticket)
         ticket = tr.read(HERE / (block + "_START.json"))
         require(accepted(ticket["audit"]) and ticket["checks"] == checks, "Unknown worker approval")
         if pending:
@@ -324,7 +420,7 @@ def _watch():
             for name in state["completed"]:
                 require(q.registration(name)["block"] == block, "Wrong completion")
                 if not (HERE / "published" / (name + ".json")).exists():
-                    collect(name)
+                    retry(collect, name, publishing=True)
             if state["status"] == "done":
                 break
             if state["status"] == "failed":
@@ -332,15 +428,17 @@ def _watch():
                 raise RuntimeError("Block halted, inspect private failure ledger")
             require(state["status"] == "running", "Unexpected scheduler state")
             time.sleep(10)
-            state = rpc("snapshot", block)
+            state = retry(rpc, "snapshot", block)
         result, ledger = state["result"], state["ledger"]
         reported(block, result, ledger)
         pub.store(HERE / (block + "_DONE.json"), encode(state))
         rows.extend(result["rows"])
         previous = ticket["admission"]
         pending = (block, rows.copy(), result, ledger, ticket)
-        end = " 已无可运行任务，请负责人立即关机。" if block == "S2" else ""
-        notify(f"{block} 完成，用时 {ledger['by_block'][block]['hours']:.4f} 卡时，累计 {ledger['used_hours']:.4f} 卡时。{end}")
+        timer = ledger.get("uptime")
+        end = (clock.unresolved(timer) + "已无可运行任务，请负责人立即关机。") if block == "S2" else ""
+        notify(f"{block} 完成，用时 {ledger['by_block'][block]['hours']:.4f} 卡时，累计 {ledger['used_hours']:.4f} 卡时。"
+               + clock.summary(timer) + end)
     summarize(*pending)
 
 
@@ -349,17 +447,15 @@ def watch():
     HERE.mkdir(parents=True, exist_ok=True)
     with (HERE / "dispatcher.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        for attempt in range(4):
-            try:
-                return _watch()
-            except (sp.CalledProcessError, ConnectionError, TimeoutError):
-                if attempt == 3:
-                    notify("调度连接或发布失败，请立即检查队列。若无任务运行，请负责人关机。")
-                    raise
-                time.sleep(5)
-            except Exception as error:
-                notify(f"调度中止（{type(error).__name__}）。请立即检查队列，若无任务运行，请负责人关机。")
-                raise
+        try:
+            return _watch()
+        except ConnectionOutage:
+            notify("调度连接连续失败 30 分钟，请立即检查队列。若无任务运行，请负责人关机。")
+            raise
+        except Exception as error:
+            detail = "已连续 10 分钟无新事件且 GPU 锁空闲。" if str(error) == "C1 idle for 10 minutes without a scheduler" else ""
+            notify(f"调度中止（{type(error).__name__}）。" + detail + "请立即检查队列，若无任务运行，请负责人关机。")
+            raise
 
 
 if __name__ == "__main__":

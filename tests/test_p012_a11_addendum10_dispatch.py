@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 from zipfile import ZipFile
 
 from operations.p012 import a11_addendum10_dispatch as d
@@ -14,6 +14,7 @@ from operations.p012 import a11_addendum10_dispatch as d
 def ledger(used=51, s1=0):
     b = dict(C1=used-5-s1, note1=5, S1=s1, S2=0)
     return dict(revision=d.budget.REVISION, protocol=d.budget.PROTOCOL, used_hours=used,
+                uptime=dict(instance_hours=used+3, block_wall_hours=1.5, deferred=[]),
                 used_seconds=str(used * 3600), by_block={k:dict(hours=h, seconds=str(h*3600),
                 timings=24 if h else 0) for k, h in b.items()})
 
@@ -163,11 +164,121 @@ class Dispatch(unittest.TestCase):
             self.assertEqual(39, len(set(calls)))
             self.assertIn("立即关机", alerts[-1])
             aggregate = d.tr.read(d.BASE / "analysis/S2/ANALYSIS.json")
+            self.assertEqual("pending", aggregate["review"])
+            for block in ("S1","S2"):
+                document = (d.BASE / "analysis" / block / "README.md").read_text()
+                self.assertIn("Review pending", document)
+                self.assertIn("Instance uptime", document)
+            self.assertIn("实例自开机累计", alerts[-1])
+            self.assertIn("无待补测量", alerts[-1])
             self.assertTrue(aggregate["gates"]["S2"]["run"])
             self.assertEqual(["S1", "S2"], list(aggregate["blocks"]))
             d.watch()
             self.assertEqual(2, audit.call_count)
             self.assertEqual(39, len(calls))
+
+    def use_clock(self):
+        self.seconds = 0
+        def advance(duration):
+            self.seconds += duration
+        self.enterContext(patch.object(d.time, "monotonic", side_effect=lambda: self.seconds))
+        self.enterContext(patch.object(d.time, "sleep", side_effect=advance))
+        self.enterContext(patch.object(d.pub, "log"))
+        self.enterContext(patch.object(d, "check", return_value={}))
+        return self.enterContext(patch.object(d, "notify"))
+
+    def test_outage_clears_after_each_success(self):
+        note = self.use_clock()
+        drop = d.sp.CalledProcessError(255, "ssh")
+        events = ([drop] * 359 + [b'{"event":"training"}']) * 4 + [b'{"event":"finished"}']
+        with patch.object(d.pub, "remote", side_effect=events):
+            d.wait_for_c1()
+        self.assertEqual(self.seconds, (359 * 5 + 10) * 4)
+        note.assert_not_called()
+
+    def test_continuous_audit_failure_has_own_clock(self):
+        note = self.use_clock()
+        with patch.object(d.pub, "remote", return_value=b'{"event":"finished"}') as event, \
+                patch.object(d, "rpc", return_value=dict(status="ready", ledger=ledger())) as rpc, \
+                patch.object(d, "audit", side_effect=d.sp.CalledProcessError(128, "git")):
+            with self.assertRaises(d.ConnectionOutage):
+                d.watch()
+        self.assertEqual(self.seconds, 1800)
+        event.assert_called_once()
+        rpc.assert_called_once_with("snapshot", "S1")
+        self.assertEqual(sum("30 分钟" in entry.args[0] for entry in note.call_args_list), 1)
+
+    def test_rpc_drop_after_start_adopts_worker(self):
+        self.use_clock()
+        running = dict(status="running")
+        with patch.object(d, "rpc", side_effect=[TimeoutError(), ConnectionError(), running]) as rpc:
+            self.assertEqual(d.launch("S1", {}), running)
+            self.assertEqual([c.args[0] for c in rpc.call_args_list], ["start", "snapshot", "snapshot"])
+
+    def test_continuous_start_failure_cannot_reset_on_ready_snapshot(self):
+        self.use_clock()
+        def offline(action, arg):
+            if action == "start":
+                raise ConnectionError()
+            return dict(status="ready")
+        with patch.object(d, "rpc", side_effect=offline):
+            with self.assertRaises(d.ConnectionOutage):
+                d.launch("S1", {})
+        self.assertEqual(self.seconds, 1800)
+
+    def test_stopped_then_takeover_or_busy(self):
+        note = self.use_clock()
+        stop = b'{"event":"stopped"}'
+        finish = b'{"event":"finished"}'
+        with patch.object(d.pub, "remote", side_effect=[stop, b'{"event":"note1_deferred"}', finish]) as remote:
+            d.wait_for_c1()
+            self.assertEqual(remote.call_count, 3)
+        for latest in (b'{"event":"scheduler_active"}', b'{"event":"training"}', finish):
+            with patch.object(d.pub, "remote", side_effect=[stop]*61 + [latest, finish]) as remote:
+                d.wait_for_c1()
+                self.assertIn("9<gpu0.lock", remote.call_args_list[61].args[0])
+        note.assert_not_called()
+
+    def test_stopped_clock_resets_on_new_event_and_final_lock_read(self):
+        note = self.use_clock()
+        old = b'{"event":"stopped","time":"old"}'
+        new = b'{"event":"stopped","time":"new"}'
+        with patch.object(d.pub, "remote", side_effect=[old]*59 + [new]*62) as remote:
+            with self.assertRaisesRegex(ValueError, "idle for 10 minutes"):
+                d.watch()
+            self.assertIn("flock", remote.call_args.args[0])
+        self.assertEqual(self.seconds, 590+600)
+        note.assert_called_once()
+
+    def test_publication_retry_only_for_transient_conflicts(self):
+        note = self.use_clock()
+        dest = d.BASE / "row.json"
+        first = d.sp.CalledProcessError(1, ["git", "push"])
+        with patch.object(d.pub, "release", side_effect=[first, ValueError("Unpublished changes"),
+                          ValueError("Unconfirmed release"), "f"*40]) as release:
+            self.assertEqual(d.release([dest], "subject"), "f"*40)
+            self.assertEqual(release.call_args_list, [call([dest], "subject")]*4)
+        self.assertEqual(self.seconds, 75)
+        self.assertEqual(d.pub.log.call_count, 3)
+        with patch.object(d.pub, "release", side_effect=ValueError("Published blob mismatch")) as release:
+            with self.assertRaisesRegex(ValueError, "blob mismatch"):
+                d.release([dest], "subject")
+            release.assert_called_once()
+        note.assert_not_called()
+
+    def test_proc_state_and_completion_race(self):
+        for status, alive in [(b"Z", False), (b"X", False), (b"S", True), (b"R", True)]:
+            with patch.object(Path, "read_bytes", return_value=b"123 (data ) worker) "+status+b" 42 1"):
+                self.assertEqual(d.worker_alive(123), alive)
+        with patch.object(Path, "read_bytes", side_effect=FileNotFoundError):
+            self.assertFalse(d.worker_alive(123))
+        with patch.object(d, "STATE", self.base), patch.object(d.q, "ROOT", self.base), \
+                patch.object(d, "worker_alive", return_value=False):
+            d.pub.store(d.state_file("S1", "START"), b"{}")
+            d.pub.store(d.state_file("S1", "PID"), b"123")
+            self.assertEqual(d.snapshot("S1")["status"], "failed")
+            d.pub.store(d.state_file("S1", "DONE"), d.encode(dict(result=dict(rows=[]))))
+            self.assertEqual(d.snapshot("S1")["status"], "done")
 
     def test_release_confined(self):
         with self.assertRaises(ValueError):
