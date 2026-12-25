@@ -107,7 +107,7 @@ class Callback(unittest.TestCase):
                     code_commit=train.PROTOCOL, launcher_sha256=train.sha256_file(Path(train.__file__)), c1=spec,
                     control_only=name=="ref", effective_config={"num_train_epochs": 16},
                     control_run="ref" if name=="actual" else None))
-                with patch.dict(sys.modules, mocks), patch.object(train, "execution_commit", return_value=train.PROTOCOL):
+                with patch.object(train, "enable_determinism"), patch.dict(sys.modules, mocks), patch.object(train, "execution_commit", return_value=train.PROTOCOL):
                     train.worker(work)
             self.assertFalse(list(root.glob("ref_step*")))
             self.assertEqual(train.read(root / "ref/trainer_state.json")["global_step"], 128)

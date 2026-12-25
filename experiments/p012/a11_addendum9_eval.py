@@ -15,7 +15,7 @@ from .local_b0 import save, verify_versions
 from .scoring import score_generation
 
 ROOT = Path("/p012/a9")
-REVIEW = grid.REPORT / "amendment11_addendum9_review_b_v1"
+REVIEW = grid.REPORT / "amendment11_addendum9_review_b_v2"
 DATA = grid.REPORT / "amendment11_addendum9_review_a_v1/DATA.json"
 MODELS = ("qwen_instruct", "llama_instruct")
 COUNTS = {"gsm8k": 1319, "math": 5000}

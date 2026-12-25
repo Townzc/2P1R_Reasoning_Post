@@ -67,7 +67,7 @@ def run_id(model, task, draw, cell, lr, attempt=1):
             or lr not in RATES[task] + OUTER[task] or attempt not in (1, 2)):
         raise ValueError("Unregistered C1 training")
     rate = format(lr, ".0e").replace("-", "m")
-    return f"a11_c1_{model}_{task}_{draw}_{cell.lower()}_lr{rate}_s17_v{attempt}"
+    return f"a11_c1_det_{model}_{task}_{draw}_{cell.lower()}_lr{rate}_s17_v{attempt}"
 
 
 def extension(task, correct):
@@ -162,9 +162,37 @@ def losses(state, n):
     return [r["loss"] for r in rows]
 
 
+DETERMINISTIC_ENV = {"CUBLAS_WORKSPACE_CONFIG": ":4096:8", "FLASH_ATTENTION_DETERMINISTIC": "1",
+                     "PYTHONHASHSEED": "17"}
+
+
+def enable_determinism():
+    if any(os.environ.get(k) != v for k, v in DETERMINISTIC_ENV.items()):
+        raise ValueError("Deterministic environment must be set before import")
+    import torch
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    from transformers import modeling_flash_attention_utils as fa
+    if not fa.deterministic_g or not torch.are_deterministic_algorithms_enabled():
+        raise RuntimeError("Deterministic algorithms inactive")
+
+
+def flush_snapshot(source, target):
+    # Move only serialized bytes off the GPU path. Never share live tensors with an I/O thread.
+    shutil.copytree(source, target)
+    for f in source.iterdir():
+        if sha256_file(target / f.name) != sha256_file(f):
+            raise RuntimeError("Snapshot staging mismatch")
+    shutil.rmtree(source)
+
+
 def worker(work):
     # Keep LLaMA-Factory's original run_exp, optimizer and trainer. Only observe
     # step logs and export model snapshots after completed optimizer updates.
+    import tempfile
+    from concurrent.futures import ThreadPoolExecutor
+    enable_determinism()
     from llamafactory.extras.misc import get_device_count, use_ray
     from llamafactory.train.tuner import run_exp
     from transformers import TrainerCallback
@@ -181,6 +209,7 @@ def worker(work):
     if get_device_count() != 1 or use_ray() or manifest["code_commit"] != execution_commit():
         raise ValueError("C1 requires the pinned one-device training process")
 
+    copies = []
     class ReferenceComplete(Exception):
         pass
 
@@ -213,10 +242,12 @@ def worker(work):
                 raise ReferenceComplete
             if step in spec["intermediate_steps"]:
                 folder = work.parent / f"{work.name}_step{step}" / "checkpoint"
-                folder.mkdir(parents=True, exist_ok=False)
-                kwargs["model"].save_pretrained(str(folder), safe_serialization=True)
+                folder.parent.mkdir(parents=True, exist_ok=False)
+                temp = Path(tempfile.mkdtemp(prefix="c1snapshot-", dir="/dev/shm" if sys.platform == "linux" else None))
+                kwargs["model"].save_pretrained(str(temp), safe_serialization=True)
                 tokenizer = kwargs.get("processing_class") or kwargs.get("tokenizer")
-                tokenizer.save_pretrained(str(folder))
+                tokenizer.save_pretrained(str(temp))
+                copies.append(pool.submit(flush_snapshot, temp, folder))
                 if step == 128 and control_path:
                     baseline = losses(read(work.parent / control_path / "trainer_state.json"), 128)
                     result = compare_losses(baseline, self.values)
@@ -226,7 +257,10 @@ def worker(work):
                         raise ValueError("Saving control failed")
 
     try:
-        run_exp(args=manifest["effective_config"], callbacks=[Observe()])
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            run_exp(args=manifest["effective_config"], callbacks=[Observe()])
+            for transfer in copies:
+                transfer.result()
     except ReferenceComplete:
         if not reference:
             raise
@@ -306,7 +340,8 @@ def start(a, selection):
     effective = dict(spec["config"], dataset_dir=str(inputs), output_dir=str(work / "checkpoint"))
     (work / "config.yaml").write_text(yaml.safe_dump(effective, sort_keys=False))
     manifest = dict(run_id=work.name, code_commit=commit, protocol=PROTOCOL, c1=spec, model=weights,
-                    package_a_sha256=DATA_SHA,
+                    package_a_sha256=DATA_SHA, deterministic_env=DETERMINISTIC_ENV,
+                    deterministic_torch=True, deterministic_cudnn=True,
                     cell=a.cell, dataset=spec["data"], dose=spec["dose"], length_report=spec["length_report"],
                     config=spec["config"], effective_config=effective, device_index=a.device, versions=VERSIONS,
                     llamafactory_commit=LI_COMMIT, launcher_sha256=sha256_file(Path(__file__)), control_only=reference,

@@ -1,0 +1,81 @@
+diff --git a/experiments/p012/a11_addendum9.py b/experiments/p012/a11_addendum9.py
+index 328530c68..0f75b0521 100644
+--- a/experiments/p012/a11_addendum9.py
++++ b/experiments/p012/a11_addendum9.py
+@@ -70 +70 @@ def run_id(model, task, draw, cell, lr, attempt=1):
+-    return f"a11_c1_{model}_{task}_{draw}_{cell.lower()}_lr{rate}_s17_v{attempt}"
++    return f"a11_c1_det_{model}_{task}_{draw}_{cell.lower()}_lr{rate}_s17_v{attempt}"
+@@ -164,0 +165,25 @@ def losses(state, n):
++DETERMINISTIC_ENV = {"CUBLAS_WORKSPACE_CONFIG": ":4096:8", "FLASH_ATTENTION_DETERMINISTIC": "1",
++                     "PYTHONHASHSEED": "17"}
++
++
++def enable_determinism():
++    if any(os.environ.get(k) != v for k, v in DETERMINISTIC_ENV.items()):
++        raise ValueError("Deterministic environment must be set before import")
++    import torch
++    torch.use_deterministic_algorithms(True)
++    torch.backends.cudnn.deterministic = True
++    torch.backends.cudnn.benchmark = False
++    from transformers import modeling_flash_attention_utils as fa
++    if not fa.deterministic_g or not torch.are_deterministic_algorithms_enabled():
++        raise RuntimeError("Deterministic algorithms inactive")
++
++
++def flush_snapshot(source, target):
++    # Move only serialized bytes off the GPU path. Never share live tensors with an I/O thread.
++    shutil.copytree(source, target)
++    for f in source.iterdir():
++        if sha256_file(target / f.name) != sha256_file(f):
++            raise RuntimeError("Snapshot staging mismatch")
++    shutil.rmtree(source)
++
++
+@@ -167,0 +193,3 @@ def worker(work):
++    import tempfile
++    from concurrent.futures import ThreadPoolExecutor
++    enable_determinism()
+@@ -183,0 +212 @@ def worker(work):
++    copies = []
+@@ -216,2 +245,3 @@ def worker(work):
+-                folder.mkdir(parents=True, exist_ok=False)
+-                kwargs["model"].save_pretrained(str(folder), safe_serialization=True)
++                folder.parent.mkdir(parents=True, exist_ok=False)
++                temp = Path(tempfile.mkdtemp(prefix="c1snapshot-", dir="/dev/shm" if sys.platform == "linux" else None))
++                kwargs["model"].save_pretrained(str(temp), safe_serialization=True)
+@@ -219 +249,2 @@ def worker(work):
+-                tokenizer.save_pretrained(str(folder))
++                tokenizer.save_pretrained(str(temp))
++                copies.append(pool.submit(flush_snapshot, temp, folder))
+@@ -229 +260,4 @@ def worker(work):
+-        run_exp(args=manifest["effective_config"], callbacks=[Observe()])
++        with ThreadPoolExecutor(max_workers=1) as pool:
++            run_exp(args=manifest["effective_config"], callbacks=[Observe()])
++            for transfer in copies:
++                transfer.result()
+@@ -309 +343,2 @@ def start(a, selection):
+-                    package_a_sha256=DATA_SHA,
++                    package_a_sha256=DATA_SHA, deterministic_env=DETERMINISTIC_ENV,
++                    deterministic_torch=True, deterministic_cudnn=True,
+diff --git a/experiments/p012/a11_addendum9_eval.py b/experiments/p012/a11_addendum9_eval.py
+index a721f0d55..a7fe9fdc4 100644
+--- a/experiments/p012/a11_addendum9_eval.py
++++ b/experiments/p012/a11_addendum9_eval.py
+@@ -18 +18 @@ ROOT = Path("/p012/a9")
+-REVIEW = grid.REPORT / "amendment11_addendum9_review_b_v1"
++REVIEW = grid.REPORT / "amendment11_addendum9_review_b_v2"
+diff --git a/operations/p012/a11_addendum9_gate.py b/operations/p012/a11_addendum9_gate.py
+index adc4332ce..892a167a8 100644
+--- a/operations/p012/a11_addendum9_gate.py
++++ b/operations/p012/a11_addendum9_gate.py
+@@ -46 +46,2 @@ def environment(phase):
+-                HF_HUB_DISABLE_TELEMETRY="1", P012_CODE_COMMIT=execution_commit(), VLLM_NO_USAGE_STATS="1")
++                HF_HUB_DISABLE_TELEMETRY="1", P012_CODE_COMMIT=execution_commit(), VLLM_NO_USAGE_STATS="1",
++                **(tr.DETERMINISTIC_ENV if phase == "train" else {}))
+diff --git a/tests/test_a11_addendum9_train.py b/tests/test_a11_addendum9_train.py
+index 085537d01..a6d0df180 100644
+--- a/tests/test_a11_addendum9_train.py
++++ b/tests/test_a11_addendum9_train.py
+@@ -110 +110 @@ class Callback(unittest.TestCase):
+-                with patch.dict(sys.modules, mocks), patch.object(train, "execution_commit", return_value=train.PROTOCOL):
++                with patch.object(train, "enable_determinism"), patch.dict(sys.modules, mocks), patch.object(train, "execution_commit", return_value=train.PROTOCOL):

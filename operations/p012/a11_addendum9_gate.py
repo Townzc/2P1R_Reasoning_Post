@@ -43,7 +43,8 @@ def environment(phase):
                 LD_LIBRARY_PATH=os.environ.get("LD_LIBRARY_PATH", ""), TMPDIR=str(tmp),
                 XDG_CACHE_HOME=str(ROOT / "cache"), HF_HOME=str(ROOT / "cache/hf"), HF_HUB_CACHE="/p012/hf",
                 PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
-                HF_HUB_DISABLE_TELEMETRY="1", P012_CODE_COMMIT=execution_commit(), VLLM_NO_USAGE_STATS="1")
+                HF_HUB_DISABLE_TELEMETRY="1", P012_CODE_COMMIT=execution_commit(), VLLM_NO_USAGE_STATS="1",
+                **(tr.DETERMINISTIC_ENV if phase == "train" else {}))
 
 
 def command(item, attempt=1, reference=False, boundary=None):
