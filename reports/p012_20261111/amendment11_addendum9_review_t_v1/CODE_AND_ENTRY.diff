@@ -1,0 +1,1048 @@
+diff --git a/experiments/p012/a11_addendum9_t0.py b/experiments/p012/a11_addendum9_t0.py
+new file mode 100644
+index 000000000..d9e17f71b
+--- /dev/null
++++ b/experiments/p012/a11_addendum9_t0.py
+@@ -0,0 +1,401 @@
++"""Offline Addendum 9 T0 requests and deterministic replay. This module has no API client."""
++
++from __future__ import annotations
++
++import argparse
++from contextlib import closing
++from decimal import Decimal
++from hashlib import sha256
++from importlib.metadata import version
++import json
++import os
++from pathlib import Path
++import sqlite3
++from zipfile import ZipFile
++
++from . import a6_length_data as a6, a7_concise_data as a7, a11_addendum9_data as data
++from .data_pool import normalized, ngrams
++from .evaluation import last_boxed, prompt_text, score_answer, sha256_file
++from .tinker_lora import COOKBOOK_COMMIT, RENDERER, load_renderer, rendered_datum, write_json
++
++A6 = data.REPORT / "a6_2_9b_m512_v1"
++A7 = data.REPORT / "a7_1_concise_data_v1/9b"
++TEACHER = "Qwen/Qwen3.5-9B"
++TARGET = 4096
++PREFIX = 512
++PRIOR_QUESTIONS = 570
++STAGES = {"long": ("question_number", 4096, 17), "concise": ("row_number", 2048, 7000)}
++PINS = {
++    A6 / "MANIFEST.json": "e9fbd12b1c39faa60f9e6eaa3cde5e6f3a830e06e72ccd5952cbafd5a1f278d2",
++    A7 / "MANIFEST.json": "0f03fafcf7b0c10fecc876e484fa85e84220f408a58d13d6aff1d2e0ee3274d5",
++    A7 / "REQUEST.json": "b3cca0127d5e56b5531b8d5ecaa76e42035c9006d76d0ea4506aa6033fd49c3c",
++    Path(a6.__file__): "2e38102f45a60cf65183302548834488df93315eca20b3ba918aa3d73d9ca51b",
++    Path(a7.__file__): "ce3d1cff9f24fc430558e9d18bfabf63dcc8a717b1c8ad44b2c709bb4bf0051e",
++}
++TEMPLATE = Path(a7.__file__).with_name("a7_concise_prompt.txt")
++TEST_SHA = "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d"
++
++
++def digest(blob):
++    return sha256(blob).hexdigest()
++
++
++def serialize(rows):
++    return b"".join((json.dumps(r, ensure_ascii=False) + "\n").encode() for r in rows)
++
++
++def verified_rows(path, expected):
++    blob = data.checked(path, expected).read_bytes()
++    return [json.loads(line) for line in blob.splitlines()]
++
++
++def order_ids(index):
++    eligible = data.check_order("math", index)
++    train = index["training4096"]
++    tail = eligible - set(train)
++    order = train + [pid for pid in index["full_eligible_order"] if pid in tail]
++    if len(order) != 6123 or len(set(order)) != len(order) or set(order) != eligible:
++        raise ValueError("T0 candidate order incomplete")
++    return order
++
++
++def check_exclusion(rows, tests):
++    keys = {normalized(t["problem"]) for t in tests}
++    grams = set().union(*(ngrams(t["problem"]) for t in tests))
++    if len(tests) != 5000:
++        raise ValueError("Need the frozen 5000-question test exclusion")
++    for r in rows:
++        if normalized(r["raw_problem"]) in keys or ngrams(r["raw_problem"]) & grams:
++            raise ValueError("Test overlap in T0 candidates")
++
++
++def inventory(private):
++    frozen = private / "c6_frozen_v1"
++    c6 = data.read(data.checked(frozen / "MANIFEST.json", data.C6_SHA))
++    math = c6["tasks"]["math"]
++    ids = order_ids(data.read(data.checked(frozen / "math/PARENT_ORDER.json", math["parent_order_sha256"])))
++    rows = verified_rows(frozen / "math/P.jsonl", math["files"]["P.jsonl"]["sha256"])
++    if [r["parent_id"] for r in rows] != ids[:4096]:
++        raise ValueError("C6 P changed")
++    pool = data.checked(private / "c5_collect_v2/pool.sqlite", c6["collection_database_sha256"])
++    lengths = data.checked(private / "c5_lengths_v1/lengths.sqlite", c6["length_database_sha256"])
++    with closing(sqlite3.connect(pool.resolve().as_uri() + "?mode=ro", uri=True)) as db:
++        db.execute("ATTACH DATABASE ? AS lens", (lengths.resolve().as_uri() + "?mode=ro",))
++        db.execute("PRAGMA query_only=ON")
++        for pid in ids[4096:]:
++            parent, = db.execute("SELECT payload FROM parents WHERE task='math' AND id=?", (pid,)).fetchone()
++            rows.append(data.choose(db, json.loads(parent))[0])
++    if [r["parent_id"] for r in rows] != ids:
++        raise ValueError("C5 tail changed")
++    tests = verified_rows(private / "main_eval/inputs_v1/math5000.jsonl", TEST_SHA)
++    check_exclusion(rows, tests)
++    return rows, {"candidate_count": len(ids), "training4096_then_tail": len(ids) - 4096,
++                  "order_sha256": math["parent_order_sha256"], "test_file_sha256": TEST_SHA,
++                  "c6_sha256": data.C6_SHA, "pool_sha256": c6["collection_database_sha256"],
++                  "lengths_sha256": c6["length_database_sha256"], "holdout_and_demo_overlap": 0,
++                  "test_exact_and_13gram_overlap": 0, "ordered_ids_sha256": digest(json.dumps(ids).encode())}
++
++
++def parameters(stage, n, attempt):
++    key, limit, base = STAGES[stage]
++    if not (1 <= n <= (6123 if stage == "long" else TARGET) and 1 <= attempt <= 4):
++        raise ValueError("Invalid one-based position or attempt")
++    return {key: n, "attempt": attempt, "sampling_seed": base + 4*n + attempt,
++            "temperature": 0.0 if attempt == 1 else 0.7, "max_tokens": limit,
++            "top_k": -1, "top_p": 1.0, "num_samples": 1}
++
++
++def prompt(stage, n, source, tokenizer, renderer, long=None):
++    if source["task"] != "math" or source["problem"] != prompt_text(source["raw_problem"], "omi2"):
++        raise ValueError("Wrong task or double-wrapped source")
++    text = source["problem"]
++    extra = {}
++    if stage == "concise":
++        if any(long[k] != source[k] for k in ("parent_id", "problem", "raw_problem", "gold")):
++            raise ValueError("Mismatched long and source solution")
++        target = a7.target_words(source["solution"])
++        text = a7.literal_prompt(data.checked(TEMPLATE, a7.TEMPLATE_SHA256).read_text(), target,
++                                 source["raw_problem"], long["solution"])
++        extra["target_words"] = target
++    messages = [{"role": "user", "content": text}]
++    ids = renderer.build_generation_prompt(messages).to_ints()
++    hf = tokenizer.apply_chat_template(messages, add_generation_prompt=True,
++                                       enable_thinking=False, return_dict=False)
++    if ids != hf or len(ids) + STAGES[stage][1] > 8192:
++        raise ValueError("Renderer or capacity mismatch")
++    return {"id": source["parent_id"], **extra, "prompt_token_ids": ids,
++            "attempts": [parameters(stage, n, a) for a in range(1, 5)]}
++
++
++def chosen_row(stage, source, request, returned, tokenizer, renderer):
++    """Run on a saved response. A6 checks length before the training renderer's 4096 guard."""
++    from tinker_cookbook import renderers
++
++    attempt = returned["attempt"]
++    if not 1 <= attempt <= 4:
++        raise ValueError("Unexpected attempt")
++    cfg = request["attempts"][attempt - 1]
++    expected = {k: v for k, v in request.items() if k != "attempts"}
++    expected.update({k: cfg[k] for k in (STAGES[stage][0], "attempt", "sampling_seed", "temperature")})
++    if any(returned[k] != v for k, v in expected.items()):
++        raise ValueError("Saved response does not match the request")
++    ids = returned["token_ids"]
++    reason = returned["finish_reason"]
++    if (len(ids) > cfg["max_tokens"] or reason not in ("stop", "length")
++            or tokenizer.decode(ids, skip_special_tokens=False) != returned["text"]):
++        raise ValueError("Invalid raw sequence")
++    solution = tokenizer.decode(a6.strip_terminal_tokens(ids, renderer.get_stop_sequences()),
++                                skip_special_tokens=False)
++    if stage == "long":
++        model_input, _ = renderer.build_supervised_example(
++            [{"role": "user", "content": source["problem"]}, {"role": "assistant", "content": solution}],
++            train_on_what=renderers.TrainOnWhat.LAST_ASSISTANT_MESSAGE)
++        correct = score_answer(last_boxed(solution), source["gold"], "math")
++        if reason != "stop" or not correct or model_input.length > 2300:
++            return None
++        if any(x in solution for x in ("<think>", "</think>", "<|im_end|>", "<|endoftext|>")):
++            raise ValueError("A6 marker self-check failed")
++        provenance = {"teacher": TEACHER, "sequence_id": returned["sequence_id"],
++                      "question_number": cfg["question_number"], "attempt": attempt,
++                      "sampling_seed": cfg["sampling_seed"]}
++    else:
++        check = a7.eligibility(solution, source["gold"], reason, tokenizer.all_special_tokens)
++        if not check["eligible"]:
++            return None
++        provenance = {"teacher": TEACHER, "construction": "A7 same-teacher concise rewrite",
++                      "source_long_solution_sha256": digest(source["solution"].encode()),
++                      "row_number": cfg["row_number"], "attempt": attempt,
++                      "sampling_seed": cfg["sampling_seed"], "sequence_id": returned["sequence_id"]}
++    row = dict(source, solution=solution, solution_hash=digest(solution.encode()), provenance=provenance)
++    row.pop("training_tokens", None)
++    return row
++
++
++def usage_cost(prefill, sampled, prices):
++    if any(type(n) is not int or n < 0 for n in (prefill, sampled)):
++        raise ValueError("Invalid token count")
++    p, s = (Decimal(str(prices[k])) for k in ("prefill", "sample"))
++    if not all(x.is_finite() and x > 0 for x in (p, s)):
++        raise ValueError("Supply verified prices for both token types")
++    return (p * prefill + s * sampled) / Decimal(1_000_000)
++
++
++def admit(charged, reserved, forecast):
++    terms = [Decimal(str(x)) for x in (charged, reserved, forecast)]
++    if not all(v.is_finite() and v >= 0 for v in terms) or terms[2] <= 0:
++        raise ValueError("Incomplete budget state")
++    total = terms[0] + terms[1] + Decimal("1.5") * terms[2]
++    if total > Decimal(240):
++        raise ValueError("STOP: T0 + T1 + T2 exceeds the Addendum 9 cap")
++    return total
++
++
++def wave_cost(stage, requests, prices, charged, reserved, estimated_output_tokens):
++    """Check the ledger and worst-case uncached charge before each wave."""
++    if not 1 <= len(requests) <= 16 or len({r["id"] for r in requests}) != len(requests):
++        raise ValueError("Expected a wave of up to sixteen distinct questions")
++    prompts = sum(len(r["prompt_token_ids"]) for r in requests)
++    expected = usage_cost(prompts, estimated_output_tokens, prices)
++    maximum = usage_cost(prompts, len(requests) * STAGES[stage][1], prices)
++    projected = admit(charged, reserved, expected)
++    if Decimal(str(charged)) + Decimal(str(reserved)) + maximum > 240:
++        raise ValueError("STOP: uncached wave maximum exceeds remaining budget")
++    return {"ledger_plus_forecast_x1_5_usd": str(projected), "maximum_wave_usd": str(maximum)}
++
++
++def usage(records, prices):
++    prefill = sum(len(r["prompt_token_ids"]) for r in records)
++    sampled = sum(len(r["token_ids"]) for r in records)
++    return {"responses": len(records), "uncached_prefill": prefill, "sampled": sampled,
++            "uncached_upper_usd": str(usage_cost(prefill, sampled, prices))}
++
++
++def originals(stage):
++    folder = A6 if stage == "long" else A7
++    manifest = data.read(data.checked(folder / "MANIFEST.json", PINS[folder / "MANIFEST.json"]))
++    with ZipFile(folder / "construction_evidence.zip") as archive:
++        blob = archive.read("raw.jsonl")
++        if digest(blob) != manifest["files"]["raw.jsonl"]:
++            raise ValueError("Frozen attempts changed")
++    return [json.loads(line) for line in blob.splitlines()], manifest
++
++
++def consume(stage, requests, raw, sources, tokenizer, renderer, target):
++    """Validate completed, saved responses in source order. Keep the first eligible attempt."""
++    key = STAGES[stage][0]
++    index = {(x[key], x["attempt"]): x for x in raw}
++    if len(index) != len(raw):
++        raise ValueError("Duplicate saved attempt")
++    selected, fallback, positions = [], [], []
++    for req, src in zip(requests, sources, strict=True):
++        n = req["attempts"][0][key]
++        for a in range(1, 5):
++            record = index.pop((n, a), None)
++            if record is None:
++                raise ValueError("Missing response. Preserve partial results before any recovery")
++            item = chosen_row(stage, src, req, record, tokenizer, renderer)
++            if item is not None:
++                break
++        if item is None and stage == "concise":
++            fallback.append(n)
++            if a7.fallback_limit_exceeded(len(fallback)):
++                raise ValueError("STOP: A7 fallback limit exceeded")
++            item = dict(src)
++        if item is not None:
++            selected.append(item)
++            positions.append(n)
++        if len(selected) == target:
++            break
++    if len(selected) != target:
++        raise ValueError("STOP: insufficient eligible rows. Preserve the original thresholds")
++    if index:
++        raise ValueError("Surplus attempt after selection or unexpected parent")
++    return selected, positions, fallback
++
++
++def teacher(private):
++    for path, pinned in PINS.items():
++        data.checked(path, pinned)
++    request = data.read(A7 / "REQUEST.json")
++    if (request["model"], request["cookbook_commit"]) != (TEACHER, COOKBOOK_COMMIT):
++        raise ValueError("Unexpected T0 teacher")
++    request["asset"]["path"] = str(private / "tinker_assets_v1/Qwen__Qwen3.5-9B")
++    tokenizer, renderer = load_renderer(request)
++    if renderer.get_stop_sequences() != [248046]:
++        raise ValueError("Unexpected stop sequence")
++    return tokenizer, renderer, request
++
++
++def supervised(rows, tokenizer, renderer, is_long):
++    lengths, full = [], []
++    for row in rows:
++        if not score_answer(last_boxed(row["solution"]), row["gold"], "math"):
++            raise ValueError("Selected answer fails final self-check")
++        _, ev = rendered_datum(row, tokenizer, renderer)
++        full.append(len(ev["input_token_ids"]))
++        lengths.append(ev["target_tokens"])
++    if is_long and max(full) > 2300:
++        raise ValueError("Long answer length self-check failed")
++    return {"full_tokens": a6.distribution(full), "supervised_tokens": a6.distribution(lengths)}
++
++
++def replay_prefix(candidates, tokenizer, renderer, prices):
++    prefix, info, orig = {}, {}, []
++    for stage in ("long", "concise"):
++        raw, manifest = originals(stage)
++        if stage == "long":
++            src = candidates[:PRIOR_QUESTIONS]
++            requests = [prompt(stage, i, r, tokenizer, renderer) for i, r in enumerate(src, 1)]
++        else:
++            src = prefix["long"]
++            requests = [prompt(stage, i, s, tokenizer, renderer, l)
++                        for i, (s, l) in enumerate(zip(orig, src, strict=True), 1)]
++        rows, positions, fallback = consume(stage, requests, raw, src, tokenizer, renderer, PREFIX)
++        if stage == "long":
++            orig = [candidates[i-1] for i in positions]
++            if (serialize(orig) != data.checked(A6 / "short.jsonl", manifest["files"]["short.jsonl"]).read_bytes()
++                    or positions[-1] != PRIOR_QUESTIONS or manifest["processed_questions"] != PRIOR_QUESTIONS):
++                raise ValueError("T0 must resume after all 570 fully processed M512 parents")
++        name = stage + ".jsonl"
++        frozen = data.checked((A6 if stage == "long" else A7) / name, manifest["files"][name])
++        if serialize(rows) != frozen.read_bytes() or [r["parent_id"] for r in rows] != manifest["ordered_parent_ids"]:
++            raise ValueError("Frozen 512-row byte replay mismatch")
++        prefix[stage] = rows
++        stats = supervised(rows, tokenizer, renderer, stage == "long")
++        prior = manifest["tokens"]["long"] if stage == "long" else manifest["tokens_teacher_tokenizer"]
++        if any(stats[k] != prior[k] for k in stats):
++            raise ValueError("Teacher token counts changed")
++        pf, sm = [sum(len(r[k]) for r in raw) for k in ("prompt_token_ids", "token_ids")]
++        info[stage] = dict(rows=len(rows), byte_identical=True, sha256=sha256_file(frozen), tokens=stats,
++                           attempts_replayed=len(raw), processed=len(src), original_fallbacks=len(fallback),
++                           original_raw_sha256=manifest["files"]["raw.jsonl"], prefill=pf, sampled=sm,
++                           historical_uncached_usd=str(usage_cost(pf, sm, prices)))
++    return info
++
++
++def complete_long(bank, receipt, raw, tokenizer, renderer, prices):
++    """After generation, replay saved attempts and construct exactly the missing A7 requests."""
++    if receipt["protocol"] != data.PROTOCOL:
++        raise ValueError("Unexpected protocol")
++    pins = receipt["private_sha256"]
++    rows = verified_rows(bank / "sources.jsonl", pins["sources.jsonl"])
++    reqs = verified_rows(bank / "long_requests.jsonl", pins["long_requests.jsonl"])
++    prefix = verified_rows(bank / "long_512.jsonl", pins["long_512.jsonl"])
++    selected, positions, _ = consume("long", reqs, raw, rows[PRIOR_QUESTIONS:], tokenizer, renderer, TARGET-PREFIX)
++    long_rows = prefix + selected
++    if (len({r["parent_id"] for r in long_rows}) != TARGET
++            or serialize(prefix) != (A6 / "long.jsonl").read_bytes()):
++        raise ValueError("Long dataset incomplete or prefix changed")
++    requests = [prompt("concise", i, rows[q-1], tokenizer, renderer, r)
++                for i, (q, r) in enumerate(zip(positions, selected, strict=True), PREFIX+1)]
++    summary = {"processed": positions[-1], "eligible_rate": TARGET / positions[-1],
++               "attempts_eligible_rate": TARGET / (receipt["prefix"]["long"]["attempts_replayed"] + len(raw)),
++               "T0-a": positions[-1] < len(rows), "new_usage": usage(raw, prices),
++               "long_sha256": digest(serialize(long_rows)), "requests_sha256": digest(serialize(requests)),
++               "tokens": supervised(long_rows, tokenizer, renderer, True)}
++    return long_rows, requests, summary
++
++
++def complete_concise(long_rows, requests, summary, raw, tokenizer, renderer, prices):
++    """Finish A7 replay. Student token checks and independent data review still precede training."""
++    if (digest(serialize(long_rows)) != summary["long_sha256"]
++            or digest(serialize(requests)) != summary["requests_sha256"]):
++        raise ValueError("Long inputs changed after the request freeze")
++    manifest = data.read(data.checked(A7 / "MANIFEST.json", PINS[A7 / "MANIFEST.json"]))
++    prefix = verified_rows(A7 / "concise.jsonl", manifest["files"]["concise.jsonl"])
++    rows, _, fallback = consume("concise", requests, raw, long_rows[PREFIX:], tokenizer, renderer, TARGET-PREFIX)
++    concise = prefix + rows
++    if (len(concise) != TARGET or serialize(prefix) != (A7 / "concise.jsonl").read_bytes()
++            or any(c[k] != l[k] for c, l in zip(concise, long_rows, strict=True)
++                   for k in ("parent_id", "problem", "raw_problem", "gold"))):
++        raise ValueError("Concise dataset incomplete, reordered or prefix changed")
++    return concise, {"concise_sha256": digest(serialize(concise)), "fallback_rows": len(fallback),
++                     "tokens": supervised(concise, tokenizer, renderer, False), "new_usage": usage(raw, prices)}
++
++
++def prepare(private, out, report):
++    """Write a private ordered request bank. Replay prior responses offline, never resubmit them."""
++    tokenizer, renderer, cfg = teacher(private)
++    candidates, source = inventory(private)
++    prices = {k: cfg["prices_per_million"][k] for k in ("prefill", "sample")}
++    prior = replay_prefix(candidates, tokenizer, renderer, prices)
++    out.mkdir(parents=True, exist_ok=False)
++    for stage, folder in (("long", A6), ("concise", A7)):
++        with (out / f"{stage}_512.jsonl").open("xb") as f:
++            f.write((folder / (stage + ".jsonl")).read_bytes())
++    with (out / "sources.jsonl").open("xb") as f:
++        f.write(serialize(candidates))
++    prompt_sizes = []
++    with (out / "long_requests.jsonl").open("xb") as f:
++        for i, row in enumerate(candidates[PRIOR_QUESTIONS:], PRIOR_QUESTIONS+1):
++            req = prompt("long", i, row, tokenizer, renderer)
++            f.write(serialize([req]))
++            prompt_sizes.append(len(req["prompt_token_ids"]))
++    estimate = sum(Decimal(v["historical_uncached_usd"]) for v in prior.values()) * (TARGET-PREFIX) / PREFIX
++    receipt = {
++        "protocol": data.PROTOCOL, "mode": "CPU preparation, no API dispatch", "teacher": TEACHER,
++        "teacher_revision": cfg["asset"]["revision"], "cookbook_commit": COOKBOOK_COMMIT,
++        "renderer": RENDERER, "stop_ids": renderer.get_stop_sequences(), "context": 8192,
++        "versions": {k: version(k) for k in ("transformers", "tinker-cookbook", "tinker", "math-verify")},
++        "sources": source, "prefix": prior, "target_rows": TARGET, "required_new_pairs": TARGET-PREFIX,
++        "first_new_long": parameters("long", PRIOR_QUESTIONS+1, 1), "first_new_concise": parameters("concise", PREFIX+1, 1),
++        "new_long_prompts": a6.distribution(prompt_sizes), "concise_template_sha256": a7.TEMPLATE_SHA256,
++        "long_selection": "First normal stop with correct final boxed answer and full training length <=2300",
++        "concise_selection": "A7 first eligible rewrite, otherwise original long after four failed attempts",
++        "fallback_stop_above": 26, "max_wave": 16, "attempt_temperatures": [0.0, 0.7, 0.7, 0.7],
++        "private_sha256": {p.name: sha256_file(p) for p in sorted(out.iterdir())},
++        "cost": {"historical_prices_per_million": prices, "measured_projection_usd": str(estimate),
++                 "projection_times_1_5_usd": str(estimate * Decimal("1.5")), "shared_limit_usd": 240,
++                 "admission": "pending review, verified prices and live ledger", "new_calls": 0},
++    }
++    report.parent.mkdir(parents=True, exist_ok=True)
++    write_json(report, receipt)
++
++
++if __name__ == "__main__":
++    cli = argparse.ArgumentParser(description=__doc__)
++    for name in ("private", "out", "report"):
++        cli.add_argument(name, type=Path)
++    args = cli.parse_args()
++    os.umask(0o077)
++    prepare(args.private, args.out, args.report)
+diff --git a/experiments/p012/a11_addendum9_t12.py b/experiments/p012/a11_addendum9_t12.py
+new file mode 100644
+index 000000000..1fa4c3347
+--- /dev/null
++++ b/experiments/p012/a11_addendum9_t12.py
+@@ -0,0 +1,425 @@
++"""Offline Addendum 9 T1/T2 requests, rendering preflight and T2-0 gate.
++
++No service client is constructed. Review requests are deliberately non-admitted.
++The 512-row prefixes already exist. Full 4096-row hashes can only be bound after
++T0 freezes both datasets and the independent review confirms them.
++"""
++from __future__ import annotations
++
++import argparse
++from decimal import Decimal
++from hashlib import sha256
++from importlib.metadata import version
++import json
++from pathlib import Path
++from zipfile import ZipFile
++
++from . import tinker_lora as old
++from .evaluation import extract_answer, prompt_text, sha256_file
++from .training_config import grid_dose
++
++PROTOCOL = "29c90cacc67c09bf7a72e7457857d9a206b43e03"
++REPORT = Path("reports/p012_20261111")
++REVIEW = REPORT / "amendment11_addendum9_review_t_v1"
++PRIVATE = Path(".local/p012_20261111")
++ASSETS = PRIVATE / "tinker_assets_v1"
++M4, M8 = "Qwen/Qwen3.5-4B", "Qwen/Qwen3-8B"
++MODELS = {"T1": M4, "T2": M8}
++RATES = {M4: 0.0004905250962784578, M8: 0.00047297908091376354}
++RENDERERS = {M4: "qwen3_5_disable_thinking", M8: "qwen3_disable_thinking"}
++FROZEN = {
++    "long": (REPORT / "a6_2_9b_m512_v1/long.jsonl",
++             "2d597318d53c922400089a9e14df58c13c906854ad629468b51cce17118252c6"),
++    "concise": (REPORT / "a7_1_concise_data_v1/9b/concise.jsonl",
++                "090ef4576c05498e2a35bfd7ccd2e621bbee418cba2156d55d06a074b60819f9"),
++}
++MATH = {500: (PRIVATE / "c7_prepared_v1/math_baseline0.jsonl",
++              "1f9808fcfa5c96e8c2f5bf91c662cd872b41437f2b2879e02e70ddabb772db3d"),
++        5000: (PRIVATE / "main_eval/inputs_v1/math5000.jsonl",
++               "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d")}
++PRIOR = {
++    ("L", 17): "09038dbb08f6cb8c15a7cd9d918b413d86aee3efa0d1169253263c982e0c43ca",
++    ("P", 17): "1a19aace0e04e0b3091e349d865ba107f79fc0799aee4043fb8a345b39adcdd5",
++    ("R", 17): "f9cdd5c35d9d6cf1758fc8ed1734d5e978a002b123c0f78c9cf31b42daa7480a",
++    ("L", 29): "90c010cb8b72b7e34a987a53eb726549318e554a01a18e3b951a6e6d40080061",
++    ("P", 29): "1620ae19cf50d24dfd3466fb3d9450d50b323e62eb8b424934ed79dd641af924",
++    ("R", 29): "b36a5a42d37d380f1297224945c7116ef027794b946730db62a98fdaf21771b4",
++}
++BASE4 = "d4f7a5b09f4a435ef535712736c5b8ab26faa2173892e1b6c294f117901d9684"
++REV8 = "b968826d9c46dd6066d109eabc6255188de91218"
++TOKENIZER8 = {
++    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
++    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
++    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
++    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
++    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
++}
++COOKBOOK = "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17"
++COOKBOOK_FILES = {
++    "hyperparam_utils.py": "fc9c7dc3bbe3fd642605d4c42a479a4a5666cc9a8929dedc339480f7e47e4d58",
++    "renderers/qwen3.py": "3e5388721083a5074883f6e4705fbbad6171a62a4b91205994ae662983d3250b",
++    "renderers/qwen3_5.py": "74131b11bf356d9e582df63d6417825b2a43a26aae6150f97833bf72ad2eec10",
++}
++VERSIONS = {"tinker": "0.39.0", "tinker-cookbook": "0.6.1", "torch": "2.15.0", "transformers": "5.23.0"}
++OPTIMIZER = dict(name="Adam", beta1=0.9, beta2=0.999, eps=1e-8, weight_decay=0,
++                 grad_clip_norm=1.0, schedule="cosine", warmup_steps=0)
++BUDGET = Decimal("240")
++
++
++def require(ok, message):
++    if not ok:
++        raise ValueError(message)
++
++
++def checked(path, sha):
++    require(sha256_file(path) == sha, f"Binding mismatch for {path.name}")
++    return path
++
++
++def read(path):
++    return json.loads(path.read_bytes())
++
++
++def jsonl(path):
++    with path.open() as f:
++        return [json.loads(line) for line in f]
++
++
++def fingerprint(value):
++    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++
++
++def eval_config(seed):
++    return dict(protocol="omi2", task="math", n=1, temperature=0.0, top_p=1.0,
++                top_k=-1, max_tokens=4096, max_model_len=8192, seed=seed)
++
++
++def evaluation(n, seed):
++    path, digest = MATH[n]
++    return dict(mode="generate", evaluation={"task": "math", "path": str(path), "sha256": digest},
++                shots=0, questions=n, sampling_concurrency=32, **eval_config(seed))
++
++
++def admission(charged, outstanding, forecast):
++    """Prospective only. A passing amount does not override any review or data gate."""
++    amounts = [Decimal(str(n)) for n in (charged, outstanding, forecast)]
++    require(all(n.is_finite() and n >= 0 for n in amounts) and amounts[-1] > 0, "Invalid forecast")
++    total = amounts[0] + amounts[1] + Decimal("1.5")*amounts[2]
++    return {"upper_usd": str(total), "within_cap": total <= BUDGET, "cap_usd": 240}
++
++
++def asset8():
++    root = ASSETS / "Qwen__Qwen3-8B"
++    files = [{"path": name, "bytes": checked(root/name, digest).stat().st_size, "sha256": digest}
++             for name, digest in TOKENIZER8.items()]
++    return {"repo": M8, "revision": REV8, "path": str(root), "files": files,
++            "upstream": f"https://huggingface.co/Qwen/Qwen3-8B/tree/{REV8}"}
++
++
++def load_renderer(model, asset):
++    """Use the model-specific cookbook disable-thinking renderer offline."""
++    from transformers import AutoTokenizer
++    from tinker_cookbook import hyperparam_utils, renderers
++    require(old.COOKBOOK_COMMIT == COOKBOOK and model in RATES and asset["repo"] == model,
++            "Unregistered renderer")
++    require({p: version(p) for p in VERSIONS} == VERSIONS, "Different Tinker environment")
++    for file, digest in COOKBOOK_FILES.items():
++        checked(Path(hyperparam_utils.__file__).parent/file, digest)
++    require(hyperparam_utils.get_lr(model, is_lora=True) == RATES[model], "Cookbook LR changed")
++    if model == M8:
++        require(asset == asset8(), "Wrong Qwen3-8B revision or tokenizer")
++    else:
++        require(asset == prior_asset(), "Wrong Qwen3.5-4B revision or tokenizer")
++    root = Path(asset["path"])
++    for f in asset["files"]:
++        checked(root/f["path"], f["sha256"])
++    tokenizer = AutoTokenizer.from_pretrained(root, local_files_only=True, trust_remote_code=False)
++    renderer = renderers.get_renderer(RENDERERS[model], tokenizer)
++    for token in ("<|im_start|>", "<|im_end|>", "<think>", "</think>"):
++        ids = tokenizer.encode(token, add_special_tokens=False)
++        require(len(ids) == 1 and tokenizer.decode(ids) == token, "Special-token drift")
++    require(renderer.get_stop_sequences() == [tokenizer.convert_tokens_to_ids("<|im_end|>")],
++            "Wrong EOS for model")
++    return tokenizer, renderer
++
++
++def prompt_ids(row, tokenizer, renderer):
++    messages = old.generation_messages(row)
++    require(messages == [{"role": "user", "content": prompt_text(row["problem"], "omi2")}],
++            "Expected exactly one OMI-2 user message")
++    ids = renderer.build_generation_prompt(messages).to_ints()
++    hf = tokenizer.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=False, return_dict=False)
++    require(ids == hf and len(ids)+4096 <= 8192, "Generation prefix or context mismatch")
++    require(tokenizer.decode(ids).endswith("<think>\n\n</think>\n\n"), "Thinking is enabled")
++    return ids
++
++
++def prior_path(cell, seed):
++    name = f"tinker_lora_qwen3_5_4b_math_{cell.lower()}_s{seed}_v1"
++    return checked(REPORT / name / "evidence.zip", PRIOR[cell, seed])
++
++
++def prior_asset():
++    with ZipFile(prior_path("L", 17)) as z:
++        return json.loads(z.read("training/REQUEST.json"))["asset"]
++
++
++def replay_recipes(asset):
++    receipts = {}
++    for cell, seed in PRIOR:
++        path = prior_path(cell, seed)
++        dose = grid_dose(cell)
++        with ZipFile(path) as z:
++            run = json.loads(z.read("training/REQUEST.json"))
++            evaluator = json.loads(z.read("evaluation/REQUEST.json"))
++            generation = json.loads(z.read("evaluation/generation/MANIFEST.json"))
++            for step in ("training", "evaluation"):
++                require(json.loads(z.read(step+"/VERSIONS.json")) == VERSIONS, "Recipe version drift")
++            for spec in (run, evaluator):
++                require((spec["asset"], spec["model"], spec["rank"], spec["seed"], spec["learning_rate"],
++                         spec["cookbook_commit"], spec["sampling_concurrency"]) ==
++                        (asset, M4, 32, seed, RATES[M4], COOKBOOK, 32), "Recipe model or LoRA drift")
++            require(run["cell"] == cell and run["dose"] == dose and generation["renderer"] == RENDERERS[M4],
++                    "Recipe dose or renderer drift")
++            require(evaluator["evaluation"] == evaluation(5000, seed)["evaluation"] and
++                    all(generation["config"][k] == v for k, v in eval_config(seed).items()),
++                    "Greedy evaluation recipe drift")
++            order = [i for e in range(dose["epochs"]) for i in old.epoch_order(dose["distinct_rows"], seed, e)]
++            require(order == json.loads(z.read("training/ROW_ORDER.json")), "Training shuffle drift")
++            losses = list(map(json.loads, z.read("training/train_loss.jsonl").splitlines()))
++            steps = dose["expected_updates"]
++            require(len(losses) == steps and all(
++                x["step"] == i+1 and x["row_indices"] == order[i*8:(i+1)*8]
++                and x["learning_rate"] == old.cosine_lr(RATES[M4], i, steps)
++                for i, x in enumerate(losses)), "Training schedule drift")
++            receipts[f"{cell}_s{seed}"] = {"archive": str(path), "sha256": PRIOR[cell, seed],
++                "training_source_sha256": run["source_sha256"], "evaluation_source_sha256": evaluator["source_sha256"],
++                "matched_row_order_sha256": fingerprint(order), "matched_learning_rates": steps,
++                "dose": dose, "matched_greedy_config": True}
++    return receipts
++
++
++def paired_inputs(directory=None, full_hashes=None):
++    """Check both frozen prefixes, then bind the full T0 pair if supplied."""
++    datasets = {}
++    for kind, (prefix, digest) in FROZEN.items():
++        fixed = checked(prefix, digest).read_bytes()
++        if directory is None:
++            blob, n = fixed, 512
++        else:
++            require(full_hashes and set(full_hashes) == set(FROZEN), "Both T0 hashes are required")
++            blob = checked(Path(directory)/prefix.name, full_hashes[kind]).read_bytes()
++            require(blob.startswith(fixed), "T0 prefix differs from the frozen 9B data")
++            n = 4096
++        rows = list(map(json.loads, blob.splitlines()))
++        require(len(rows) == len({x["parent_id"] for x in rows}) == n, "Incomplete T0 data or duplicate")
++        for row in rows:
++            require(row["task"] == "math" and row["problem"] == prompt_text(row["raw_problem"], "omi2")
++                    and row["solution_hash"] == sha256(row["solution"].encode()).hexdigest(),
++                    "Changed T0 solution or prompt")
++        datasets[kind] = rows
++    for x, y in zip(datasets["long"], datasets["concise"], strict=True):
++        require(all(x[f] == y[f] for f in ("parent_id", "problem", "raw_problem", "gold")), "Unpaired T0 rows")
++    return datasets
++
++
++def request(track, kind, cell, seed):
++    require(track in MODELS and kind in FROZEN and (cell, seed) in PRIOR, "Unregistered T1/T2 grid")
++    model, dose = MODELS[track], grid_dose(cell)
++    prefix, digest = FROZEN[kind]
++    dataset = {"path": str(prefix) if cell != "P" else None, "sha256": digest if cell != "P" else None,
++               "rows": dose["distinct_rows"], "frozen_prefix_512_sha256": digest,
++               "required_T0_file": prefix.name, "status": "pending_T0_4096" if cell == "P" else "frozen_prefix"}
++    return {"run_id": f"a11_9_{track.lower()}_{kind}_{cell.lower()}_s{seed}", "track": track,
++            "model": model, "asset_key": model, "renderer": RENDERERS[model], "enable_thinking": False,
++            "task": "math", "mode": "train", "cell": cell, "seed": seed, "data_kind": kind, "dataset": dataset,
++            "dose": dose, "learning_rate": RATES[model], "optimizer": OPTIMIZER, "rank": 32,
++            "train_mlp": True, "train_attn": True, "train_unembed": True, "max_length": 4096,
++            "loss": "cross_entropy", "normalization": "batch_supervised_tokens", "include_eos": True,
++            "shuffle": "torch.randperm(seed+epoch)", "cookbook_commit": COOKBOOK,
++            "reference_sha256": PRIOR[cell, seed], "post": evaluation(5000, seed),
++            "changes_from_reference": ["dataset"] + (["model", "tokenizer", "renderer", "learning_rate"]
++                                                       if track == "T2" else []),
++            "prerequisites": ["packet_T_accepted", "T0_4096_frozen_and_reviewed", "live_budget"]
++                             + (["T1_complete", "T2-0_passed"] if track == "T2" else []),
++            "forecast": {"admitted": False}}
++
++
++def baseline_request():
++    return {**evaluation(500, 17), "model": M8, "asset_key": M8, "renderer": RENDERERS[M8],
++            "enable_thinking": False, "run_id": "a11_9_t2_0_baseline", "sampler_path": None,
++            "learning_rate": RATES[M8], "cookbook_commit": COOKBOOK, "forecast": {"admitted": False},
++            "prerequisites": ["packet_T_accepted", "T0_4096_frozen_and_reviewed", "T1_complete", "live_budget"]}
++
++
++def gate_counts(correct, normal, boxed):
++    require(all(type(x) is int for x in (correct, normal, boxed)) and
++            0 <= correct <= 500 and 0 <= boxed <= normal <= 500, "Invalid T2-0 counts")
++    rules = {"accuracy_40_to_85_pct": 200 <= correct <= 425, "normal_at_least_95_pct": normal >= 475,
++             "boxed_among_normal_at_least_95_pct": normal > 0 and 100*boxed >= 95*normal}
++    return {"questions": 500, "correct": correct, "normal": normal, "boxed_among_normal": boxed,
++            "accuracy": correct/500, "normal_fraction": normal/500, "boxed_fraction": boxed/normal if normal else None,
++            "rules": rules, "T2-0": all(rules.values()), "continue_T2": all(rules.values())}
++
++
++def gate_rows(inputs, raw, labels):
++    require(len(inputs) == len(raw) == len(labels) == len({x["id"] for x in inputs}) == 500,
++            "Expected exactly 500 paired MATH-500 questions")
++    correct = normal = boxed = 0
++    for i, (q, r, y) in enumerate(zip(inputs, raw, labels, strict=True)):
++        require(q["id"] == r["id"] == y["id"] and r["draw"] == y["draw"] == 0
++                and r["sampling_seed"] == 17+i and type(y["correct"]) is bool and y["metric"] == "math_verify",
++                "Unexpected baseline identity or grader")
++        stop = r["finish_reason"] == "stop"
++        require(r["finish_reason"] in ("stop", "length") and r["length_capped"] is (not stop)
++                and r["stopped_on_terminator"] is stop and r["string_stop"] is False,
++                "Inconsistent Tinker termination")
++        answer = extract_answer(r["text"], "omi2")
++        require(y["answer"] == answer and (not y["correct"] or answer is not None), "Boxed label mismatch")
++        correct += y["correct"]
++        normal += stop
++        boxed += stop and answer is not None
++    return gate_counts(correct, normal, boxed)
++
++
++def check_t2(directory):
++    """Verify a completed T2-0 evaluation and compute the three continuation rules."""
++    src, digest = MATH[500]
++    inputs = jsonl(checked(src, digest))
++    generation, scores = directory/"generation", directory/"scores"
++    req = read(directory/"REQUEST.json")
++    spec = baseline_request()
++    require(all(req.get(k) == spec[k] for k in ("run_id", "model", "renderer", "mode", "evaluation", "n", "seed"))
++            and not req.get("sampler_path"), "Expected untuned Qwen3-8B")
++    manifest = read(generation/"MANIFEST.json")
++    require(manifest["input_sha256"] == digest and manifest["renderer"] == RENDERERS[M8] and
++            manifest["config"]["model"] in (M8, "tinker_lora") and
++            manifest["stop_sequences"] == [151645] and all(manifest["config"][k] == v for k, v in eval_config(17).items()),
++            "Incorrect T2-0 generation config")
++    sm = read(scores/"MANIFEST.json")
++    require(sm["input_sha256"] == digest, "Unbound T2-0 labels")
++    checked(generation/"MANIFEST.json", sm["generation_manifest_sha256"])
++    complete = read(generation/"GENERATION_COMPLETE.json")
++    require(complete["requests"] == complete["draws"] == 500 and complete["raw_sha256"] == sm["raw_sha256"],
++            "Incomplete T2-0 generation")
++    raw = jsonl(checked(generation/"raw.jsonl", sm["raw_sha256"]))
++    labels = jsonl(checked(scores/"labels.jsonl", sm["labels_sha256"]))
++    tokenizer, renderer = load_renderer(M8, asset8())
++    for q, r in zip(inputs, raw, strict=True):
++        require(r["prompt_token_ids"] == prompt_ids(q, tokenizer, renderer) and len(r["token_ids"]) <= 4096
++                and tokenizer.decode(r["token_ids"], skip_special_tokens=False) == r["text"],
++                "T2-0 prompt or completion token mismatch")
++    return {**gate_rows(inputs, raw, labels), "input_sha256": digest,
++            "labels_sha256": sm["labels_sha256"], "raw_sha256": sm["raw_sha256"]}
++
++
++def distribution(values):
++    seq = sorted(values)
++    return {"count": len(seq), "total": sum(seq), "mean": sum(seq)/len(seq), "min": seq[0],
++            "p50": seq[(len(seq)-1)//2], "p95": seq[(95*len(seq)-1)//100], "max": seq[-1]}
++
++
++def rendering_audit(model, asset, datasets):
++    tokenizer, renderer = load_renderer(model, asset)
++    receipt = {"stop_sequences": renderer.get_stop_sequences(), "training": {}, "evaluation": {}}
++    for kind, rows in datasets.items():
++        targets, lengths, digests = [], [], []
++        for row in rows:
++            datum, info = old.rendered_datum(row, tokenizer, renderer, max_length=4096)
++            ids = info["input_token_ids"]
++            require(ids[:info["prompt_tokens"]] == prompt_ids({"problem": row["raw_problem"]}, tokenizer, renderer)
++                    and datum.model_input.length == len(ids)-1, "T0 train/eval prompt or loss shift mismatch")
++            targets.append(info["target_tokens"])
++            lengths.append(len(ids))
++            digests.append(fingerprint([ids, info["loss_weights"]]))
++        receipt["training"][kind] = {"target_tokens": distribution(targets), "sequence_tokens": distribution(lengths),
++            "tokens_and_masks_sha256": fingerprint(digests), "all_generation_and_training_parity": True}
++    full = {}
++    for n in (5000, 500):
++        prompts, lengths = [], []
++        for row in jsonl(checked(*MATH[n])):
++            ids = prompt_ids(row, tokenizer, renderer)
++            digest = fingerprint([row["id"], row["gold"], ids])
++            if n == 5000:
++                full[row["id"]] = digest
++            else:
++                require(digest == full[row["id"]], "Different MATH-500 prompt or gold")
++            prompts.append(digest)
++            lengths.append(len(ids))
++        require(len(set(prompts)) == n, "MATH prompt count drift")
++        receipt["evaluation"][n] = {"input_sha256": MATH[n][1], "prompt_tokens": distribution(lengths),
++                                     "prompt_and_gold_sha256": fingerprint(prompts), "hf_parity": True}
++    return receipt
++
++
++def bind_frozen(track, directory, hashes, t0_review, t2_directory=None):
++    """Bind 12 requests to reviewed T0 bytes. The separate budget gate stays closed."""
++    require(track in MODELS and t0_review.get("verdict") == "accepted"
++            and t0_review.get("long_sha256") == hashes["long"]
++            and t0_review.get("concise_sha256") == hashes["concise"],
++            "Need T0 review of these exact long and concise files")
++    root = Path(directory)
++    require(not root.is_absolute() and ".." not in root.parts, "Use a repository-relative dataset path")
++    datasets = paired_inputs(root, hashes)
++    if track == "T2":
++        require(t2_directory is not None and check_t2(t2_directory)["continue_T2"], "T2-0 did not pass")
++    model = MODELS[track]
++    receipt = rendering_audit(model, prior_asset() if model == M4 else asset8(), datasets)
++    specs = []
++    for kind in FROZEN:
++        for cell, seed in PRIOR:
++            spec = request(track, kind, cell, seed)
++            if cell == "P":
++                spec["dataset"].update(path=str(root/FROZEN[kind][0].name), sha256=hashes[kind],
++                                       status="reviewed_T0_4096")
++            spec["reviewed_T0_sha256"] = hashes[kind]
++            specs.append(spec)
++    return specs, receipt
++
++
++def prior_baseline():
++    path = checked(REPORT / "tinker_lora_pre_math_v1/4b_evidence.zip", BASE4)
++    with ZipFile(path) as z:
++        req = json.loads(z.read("baseline0/result/REQUEST.json"))
++        require(req["model"] == M4 and req["evaluation"] == evaluation(500, 17)["evaluation"]
++                and req["n"] == 1 and req["seed"] == 17, "Wrong 4B baseline")
++        labels = list(map(json.loads, z.read("baseline0/scores/labels.jsonl").splitlines()))
++        require([q["id"] for q in labels] == [q["id"] for q in jsonl(checked(*MATH[500]))],
++                "Unpaired 4B baseline")
++        return {"archive": str(path), "sha256": BASE4, "input_sha256": MATH[500][1],
++                "correct": sum(q["correct"] for q in labels), "questions": len(labels)}
++
++
++def build():
++    assets = {M4: prior_asset(), M8: asset8()}
++    requests = [request(t, kind, c, seed) for t in MODELS for kind in FROZEN for c, seed in PRIOR]
++    plans = {"protocol": PROTOCOL, "status": "CPU review only, no calls admitted",
++             "order": ["T0", "T1", "T2-0", "T2 conditional on T2-0"], "budget_usd": 240, "margin": 1.5,
++             "cookbook_commit": COOKBOOK, "learning_rate_source": "tinker_cookbook.hyperparam_utils.get_lr(model, is_lora=True)",
++             "assets": assets, "training": requests, "T2-0": baseline_request()}
++    datasets = paired_inputs()
++    checks = {"protocol": PROTOCOL, "versions": VERSIONS, "cookbook_sources": COOKBOOK_FILES,
++              "legacy_source_sha256": sha256_file(Path(old.__file__)), "prior_4b": replay_recipes(assets[M4]),
++              "4b_untuned_math500": prior_baseline(), "training_requests": len(requests),
++              "all_4096_inputs_pending": True, "prefix_rows_per_kind": 512, "provider_calls": 0,
++              "renderer": {m: rendering_audit(m, assets[m], datasets) for m in assets}}
++    return plans, checks
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--review", action="store_true")
++    mode.add_argument("--check-t2", type=Path)
++    parser.add_argument("--output", type=Path)
++    args = parser.parse_args()
++    if args.review:
++        plan, checks = build()
++        folder = args.output or REVIEW
++        folder.mkdir(parents=True, exist_ok=True)
++        old.write_json(folder/"T12_REQUESTS.json", plan)
++        old.write_json(folder/"T12_CHECKS.json", checks)
++    else:
++        if not args.output:
++            parser.error("Specify a new file for the gate receipt")
++        old.write_json(args.output, check_t2(args.check_t2))
+diff --git a/tests/test_p012_a11_addendum9_t0.py b/tests/test_p012_a11_addendum9_t0.py
+new file mode 100644
+index 000000000..95bbd638b
+--- /dev/null
++++ b/tests/test_p012_a11_addendum9_t0.py
+@@ -0,0 +1,89 @@
++from decimal import Decimal
++import unittest
++from unittest.mock import patch
++
++from experiments.p012 import a11_addendum9_t0 as t
++
++
++class T0Tests(unittest.TestCase):
++    def test_extending_legacy_seed_contract(self):
++        for i in range(1, 513):
++            for a in range(1, 5):
++                self.assertEqual(t.parameters("concise", i, a)["sampling_seed"], t.a7.attempt_seed(i, a))
++        self.assertEqual(t.parameters("long", 571, 1)["sampling_seed"], 2302)
++        self.assertEqual(t.parameters("concise", 513, 1)["sampling_seed"], 9053)
++        for stage, limit, count in [("long", 4096, 6123), ("concise", 2048, 4096)]:
++            self.assertEqual([t.parameters(stage, 1, a)["temperature"] for a in range(1, 5)], [0., .7, .7, .7])
++            self.assertEqual(t.parameters(stage, count, 4)["max_tokens"], limit)
++            for i, a in [(0, 1), (count+1, 1), (1, 5), (1, 0)]:
++                with self.assertRaises(ValueError):
++                    t.parameters(stage, i, a)
++
++    def test_tail_keeps_frozen_order(self):
++        ids = list(reversed(range(6623)))
++        order = dict(full_eligible_order=ids, training4096=ids[500:4596], holdout500=ids[:500],
++                     demonstrations=[-1, -2, -3, -4])
++        self.assertEqual(t.order_ids(order), ids[500:])
++        order["demonstrations"][0] = 0
++        with self.assertRaises(ValueError):
++            t.order_ids(order)
++
++    def test_test_overlap(self):
++        q = "one two three four five six seven eight nine ten eleven twelve thirteen"
++        for x in (q, "start " + q.upper() + " end"):
++            with self.assertRaisesRegex(ValueError, "overlap"):
++                t.check_exclusion([dict(raw_problem=x)], [dict(problem=q)] * 5000)
++
++    def test_budget_and_liabilities(self):
++        self.assertEqual(t.admit(236, 1, 2), Decimal(240))
++        for amounts in [(236, 1.01, 2), (1, -1, 1), (0, 0, 0), (0, 0, "NaN")]:
++            with self.assertRaises(ValueError):
++                t.admit(*amounts)
++        prices = dict(prefill=0.3, sample=0.807)
++        self.assertEqual(t.usage_cost(99180, 1322903, prices), Decimal("1.097336721"))
++        req = dict(id="example", prompt_token_ids=[12])
++        self.assertTrue(t.wave_cost("long", [req], prices, 1, 2, 300))
++        with self.assertRaisesRegex(ValueError, "uncached"):
++            t.wave_cost("long", [req], prices, "239.999", 0, 5)
++        with self.assertRaises(ValueError):
++            t.wave_cost("long", [req] * 2, prices, 1, 2, 5)
++
++    def samples(self, n, stage):
++        key = t.STAGES[stage][0]
++        requests = [{"attempts": [t.parameters(stage, i, a) for a in range(1, 5)]} for i in range(1, n+1)]
++        raw = [{key: i, "attempt": a} for i in range(1, n+1) for a in range(1, 5)]
++        return requests, raw, [{"id": i} for i in range(1, n+1)]
++
++    def test_first_eligible_and_order(self):
++        requests, raw, rows = self.samples(2, "long")
++        with patch.object(t, "chosen_row", side_effect=[None, None, None, None, None, rows[1]]):
++            self.assertEqual(t.consume("long", requests, raw[:6][::-1], rows, None, None, 1), ([rows[1]], [2], []))
++        with patch.object(t, "chosen_row", return_value=None), self.assertRaisesRegex(ValueError, "insufficient"):
++            t.consume("long", requests, raw, rows, None, None, 1)
++
++    def test_missing_duplicates_and_extra_attempts(self):
++        requests, raw, rows = self.samples(1, "long")
++        for responses, error in [(raw[:1]*2, "Duplicate"), (raw[1:], "Missing"), (raw[:2], "Surplus")]:
++            with patch.object(t, "chosen_row", return_value=rows[0]), self.assertRaisesRegex(ValueError, error):
++                t.consume("long", requests, responses, rows, None, None, 1)
++
++    def test_concise_fallback_limit(self):
++        with patch.object(t, "chosen_row", return_value=None):
++            requests, raw, rows = self.samples(26, "concise")
++            selected, _, fallback = t.consume("concise", requests, raw, rows, None, None, 26)
++            self.assertEqual(selected, rows)
++            self.assertEqual(fallback, list(range(1, 27)))
++            with self.assertRaisesRegex(ValueError, "fallback"):
++                t.consume("concise", *self.samples(27, "concise"), None, None, 27)
++
++    def test_replay_pins(self):
++        for path, digest in t.PINS.items():
++            t.data.checked(path, digest)
++        for stage, count in [("long", 786), ("concise", 513)]:
++            responses, manifest = t.originals(stage)
++            self.assertEqual(len(responses), count)
++            self.assertEqual(manifest["teacher"], t.TEACHER)
++            self.assertEqual(len(manifest["ordered_parent_ids"]), 512)
++            folder = t.A6 if stage == "long" else t.A7
++            name = stage + ".jsonl"
++            self.assertEqual(t.sha256_file(folder / name), manifest["files"][name])
+diff --git a/tests/test_p012_a11_addendum9_t12.py b/tests/test_p012_a11_addendum9_t12.py
+new file mode 100644
+index 000000000..9b1b95815
+--- /dev/null
++++ b/tests/test_p012_a11_addendum9_t12.py
+@@ -0,0 +1,109 @@
++"""Offline checks for T1/T2 requests and the 500-question continuation gate."""
++import unittest
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++from experiments.p012 import a11_addendum9_t12 as t
++
++
++def rows():
++    questions, raw, labels = [], [], []
++    for i in range(500):
++        stop = i < 475
++        box = i < 452 or not stop
++        questions.append(dict(id=i))
++        raw.append(dict(id=i, draw=0, sampling_seed=i+17, finish_reason="stop" if stop else "length",
++                        length_capped=not stop, stopped_on_terminator=stop, string_stop=False,
++                        text=r"\boxed{5}" if box else r"\boxed{5"))
++        labels.append(dict(id=i, draw=0, answer="5" if box else None, metric="math_verify", correct=i < 200))
++    return questions, raw, labels
++
++
++class ReviewTests(unittest.TestCase):
++    def test_exact_grid_and_pending(self):
++        training = [t.request(track, kind, arm, seed)
++                    for track in ("T1", "T2") for kind in ("long", "concise")
++                    for arm in ("L", "P", "R") for seed in (17, 29)]
++        self.assertEqual(len(set(r["run_id"] for r in training)), 24)
++        for r in training:
++            p = r["cell"] == "P"
++            self.assertEqual(r["rank"], 32)
++            self.assertEqual(r["dose"]["effective_batch"], 8)
++            self.assertEqual(r["dose"]["expected_updates"], 128 if r["cell"] == "L" else 1024)
++            self.assertEqual(r["dataset"]["rows"], 4096 if p else 512)
++            self.assertEqual(r["dataset"]["sha256"] is None, p)
++            self.assertEqual(r["post"]["seed"], r["seed"])
++            self.assertEqual((r["post"]["questions"], r["post"]["n"], r["post"]["temperature"]), (5000, 1, 0))
++            self.assertIn("T0_4096_frozen_and_reviewed", r["prerequisites"])
++            self.assertEqual("T2-0_passed" in r["prerequisites"], r["track"] == "T2")
++            self.assertFalse(r["forecast"]["admitted"])
++            self.assertFalse(r["enable_thinking"])
++            self.assertEqual(r["learning_rate"], t.RATES[r["model"]])
++        self.assertEqual(t.baseline_request()["questions"], 500)
++        self.assertIsNone(t.baseline_request()["sampler_path"])
++        self.assertEqual(t.baseline_request()["renderer"], "qwen3_disable_thinking")
++        for args in [("T2", "long", "K8", 17), ("T1", "short", "L", 17),
++                     ("T2", "long", "L", 42), ("T3", "long", "L", 17)]:
++            with self.assertRaises(ValueError):
++                t.request(*args)
++
++    def test_frozen_prefix(self):
++        inputs = t.paired_inputs()
++        self.assertEqual([len(v) for v in inputs.values()], [512, 512])
++        with TemporaryDirectory() as tmp:
++            hashes = {}
++            for kind, (path, digest) in t.FROZEN.items():
++                (Path(tmp)/path.name).write_bytes(path.read_bytes())
++                hashes[kind] = digest
++            with self.assertRaisesRegex(ValueError, "Incomplete T0"):
++                t.paired_inputs(tmp, hashes)
++            hashes["long"] = "0"*64
++            with self.assertRaisesRegex(ValueError, "Binding mismatch"):
++                t.paired_inputs(tmp, hashes)
++
++    def test_bind_requires_matching_data_review(self):
++        hashes = {kind: pair[1] for kind, pair in t.FROZEN.items()}
++        for review in ({"verdict": "accepted"}, {"verdict": "changes_required"},
++                       {"verdict": "accepted", "long_sha256": hashes["long"], "concise_sha256": "0"*64}):
++            with self.assertRaisesRegex(ValueError, "Need T0 review"):
++                t.bind_frozen("T1", "missing", hashes, review)
++
++    def test_no_paid_admission(self):
++        self.assertTrue(t.admission(200, 10, 20)["within_cap"])
++        self.assertFalse(t.admission(200, "10.000001", 20)["within_cap"])
++        for value in ("NaN", "Infinity", -1, 0):
++            with self.assertRaises(ValueError):
++                t.admission(0, 0, value)
++        self.assertFalse(t.baseline_request()["forecast"]["admitted"])
++
++    def test_gate_boundaries(self):
++        for n in (200, 425):
++            self.assertTrue(t.gate_counts(n, 475, 452)["continue_T2"])
++        for triple in [(199, 500, 500), (426, 500, 500), (210, 474, 474), (210, 475, 451), (210, 0, 0)]:
++            self.assertFalse(t.gate_counts(*triple)["continue_T2"])
++        for triple in [(0, 300, 301), (True, 300, 300), (1, 501, 1)]:
++            with self.assertRaises(ValueError):
++                t.gate_counts(*triple)
++
++    def test_capped_boxes_never_count(self):
++        q, raw, labels = rows()
++        self.assertTrue(t.gate_rows(q, raw, labels)["continue_T2"])
++        raw[451]["text"], labels[451]["answer"] = r"\boxed{5", None
++        result = t.gate_rows(q, raw, labels)
++        self.assertFalse(result["continue_T2"])
++        self.assertEqual(result["boxed_among_normal"], 451)
++
++    def test_gate_rejects_mismatches(self):
++        for key, value in (("id", 1), ("draw", 1), ("sampling_seed", 18), ("text", r"\boxed{}"),
++                           ("length_capped", True), ("stopped_on_terminator", False)):
++            q, raw, labels = rows()
++            raw[0][key] = value
++            with self.assertRaises(ValueError):
++                t.gate_rows(q, raw, labels)
++        q, raw, labels = rows()
++        with self.assertRaises(ValueError):
++            t.gate_rows(q, raw[:-1], labels)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -5464,3 +5464,7 @@ Codex generated the three paired redraws for each task, verified the frozen S1 b
 ## Amendment 11 Addendum 9, C1 control and scoring, 2026-12-25 PST
 
 Codex implemented the R model-export control, validation endpoints, single-device checks, learning-rate expansion and analysis. The CPU replay matches the published S1 analysis. [Training and evaluation review](reports/p012_20261111/amendment11_addendum9_review_b_v1/README.md)
+
+## Amendment 11 Addendum 9, Tinker request review, 2026-12-25 PST
+
+Codex replayed teacher filtering and rewrite choices, assembled the remaining private prompt bank, and verified Qwen3-8B and Qwen3.5-4B rendering and the conditional student requests on CPU. [Tinker review](reports/p012_20261111/amendment11_addendum9_review_t_v1/README.md)

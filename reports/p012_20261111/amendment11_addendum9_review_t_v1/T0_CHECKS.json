@@ -1,0 +1,160 @@
+{
+  "protocol": "29c90cacc67c09bf7a72e7457857d9a206b43e03",
+  "mode": "CPU preparation, no API dispatch",
+  "teacher": "Qwen/Qwen3.5-9B",
+  "teacher_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+  "renderer": "qwen3_5_disable_thinking",
+  "stop_ids": [
+    248046
+  ],
+  "context": 8192,
+  "versions": {
+    "transformers": "5.23.0",
+    "tinker-cookbook": "0.6.1",
+    "tinker": "0.39.0",
+    "math-verify": "0.8.0"
+  },
+  "sources": {
+    "candidate_count": 6123,
+    "training4096_then_tail": 2027,
+    "order_sha256": "f154a815e6d540e132f8fa4cef1c69cf00b9cf7d63266c6ead716be019caa650",
+    "test_file_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+    "c6_sha256": "c9e9916f23164e6977959c0686ca51389863ac651ed10e22eabc55533ab9e8a9",
+    "pool_sha256": "062d41b021a6da982e859cd7e8cd729b15ae0d6220b5a8f9ab1d5bc26d711d25",
+    "lengths_sha256": "fd18addbffff6fe1c3fb53597678d2e9bf7a42dd81b3a8dd1cb1cd5ce14a20e0",
+    "holdout_and_demo_overlap": 0,
+    "test_exact_and_13gram_overlap": 0,
+    "ordered_ids_sha256": "fc32181e0fb1e513bd50c1e96150af2a82e5f548814157c4a0afe943dad945b7"
+  },
+  "prefix": {
+    "long": {
+      "rows": 512,
+      "byte_identical": true,
+      "sha256": "2d597318d53c922400089a9e14df58c13c906854ad629468b51cce17118252c6",
+      "tokens": {
+        "full_tokens": {
+          "n": 512,
+          "sum": 429963,
+          "mean": 839.771484375,
+          "min": 208,
+          "max": 2298,
+          "p10": 378,
+          "median": 698,
+          "p90": 1556
+        },
+        "supervised_tokens": {
+          "n": 512,
+          "sum": 383367,
+          "mean": 748.763671875,
+          "min": 141,
+          "max": 2176,
+          "p10": 313,
+          "median": 622,
+          "p90": 1444
+        }
+      },
+      "attempts_replayed": 786,
+      "processed": 570,
+      "original_fallbacks": 0,
+      "original_raw_sha256": "a4b8a91c93413c52e5bcc57935e4474b73ae0555713b652224a80ea77ff0895a",
+      "prefill": 99180,
+      "sampled": 1322903,
+      "historical_uncached_usd": "1.097336721"
+    },
+    "concise": {
+      "rows": 512,
+      "byte_identical": true,
+      "sha256": "090ef4576c05498e2a35bfd7ccd2e621bbee418cba2156d55d06a074b60819f9",
+      "tokens": {
+        "full_tokens": {
+          "n": 512,
+          "sum": 189353,
+          "mean": 369.830078125,
+          "min": 104,
+          "max": 1109,
+          "p10": 171,
+          "median": 313,
+          "p90": 673
+        },
+        "supervised_tokens": {
+          "n": 512,
+          "sum": 142757,
+          "mean": 278.822265625,
+          "min": 57,
+          "max": 1023,
+          "p10": 107,
+          "median": 231,
+          "p90": 558
+        }
+      },
+      "attempts_replayed": 513,
+      "processed": 512,
+      "original_fallbacks": 0,
+      "original_raw_sha256": "27c3b7976483c7b1bce26f785389dfa16cc907d2aa55728c37babaec8cba6d9f",
+      "prefill": 447528,
+      "sampled": 143047,
+      "historical_uncached_usd": "0.249697329"
+    }
+  },
+  "target_rows": 4096,
+  "required_new_pairs": 3584,
+  "first_new_long": {
+    "question_number": 571,
+    "attempt": 1,
+    "sampling_seed": 2302,
+    "temperature": 0.0,
+    "max_tokens": 4096,
+    "top_k": -1,
+    "top_p": 1.0,
+    "num_samples": 1
+  },
+  "first_new_concise": {
+    "row_number": 513,
+    "attempt": 1,
+    "sampling_seed": 9053,
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "top_k": -1,
+    "top_p": 1.0,
+    "num_samples": 1
+  },
+  "new_long_prompts": {
+    "n": 5553,
+    "sum": 578008,
+    "mean": 104.08932108770034,
+    "min": 42,
+    "max": 1791,
+    "p10": 55,
+    "median": 81,
+    "p90": 170
+  },
+  "concise_template_sha256": "49ff0226bd8a455675c5440a25ab1b8b0ef7f176befeb4380038e57d3ee6b66f",
+  "long_selection": "First normal stop with correct final boxed answer and full training length <=2300",
+  "concise_selection": "A7 first eligible rewrite, otherwise original long after four failed attempts",
+  "fallback_stop_above": 26,
+  "max_wave": 16,
+  "attempt_temperatures": [
+    0.0,
+    0.7,
+    0.7,
+    0.7
+  ],
+  "private_sha256": {
+    "concise_512.jsonl": "090ef4576c05498e2a35bfd7ccd2e621bbee418cba2156d55d06a074b60819f9",
+    "long_512.jsonl": "2d597318d53c922400089a9e14df58c13c906854ad629468b51cce17118252c6",
+    "long_requests.jsonl": "24250bbe7c4a25cc44aba566708012c1c8effced8e75026b8479fb726484a1fb",
+    "sources.jsonl": "22d7607c4e0a49328647e763ecd6519a6eb6fa0557c815d745a2c7167c4c4426"
+  },
+  "cost": {
+    "historical_prices_per_million": {
+      "prefill": 0.3,
+      "sample": 0.807
+    },
+    "measured_projection_usd": "9.429238350",
+    "projection_times_1_5_usd": "14.1438575250",
+    "shared_limit_usd": 240,
+    "admission": "pending review, verified prices and live ledger",
+    "new_calls": 0
+  }
+}
