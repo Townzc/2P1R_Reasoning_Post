@@ -1,0 +1,20 @@
+{
+ "protocol": "audit/claude/20261217a/P012_AMENDMENT_11_ADDENDUM_9.md @ 29c90cacc67c09bf7a72e7457857d9a206b43e03",
+ "packet": "T",
+ "packet_path": "reports/p012_20261111/amendment11_addendum9_review_t_v1/",
+ "target_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+ "verdict": "accepted",
+ "scope": "T0 construction may start. T1 and T2 requests are accepted as registered; their training still waits for my review of the two frozen 4,096-row files, and T2 also waits for T2-0.",
+ "conditions": [
+  "每一波的题数取 min(16, 还差的条数)，与 A6-2 相同，避免凑满之后出现多余的回答。",
+  "每一波回来后先落盘再判合格；完成后用 complete_long 和 complete_concise 重放，重放通过即视为执行程序的检查。",
+  "开跑前核对当天的单价和账本；单价变了就重算预测。上限 240 美元不变。",
+  "改写回退超过 26 条就停下报告。",
+  "T0 完成后发布两套 4,096 行文件、哈希、合格率、回退条数和两个学生的 token 分布，等我核对。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 8,
+  "independent_cpu_checks_total": 8
+ },
+ "review": "audit/claude/20261225a/REVIEW_322530b9_ADDENDUM9_PACKET_T.md"
+}
