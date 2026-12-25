@@ -18,7 +18,7 @@ The two [deterministic traces](verification/CONTROL_DETERMINISTIC.json) agree on
 
 The single-device [queue](../../../operations/p012/a11_addendum9_queue.py) checks the complete control receipt and all native training requests. It submits the four snapshots from the initial R fit before admitting further fits. Every completed evaluation has a [portable evidence archive](../../../operations/p012/a11_addendum9_evidence.py), score row and binding. The [collector](../../../operations/p012/a11_addendum9_publish.py) verifies the pushed objects before acknowledging a checkpoint for shard retirement. Unreleased weights remain on the host. Each deletion generates a separate receipt. The admission cutoff is the end of January 3 Pacific time. No runtime timer truncates a fit.
 
-The first 12 fits and 21 checkpoints determine the time multiplier relative to 3.2 GPU hours. The projection scales the registered 42.9 core hours plus five hours of boundary work. A projection over 60 hours stops the queue. The queue computes extensions from final validation counts only.
+The first 12 fits and 21 checkpoints determine the time multiplier relative to 3.2 GPU hours. The projection scales the registered 42.9 core hours plus five hours of boundary work. The [Note 1 execution amendment](../amendment11_addendum9_review_b_v3/README.md) retains the forecast for planning and removes the former 60-hour stopping threshold. The queue computes extensions from final validation counts only.
 
 ## Evaluation inputs and storage
 

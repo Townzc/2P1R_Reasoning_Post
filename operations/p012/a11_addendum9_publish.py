@@ -111,6 +111,9 @@ def publish_endpoint(name):
         ev.require(git("merge-base",saved["commit"],h)==saved["commit"], "ACK lost ancestry")
         proof = ev.verify_public(Path("."),saved["commit"],str(archive),str(row_path),signal)
         ev.require(proof==saved, "Mismatched ACK")
+        if (HERE/"note1.active").is_file() and not (HERE/"note1_acks"/(name+".json")).is_file():
+            log("checkpoint held for Note 1", name)
+            return
         cmd = ["/root/p012-a11-envs/train/bin/python", "-B", "-m",
                 "operations.p012.a11_addendum9_evidence", "retire", name, proof["commit"],
                 proof["zip_sha256"], proof["row_sha256"]]
@@ -132,11 +135,14 @@ def audit():
             continue
         v = json.loads(git("show",ref+":"+path))
         packet = match[1].upper()
-        if v["target_commit"] != git("rev-parse",REVIEW[packet]):
+        candidates = {git("rev-parse", REVIEW[packet])}
+        if packet == "B" and (HERE/"B3.head").is_file():
+            candidates.add((HERE/"B3.head").read_text().strip())
+        if v["target_commit"] not in candidates:
             continue
         verdicts.append(dict(path=path,verdict=v["verdict"],target_commit=v["target_commit"]))
         if packet in ("A","B") and v["verdict"]=="changes_required":
-            remote("touch HOLD")
+            remote("touch HOLD REVIEW_HOLD")
             log("review hold",path)
     (HERE/"audit.latest.json").write_bytes(ev.encode(dict(time=stamp(),tip=git("rev-parse",ref),verdicts=verdicts)))
 
@@ -196,7 +202,7 @@ def closeout():
         ev.require(verified["endpoints"] == host["host_bindings_matched"] and
                    verified["trained_snapshots"] == host["host_receipts_matched"], "Host counts differ")
         forecast = tr.read(BASE/"decisions/FIRST_FORECAST.json")
-        ev.require(forecast["stop"] is False and forecast["projected_gpu_hours"] <= 60, "Budget check failed")
+        ev.require(forecast["stop"] is False and forecast["limit"] is None, "Unexpected forecast stop rule")
         # Every evidence object was checked at admission. Confirm that tracked
         # copies are still unchanged before reporting the combined inventory.
         git("diff", "--exit-code", "HEAD", "--", BASE)
@@ -206,21 +212,101 @@ def closeout():
     release([dest], "Publish C1 closeout and protected inventory checks")
 
 
+def publish_measurement(name):
+    """Confirm both Git releases before authorizing a host-side retirement."""
+    from operations.p012 import a11_note1_evidence as notes
+    basename=ev.safe_name(name)+".json"
+    root=BASE/"note1"
+    signal=json_remote("note1/ready/"+basename)
+    head=(HERE/"B3.head").read_text().strip()
+    ev.require(signal["name"]==name and signal["code_commit"]==head, "Note 1 revision mismatch")
+    archive=root/"evidence"/(name+".zip")
+    data=archive.read_bytes() if archive.exists() else remote("cat note1/archive/"+name+".zip")
+    ev.check_zip(data,signal)
+    with ZipFile(BytesIO(data)) as z:
+        files={k:z.read(k) for k in z.namelist()}
+    ev.require(all(not ev.SENSITIVE.search(body) for body in files.values()),"Nonpublic Note 1 fields")
+    source=tr.read(BASE/"bindings"/basename)
+    doc=notes.verify_packet(files,signal,source)
+    with ZipFile(BASE/"evidence"/(name+".zip")) as z:
+        if source["run"]:
+            expected={v["path"]:v["sha256"] for v in json.loads(z.read("training/CHECKPOINT_FILES.json"))
+                      if ev.SHARD.fullmatch(v["path"])}
+            ev.require(doc["rows"][0]["weights_sha256"]==expected, "Note 1 model differs from C1")
+        else:
+            baseline=json.loads(z.read("baseline.json"))
+            ev.require(doc["m2_rows"][0]["validation"]["omi2"]==baseline["val_correct"],"Baseline differs")
+    row=root/"rows"/basename
+    paths=[store(archive,data),store(row,files["rows.json"]),store(root/"bindings"/basename,ev.encode(signal))]
+    h=release(paths,"Publish descriptive C1 Note 1 measurements for "+name)
+    h=git("log","-1","--format=%H",h,"--",archive)
+    proof=ev.verify_public(Path("."),h,str(archive),str(row),signal)
+    cmd=["/root/p012-a11-envs/train/bin/python","-B","-m","operations.p012.a11_note1_evidence",
+         name,h,proof["zip_sha256"],proof["row_sha256"]]
+    ack=json.loads(remote("cd code && "+shlex.join(cmd)+" 2>>../logs/note_ack.log"))
+    ev.require(all(ack[k]==v for k,v in proof.items()), "Note 1 acknowledgement mismatch")
+    release([store(root/"receipts"/basename,ev.encode(ack))],"Confirm Note 1 host verification for "+name)
+    store(HERE/"note1_acks"/basename,ev.encode(ack))
+    log("note1 verified",name,h)
+
+
+def measurements(completed):
+    if not (HERE/"B3.head").exists():
+        return
+    ready=set(remote("ls -1 note1/ready").decode().splitlines())
+    for file in sorted(ready.intersection(completed)):
+        if (HERE/"note1_acks"/file).exists() or not (BASE/"bindings"/file).exists():
+            continue
+        # The original row and archive must already have been pushed.
+        if (HERE/"ack"/file).is_file() or (HERE/"published"/file).is_file():
+            publish_measurement(file.removesuffix(".json"))
+
+
+def note_analysis(completed):
+    from operations.p012.a11_note1_analysis import analyze
+    from operations.p012.a11_note1_evidence import pre_note
+    root=BASE/"note1"
+    rows,m2,core=[],[],[]
+    for file in sorted(completed):
+        item=tr.read(root/"rows"/file)
+        rows.extend(item["rows"])
+        m2.extend(item["m2_rows"])
+    for path in sorted((BASE/"rows").glob("*/*/row.json")):
+        core.append(tr.read(path))
+    ev.require(len(rows)==len(core)+12 and len(m2)==4 and sum("m3" in row for row in rows)==24
+               and sum(row["identity"]=="sha256_replay" for row in rows)==len(pre_note()),"Incomplete Note 1")
+    data=analyze(rows,core,m2)
+    paths=[store(root/"ANALYSIS.json",(json.dumps(data,indent=2,allow_nan=False)+"\n").encode()),
+           store(root/"README.md",("# C1 descriptive measurements pending review\n\n"
+                 f"The [analysis](ANALYSIS.json) covers {len(rows)} M1 settings, all four prompt comparisons "
+                 "and 24 one-draw MATH evaluations. Fourteen M1 measurements use verified exact reconstructions. "
+                 "The three untuned draws share one holdout per model and task. These measurements do not "
+                 "enter the original C1 decisions or predictions.\n").encode())]
+    release(paths,"Publish the separate seven-prediction Note 1 analysis")
+
+
 def cycle():
     completed=remote("ls -1 completed").decode().splitlines()
     for file in completed:
+        if ((HERE/"note1.active").is_file() and (HERE/"ack"/file).is_file() and
+                not (HERE/"note1_acks"/file).exists() and not (HERE/"published"/file).exists()):
+            continue
         name=ev.safe_name(file.removesuffix(".json"))
         if not (HERE/"published"/(name+".json")).is_file():
             publish_endpoint(name)
+    measurements(completed)
     decisions()
     events=[json.loads(x) for x in remote("if test -s events.jsonl; then cat events.jsonl; fi").splitlines()]
     for event in events:
         if event["event"]=="block_complete":
             summarize(event["task"],event["model"])
     if events and events[-1]["event"]=="finished":
+        if any(not (HERE/"published"/f).is_file() or not (HERE/"note1_acks"/f).is_file() for f in completed):
+            return False
         if set(remote("ls -1 completed").decode().splitlines()) != set(completed):
             return False
         closeout()
+        note_analysis(completed)
         summarize()
         return True
     return False

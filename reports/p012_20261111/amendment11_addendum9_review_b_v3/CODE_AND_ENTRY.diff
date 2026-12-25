@@ -1,0 +1,3081 @@
+diff --git a/experiments/p012/a11_note1_eval.py b/experiments/p012/a11_note1_eval.py
+new file mode 100644
+index 000000000..29c334fed
+--- /dev/null
++++ b/experiments/p012/a11_note1_eval.py
+@@ -0,0 +1,243 @@
++"""Note 1. Untrained prompt selection on validation data and one MATH draw per final C1 model."""
++
++from __future__ import annotations
++
++import argparse
++from dataclasses import asdict, replace
++from hashlib import sha256
++import json
++from pathlib import Path
++import time
++
++from . import a11_addendum9 as train, a11_addendum9_eval as c1, a11_grid as grid, a11_v1 as v1
++from .checkpoints import verify_checkpoint
++from .evaluation import (EvalConfig, PROMPTS as HISTORICAL, execution_commit, render_prompt_tokens,
++                         sha256_file, termination_tokens)
++from .local_b0 import save, verify_versions
++from .scoring import score_generation
++
++ROOT = train.ROOT
++ENDPOINT_SHA = "bcbc248f9f546d897891bde7c53a2ec949465e4436329292f86c64432681ee5f"
++PROMPTS = {
++    "a": HISTORICAL["omi2"],
++    "b": HISTORICAL["li_release_math"],
++    "c": "{problem}\n" + r"Please reason step by step, and put your final answer within \boxed{}.",
++}
++SEED_RULE = v1.SEED_RULE
++
++
++def digest(data):
++    return sha256(data).hexdigest()
++
++
++def select(validation_correct):
++    """Return the first maximum in protocol order, independent of JSON key order."""
++    if (not isinstance(validation_correct, dict) or set(validation_correct) != set(PROMPTS)
++            or any(type(count) is not int or not 0 <= count <= 500 for count in validation_correct.values())):
++        raise ValueError("Need exactly three validation counts out of 500")
++    return max(PROMPTS, key=validation_correct.__getitem__)
++
++
++def m3_request(model, draw, arm, attempt=1):
++    request = dict(mode="m3", model=model, task="math", draw=draw, arm=arm,
++                   lr=3e-6, epoch=16 if arm == "R" else 2, attempt=attempt)
++    stages(request)
++    return request
++
++
++def stages(req):
++    """The C1 baseline supplies prompt a on holdout. M2 evaluates only b and c here."""
++    names = {"mode", "model", "task"}
++    if req.get("model") not in train.FAMILIES or req.get("task") not in c1.COUNTS:
++        raise ValueError("Unknown student or task")
++    if req.get("mode") == "m2_val" and set(req) == names:
++        return {"b": "b", "c": "c"}
++    if req.get("mode") == "m2_test" and set(req) == names | {"validation_correct"}:
++        return {"test": select(req["validation_correct"])}
++    if (req.get("mode") == "m3" and set(req) == names | {"draw", "arm", "lr", "epoch", "attempt"}
++            and req["task"] == "math" and req["lr"] == 3e-6 and req["arm"] in train.SHAPES
++            and type(req["draw"]) is int and req["draw"] in train.DRAWS
++            and type(req["attempt"]) is int and req["attempt"] in (1, 2)
++            and type(req["epoch"]) is int and req["epoch"] == (16 if req["arm"] == "R" else 2)):
++        return {"sampled": "a"}
++    raise ValueError("Unregistered Note 1 request or nonfinal C1 checkpoint")
++
++
++def selection(req):
++    return req["model"], req["task"], req["draw"], req["arm"], req["lr"]
++
++
++def inputs(req, root=ROOT):
++    """Use the frozen C1 bytes. Validation never opens a test input."""
++    stages(req)
++    model, task = req["model"], req["task"]
++    endpoint_file = grid.checked(c1.REVIEW / "ENDPOINTS.json", ENDPOINT_SHA)
++    spec = train.read(endpoint_file)[model + "_" + task]
++    cfg = EvalConfig(**spec["greedy_config"])
++    cfg.validate()
++    grid.checked(Path(cfg.chat_template_file), spec["template_sha256"])
++    if (cfg.model != grid.MODEL_IDS[model] or cfg.task != task or cfg.template_family != train.FAMILIES[model]
++            or (cfg.protocol, cfg.n, cfg.temperature, cfg.max_tokens, cfg.max_model_len) != ("omi2", 1, 0, 4096, 8192)):
++        raise ValueError("Frozen C1 configuration changed")
++    if req["mode"] == "m2_val":
++        meta = train.read(grid.checked(train.DATA, train.DATA_SHA))["tasks"][task]["holdout500"]
++        name, count, expected = "holdout500.jsonl", 500, meta["sha256"]
++    else:
++        name, count, expected = "test.jsonl", c1.COUNTS[task], spec["test_sha256"]
++    blob = (root / "data" / task / name).read_bytes()
++    if digest(blob) != expected:
++        raise ValueError("Frozen evaluation input mismatch")
++    rows = [json.loads(line) for line in blob.splitlines()]
++    if (len(rows) != count or len({r["id"] for r in rows}) != count or cfg.batch_size < count
++            or any(set(r) - {"id", "task", "problem", "gold", "math500_id"} or r.get("task", task) != task
++                   or not r["problem"].strip() or not r["gold"].strip() for r in rows)):
++        raise ValueError("Invalid question set")
++    if req["mode"] == "m3":
++        cfg = replace(cfg, temperature=0.7, top_p=1.0, n=1)
++        cfg.validate()
++    return cfg, blob, rows
++
++
++def render(key, row, tok, cfg):
++    # Supply exactly one user message. This changes only the prompt, keeping OMI-2 scoring.
++    message = PROMPTS[key].replace("{problem}", row["problem"])
++    return render_prompt_tokens({"messages": [{"role": "user", "content": message}]}, tok, cfg)
++
++
++def describe(req, root=ROOT):
++    cfg, blob, rows = inputs(req, root)
++    result = dict(request=req, stages=stages(req), config=asdict(cfg), input_sha256=digest(blob),
++                  questions=len(rows), template_sha256=sha256_file(Path(cfg.chat_template_file)),
++                  prompts={key: PROMPTS[key] for key in stages(req).values()}, scorer="omi2")
++    if req["mode"] == "m3":
++        seeds = [v1.sample_seed(i, 1, 0) for i in range(len(rows))]
++        result.update(seed_rule=SEED_RULE, first_seed=seeds[0], last_seed=seeds[-1],
++                      ordered_seeds_sha256=digest(json.dumps(seeds).encode()),
++                      run=train.run_id(*selection(req), attempt=req["attempt"]))
++    return result
++
++
++def weights_for(req, cfg, root=ROOT):
++    if req["mode"] != "m3":
++        evidence = grid.model_spec(grid.Arm("m2", req["model"], req["task"]))
++        if (evidence["revision"], evidence["repo"]) != (cfg.revision, cfg.model):
++            raise ValueError("Unexpected untrained model")
++        weights = root.parent / "assets" / cfg.model.replace("/", "__")
++        for f in evidence["files"]:
++            grid.checked(weights / f["path"], f["sha256"])
++        return cfg, weights, evidence
++    run = train.run_id(*selection(req), attempt=req["attempt"])
++    work = root / "training" / run
++    weights = work / "checkpoint"
++    checkpoint_sha = sha256_file(work / "CHECKPOINT_FILES.json")
++    proof = verify_checkpoint(str(weights), run, checkpoint_sha, root / "training")
++    manifest = train.read(work / "MANIFEST.json")
++    if ((proof["initialization_repo"], proof["initialization_revision"]) != (cfg.model, cfg.revision)
++            or manifest["protocol"] != train.PROTOCOL or manifest["package_a_sha256"] != train.DATA_SHA
++            or manifest["control_only"] or manifest["c1"] != train.describe(*selection(req), root)
++            or manifest["launcher_sha256"] != sha256_file(Path(train.__file__))):
++        raise ValueError("M3 must reference the unchanged C1 final training manifest")
++    cfg = replace(cfg, model="checkpoint:" + run, training_run_id=run, checkpoint_manifest_sha256=checkpoint_sha)
++    return cfg, weights, proof
++
++
++def evaluate(req, out, root=ROOT):
++    from transformers import GenerationConfig
++    from vllm import LLM, SamplingParams
++
++    cfg, blob, rows = inputs(req, root)
++    versions = verify_versions(grid.EVAL_VERSIONS)
++    cfg, weights, proof = weights_for(req, cfg, root)
++    started = time.monotonic()
++    engine = LLM(model=str(weights), revision=None, tokenizer_revision=None, dtype=cfg.dtype,
++                 generation_config="vllm", max_model_len=cfg.max_model_len, trust_remote_code=False,
++                 gpu_memory_utilization=0.85, seed=cfg.seed)
++    tok = engine.get_tokenizer()
++    template = Path(cfg.chat_template_file)
++    tok.chat_template = template.read_text()
++    eos = GenerationConfig.from_pretrained(str(weights)).eos_token_id
++    termination = termination_tokens(tok, eos, cfg.template_family)
++    load_seconds = time.monotonic() - started
++    sampled = req["mode"] == "m3"
++    for name, key in stages(req).items():
++        start = time.monotonic()
++        endpoint = out / name
++        gen = endpoint / "generation"
++        gen.mkdir(parents=True, exist_ok=False)
++        with (endpoint / "inputs.jsonl").open("xb") as f:
++            f.write(blob)
++        prompts = [{"prompt_token_ids": render(key, row, tok, cfg)} for row in rows]
++        if any(len(p["prompt_token_ids"]) + cfg.max_tokens > cfg.max_model_len for p in prompts):
++            raise ValueError("Would truncate input or registered output")
++        prompt_digest = digest(json.dumps([p["prompt_token_ids"] for p in prompts]).encode())
++        save(gen / "MANIFEST.json", dict(
++            config=asdict(cfg), input_sha256=digest(blob), input_rows=len(rows), versions=versions,
++            code_commit=execution_commit(), source_sha256=sha256_file(Path(__file__)),
++            checkpoint_verification=proof, chat_template_sha256=sha256_file(template),
++            prompt_key=key, prompt_template=PROMPTS[key], prompt_template_sha256=digest(PROMPTS[key].encode()),
++            ordered_prompt_ids_sha256=prompt_digest, seed_rule=SEED_RULE if sampled else None,
++            model_load_seconds=load_seconds, **termination))
++        generate = v1.generate_draws if sampled else c1.greedy
++        generate(cfg, rows, prompts, engine, SamplingParams, termination, gen)
++        save(gen / "GENERATION_COMPLETE.json", dict(requests=len(rows), draws=len(rows),
++             elapsed_seconds=time.monotonic()-start, raw_sha256=sha256_file(gen / "raw.jsonl")))
++
++
++def check_raw(path, rows, sampled):
++    with path.open() as f:
++        for i, (row, line) in enumerate(zip(rows, f, strict=True)):
++            output = json.loads(line)
++            if output["id"] != row["id"] or output["draw"] != 0:
++                raise ValueError("Incorrect ordered response")
++            if sampled and (output["question_position"] != i or output["sampling_seed"] != v1.sample_seed(i, 1, 0)):
++                raise ValueError("M3 sampling seed or input position changed")
++
++
++def score(req, out, root=ROOT):
++    cfg, blob, rows = inputs(req, root)
++    result = dict(req)
++    sampled = req["mode"] == "m3"
++    if sampled:
++        run = train.run_id(*selection(req), attempt=req["attempt"])
++        checkpoint_sha = sha256_file(root / "training" / run / "CHECKPOINT_FILES.json")
++        cfg = replace(cfg, model="checkpoint:" + run, training_run_id=run, checkpoint_manifest_sha256=checkpoint_sha)
++    for name, key in stages(req).items():
++        endpoint = out / name
++        gen = endpoint / "generation"
++        meta = train.read(gen / "MANIFEST.json")
++        if (meta["config"] != asdict(cfg) or meta["code_commit"] != execution_commit()
++                or meta["source_sha256"] != sha256_file(Path(__file__))
++                or meta["prompt_key"] != key or meta["prompt_template"] != PROMPTS[key]
++                or meta["prompt_template_sha256"] != digest(PROMPTS[key].encode())
++                or meta["chat_template_sha256"] != sha256_file(Path(cfg.chat_template_file))
++                or meta["seed_rule"] != (SEED_RULE if sampled else None)
++                or meta["input_sha256"] != digest(blob) or (endpoint / "inputs.jsonl").read_bytes() != blob):
++            raise ValueError("Generation differs from registered request")
++        check_raw(gen / "raw.jsonl", rows, sampled)
++        summary = score_generation(endpoint / "inputs.jsonl", gen, endpoint / "scores")
++        with (endpoint / "scores/labels.jsonl").open() as f:
++            items = v1.question_scores([r["id"] for r in rows], map(json.loads, f), 1)
++        correct = {r["id"]: r["correct"] for r in items}
++        if sum(correct.values()) / len(rows) != summary["accuracy"]:
++            raise ValueError("Inconsistent per-question score")
++        if req["mode"] == "m2_val":
++            result[key] = sum(correct.values())
++        elif sampled:
++            result["sampled"] = correct
++        else:
++            result.update(selected=key, greedy=correct)
++    save(out / "row.json", result)
++    return result
++
++
++if __name__ == "__main__":
++    cli = argparse.ArgumentParser(description=__doc__)
++    cli.add_argument("action", choices=("generate", "score", "check"))
++    cli.add_argument("directory", type=Path)
++    cli.add_argument("--root", type=Path, default=ROOT)
++    args = cli.parse_args()
++    request = train.read(args.directory / "REQUEST.json")
++    if args.action == "check":
++        print(json.dumps(describe(request, args.root)))
++    else:
++        (evaluate if args.action == "generate" else score)(request, args.directory, args.root)
+diff --git a/experiments/p012/a11_note1_m1.py b/experiments/p012/a11_note1_m1.py
+new file mode 100644
+index 000000000..39bfe4a9a
+--- /dev/null
++++ b/experiments/p012/a11_note1_m1.py
+@@ -0,0 +1,293 @@
++"""Note 1 M1. Teacher-forced accuracy and NLL on the native SFT loss mask.
++
++Run in the frozen training environment. The caller binds the model directory
++to its verified checkpoint or base weight manifest. No private text, token IDs,
++model paths or host metadata are copied into the output directory.
++"""
++from __future__ import annotations
++
++import argparse
++from dataclasses import dataclass
++from hashlib import sha256
++from importlib import metadata
++import json
++import math
++from pathlib import Path
++import re
++import time
++
++from .a11_logiqa import VERSIONS
++from .evaluation import sha256_file
++from .local_b0 import save, verify_versions
++from .training_config import LI_COMMIT
++
++CUTOFF = 4096
++IGNORE = -100
++MODEL_TYPES = {"qwen": "qwen2", "llama3": "llama"}
++TERMINATORS = {"qwen": "<|im_end|>\n", "llama3": "<|eot_id|>"}
++TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
++                   "added_tokens.json", "merges.txt", "vocab.json", "tokenizer.model")
++
++
++def digest(blob):
++    return sha256(blob).hexdigest()
++
++
++def json_bytes(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
++
++
++@dataclass
++class Example:
++    ids: list[int]
++    labels: list[int]
++    record: dict
++
++
++def encoder(path, family, template_text):
++    from transformers import AutoTokenizer
++    from llamafactory.data.processor.supervised import SupervisedDatasetProcessor
++    from llamafactory.data.template import get_template_and_fix_tokenizer
++    from llamafactory.hparams import DataArguments
++
++    tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True, trust_remote_code=False)
++    args = DataArguments(template=family, cutoff_len=CUTOFF, packing=False, train_on_prompt=False)
++    template = get_template_and_fix_tokenizer(tokenizer, args)
++    if template.efficient_eos or template._get_jinja_template(tokenizer) != template_text:
++        raise ValueError("Training template mismatch")
++    processor = SupervisedDatasetProcessor(template, tokenizer, None, args)
++    return tokenizer, processor
++
++
++def encode(line, index, family, tokenizer, processor, template_text):
++    row = json.loads(line)
++    if any(not isinstance(row.get(k), str) or not row[k].strip() for k in ("problem", "solution")):
++        raise ValueError(f"Invalid training row at index {index}")
++    user = {"role": "user", "content": row["problem"]}
++    answer = {"role": "assistant", "content": row["solution"]}
++    # Freeze the source/response boundary independently of the LF processor.
++    # A single encode of the concatenation could merge tokens at that boundary.
++    source = tokenizer.apply_chat_template([user], chat_template=template_text,
++                                           tokenize=True, add_generation_prompt=True)
++    suffix = TERMINATORS[family]
++    target = tokenizer.encode(row["solution"] + suffix, add_special_tokens=False)
++    end = tokenizer.encode(suffix, add_special_tokens=False)
++    ids = source + target
++    labels = [IGNORE] * len(source) + target
++    if not source or not end or len(target) <= len(end) or target[-len(end):] != end:
++        raise ValueError(f"Missing prompt, solution or training terminator at index {index}")
++    if len(ids) > CUTOFF:
++        raise ValueError(f"Refusing to truncate row at index {index}")
++    if "training_tokens" in row and row["training_tokens"][family] != len(ids):
++        raise ValueError(f"Frozen training length mismatch at index {index}")
++    native = processor.preprocess_dataset({
++        "_prompt": [[user]], "_response": [[answer]], "_system": [""], "_tools": [""],
++        "_images": [None], "_videos": [None], "_audios": [None],
++    })
++    if (native["input_ids"] != [ids] or native["labels"] != [labels]
++            or native["attention_mask"] != [[1] * len(ids)]):
++        raise ValueError(f"LLaMA-Factory input, attention or label mismatch at index {index}")
++    record = dict(index=index, row_sha256=digest(line), prompt_tokens=len(source),
++                  target_tokens=len(target), input_ids_sha256=digest(json_bytes(ids)),
++                  labels_sha256=digest(json_bytes(labels)))
++    return Example(ids, labels, record)
++
++
++def prepare(path, family, tokenizer, processor, template_text):
++    hasher = sha256()
++    examples = []
++    with path.open("rb") as stream:
++        for index, line in enumerate(stream):
++            hasher.update(line)
++            examples.append(encode(line, index, family, tokenizer, processor, template_text))
++    if not examples:
++        raise ValueError("Empty input")
++    return hasher.hexdigest(), examples
++
++
++def batches(examples, batch_size, max_batch_tokens):
++    """Length buckets with a strict bound on the number of padded decoder positions."""
++    pending = []
++    for row in sorted(examples, key=lambda e: len(e.ids)):
++        length = len(row.ids)
++        if length > max_batch_tokens:
++            raise ValueError("Batch token budget smaller than one example")
++        if pending and (len(pending) == batch_size or (len(pending) + 1) * length > max_batch_tokens):
++            yield pending
++            pending = []
++        pending.append(row)
++    if pending:
++        yield pending
++
++
++def score_batch(model, batch, device, pad_id, chunk_tokens):
++    """Use the HF decoder and original LM head, keeping only one chunk of logits."""
++    import torch
++    from torch.nn.functional import cross_entropy
++
++    width = max(len(e.ids) for e in batch)
++    ids = torch.full((len(batch), width), pad_id, dtype=torch.long)
++    labels = torch.full_like(ids, IGNORE)
++    mask = torch.zeros_like(ids)
++    counts = []
++    for i, e in enumerate(batch):
++        n = len(e.ids)
++        ids[i, :n] = torch.tensor(e.ids)
++        labels[i, :n] = torch.tensor(e.labels)
++        mask[i, :n] = 1
++        counts.append(e.record["target_tokens"])
++    # labels[:, 1:] is indexed by the position of its previous hidden state.
++    # CPU nonzero returns row-major positions, so split by per-example counts.
++    rows, prev = labels[:, 1:].ne(IGNORE).nonzero(as_tuple=True)
++    if torch.bincount(rows, minlength=len(batch)).tolist() != counts:
++        raise ValueError("Shifted loss mask count mismatch")
++    targets = labels[rows, prev + 1].to(device)
++    with torch.inference_mode():
++        hidden = model.base_model(input_ids=ids.to(device), attention_mask=mask.to(device),
++                                  use_cache=False, return_dict=True).last_hidden_state
++        selected = hidden[rows.to(device), prev.to(device)]
++        del hidden
++        head = model.get_output_embeddings()
++        hits, losses = [], []
++        for start in range(0, len(rows), chunk_tokens):
++            sl = slice(start, start + chunk_tokens)
++            logits = head(selected[sl]).float()
++            hits.append(logits.argmax(dim=-1).eq(targets[sl]))
++            losses.append(cross_entropy(logits, targets[sl], reduction="none"))
++            del logits
++        correct = torch.cat(hits).cpu().split(counts)
++        nll = torch.cat(losses).cpu().split(counts)
++        result = []
++        for hit, loss in zip(correct, nll, strict=True):
++            total = math.fsum(loss.tolist())
++            if not math.isfinite(total) or total < 0:
++                raise ValueError("Invalid teacher-forcing loss")
++            result.append(dict(correct=int(hit.sum()), loss_sum=total))
++        return result
++
++
++def forward(model, examples, pad_id, batch_size, max_batch_tokens, chunk_tokens, device="cuda"):
++    results = [None] * len(examples)
++    for batch in batches(examples, batch_size, max_batch_tokens):
++        metrics = score_batch(model, batch, device, pad_id, chunk_tokens)
++        for e, row in zip(batch, metrics, strict=True):
++            results[e.record["index"]] = row
++    return results
++
++
++def write_group(path, input_sha256, examples, metrics):
++    """Hash check-only records identically in both modes and pool over tokens."""
++    mask = sha256()
++    with path.open("xb") as stream:
++        for index, e in enumerate(examples):
++            line = json_bytes(e.record) + b"\n"
++            mask.update(line)
++            if metrics is not None:
++                line = json_bytes({**e.record, **metrics[index]}) + b"\n"
++            stream.write(line)
++    tokens = sum(e.record["target_tokens"] for e in examples)
++    summary = dict(rows=len(examples), prompt_tokens=sum(e.record["prompt_tokens"] for e in examples),
++                   target_tokens=tokens, input_sha256=input_sha256, output_sha256=sha256_file(path),
++                   mask_sha256=mask.hexdigest())
++    if metrics is not None:
++        total = math.fsum(r["loss_sum"] for r in metrics)
++        correct = sum(r["correct"] for r in metrics)
++        summary.update(loss_sum=total, correct=correct, accuracy=correct / tokens, mean_loss=total / tokens)
++    return summary
++
++
++def data_paths(specs):
++    paths = {}
++    for spec in specs:
++        name, _, path = spec.partition("=")
++        if (not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,63}", name)
++                or name in paths or not Path(path).is_absolute()):
++            raise ValueError("Expected distinct safe names and absolute input paths")
++        paths[name] = Path(path)
++    return paths
++
++
++def load_model(path, family):
++    import torch
++    from transformers import AutoModelForCausalLM
++
++    torch.manual_seed(17)
++    model = AutoModelForCausalLM.from_pretrained(
++        path, torch_dtype=torch.bfloat16, attn_implementation="flash_attention_2",
++        local_files_only=True, trust_remote_code=False,
++    ).to("cuda").eval()
++    if (model.config.model_type != MODEL_TYPES[family] or model.config._attn_implementation != "flash_attention_2"
++            or model.dtype != torch.bfloat16 or getattr(model.config, "pretraining_tp", 1) != 1):
++        raise ValueError("Unexpected M1 decoder or LM head configuration")
++    model.config.use_cache = False
++    return model
++
++
++def run(args):
++    started = time.monotonic()
++    paths = data_paths(args.data)
++    tok_dir = args.tokenizer or args.model
++    if not all(p.is_absolute() for p in (args.model, tok_dir, args.out)):
++        raise ValueError("Use absolute model, tokenizer and output paths")
++    if min(args.batch_size, args.max_batch_tokens, args.chunk_tokens) < 1:
++        raise ValueError("Positive batch and projection sizes required")
++    versions = verify_versions(VERSIONS)
++    origin = json.loads(metadata.distribution("llamafactory").read_text("direct_url.json"))
++    if origin.get("vcs_info", {}).get("commit_id") != LI_COMMIT:
++        raise ValueError("LLaMA-Factory commit mismatch")
++    config = (args.model / "config.json").read_bytes()
++    if json.loads(config)["model_type"] != MODEL_TYPES[args.family]:
++        raise ValueError("Model family mismatch")
++    template = Path(__file__).parent / "templates" / (args.family + ".jinja")
++    template_text = template.read_text()
++    tokenizer_hashes = {file: sha256_file(tok_dir / file) for file in TOKENIZER_FILES if (tok_dir / file).is_file()}
++    if not tokenizer_hashes:
++        raise ValueError("Missing local tokenizer")
++    args.out.mkdir(parents=True, exist_ok=False)
++    save(args.out / "MANIFEST.json", dict(
++        mode=args.mode, family=args.family, versions=versions, llamafactory_commit=LI_COMMIT,
++        code_sha256=sha256_file(Path(__file__)), config_sha256=digest(config), tokenizer_sha256=tokenizer_hashes,
++        template_sha256=sha256_file(template), cutoff_len=CUTOFF, train_on_prompt=False, packing=False,
++        batch_size=args.batch_size, max_batch_tokens=args.max_batch_tokens, chunk_tokens=args.chunk_tokens,
++        dtype="bfloat16", attention="flash_attention_2", cross_entropy="float32", reduction="float64",
++        seed=17, groups=list(paths),
++    ))
++    tok, processor = encoder(tok_dir, args.family, template_text)
++    prepared = {name: prepare(path, args.family, tok, processor, template_text) for name, path in paths.items()}
++    checked = time.monotonic()
++    model = load_model(args.model, args.family) if args.mode == "forward" else None
++    loaded = time.monotonic()
++    groups = {}
++    for name, (input_hash, examples) in prepared.items():
++        metrics = None
++        if model is not None:
++            metrics = forward(model, examples, tok.pad_token_id, args.batch_size, args.max_batch_tokens,
++                              args.chunk_tokens)
++        groups[name] = write_group(args.out / (name + ".jsonl"), input_hash, examples, metrics)
++    summary = dict(mode=args.mode, family=args.family, groups=groups,
++                   manifest_sha256=sha256_file(args.out / "MANIFEST.json"),
++                   check_seconds=checked - started, load_seconds=loaded - checked,
++                   wall_seconds=time.monotonic() - started)
++    if model is not None:
++        import torch
++        summary["peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
++    save(args.out / "SUMMARY.json", summary)
++    return summary
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("mode", choices=("check", "forward"))
++    parser.add_argument("--family", choices=MODEL_TYPES, required=True)
++    parser.add_argument("--model", type=Path, required=True)
++    parser.add_argument("--tokenizer", type=Path)
++    parser.add_argument("--data", action="append", required=True, metavar="NAME=/path/to/data.jsonl")
++    parser.add_argument("--out", type=Path, required=True)
++    parser.add_argument("--batch-size", type=int, default=32)
++    parser.add_argument("--max-batch-tokens", type=int, default=16384)
++    parser.add_argument("--chunk-tokens", type=int, default=1024)
++    print(json.dumps(run(parser.parse_args()), allow_nan=False), flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/operations/p012/a11_addendum9_evidence.py b/operations/p012/a11_addendum9_evidence.py
+index bde56b4a7..48ae3b57a 100644
+--- a/operations/p012/a11_addendum9_evidence.py
++++ b/operations/p012/a11_addendum9_evidence.py
+@@ -381,0 +382,3 @@ def retire(root, name, commit, zip_sha256, row_sha256):
++        if root == train.ROOT or (root/"note1"/"REQUIRED").exists():
++            from operations.p012.a11_note1_evidence import verify_ack
++            ack["note1"] = verify_ack(root, name, signal)
+diff --git a/operations/p012/a11_addendum9_publish.py b/operations/p012/a11_addendum9_publish.py
+index 3b17e37aa..a9933bb9f 100644
+--- a/operations/p012/a11_addendum9_publish.py
++++ b/operations/p012/a11_addendum9_publish.py
+@@ -113,0 +114,3 @@ def publish_endpoint(name):
++        if (HERE/"note1.active").is_file() and not (HERE/"note1_acks"/(name+".json")).is_file():
++            log("checkpoint held for Note 1", name)
++            return
+@@ -135 +138,4 @@ def audit():
+-        if v["target_commit"] != git("rev-parse",REVIEW[packet]):
++        candidates = {git("rev-parse", REVIEW[packet])}
++        if packet == "B" and (HERE/"B3.head").is_file():
++            candidates.add((HERE/"B3.head").read_text().strip())
++        if v["target_commit"] not in candidates:
+@@ -139 +145 @@ def audit():
+-            remote("touch HOLD")
++            remote("touch HOLD REVIEW_HOLD")
+@@ -199 +205 @@ def closeout():
+-        ev.require(forecast["stop"] is False and forecast["projected_gpu_hours"] <= 60, "Budget check failed")
++        ev.require(forecast["stop"] is False and forecast["limit"] is None, "Unexpected forecast stop rule")
+@@ -208,0 +215,73 @@ def closeout():
++def publish_measurement(name):
++    """Confirm both Git releases before authorizing a host-side retirement."""
++    from operations.p012 import a11_note1_evidence as notes
++    basename=ev.safe_name(name)+".json"
++    root=BASE/"note1"
++    signal=json_remote("note1/ready/"+basename)
++    head=(HERE/"B3.head").read_text().strip()
++    ev.require(signal["name"]==name and signal["code_commit"]==head, "Note 1 revision mismatch")
++    archive=root/"evidence"/(name+".zip")
++    data=archive.read_bytes() if archive.exists() else remote("cat note1/archive/"+name+".zip")
++    ev.check_zip(data,signal)
++    with ZipFile(BytesIO(data)) as z:
++        files={k:z.read(k) for k in z.namelist()}
++    ev.require(all(not ev.SENSITIVE.search(body) for body in files.values()),"Nonpublic Note 1 fields")
++    source=tr.read(BASE/"bindings"/basename)
++    doc=notes.verify_packet(files,signal,source)
++    with ZipFile(BASE/"evidence"/(name+".zip")) as z:
++        if source["run"]:
++            expected={v["path"]:v["sha256"] for v in json.loads(z.read("training/CHECKPOINT_FILES.json"))
++                      if ev.SHARD.fullmatch(v["path"])}
++            ev.require(doc["rows"][0]["weights_sha256"]==expected, "Note 1 model differs from C1")
++        else:
++            baseline=json.loads(z.read("baseline.json"))
++            ev.require(doc["m2_rows"][0]["validation"]["omi2"]==baseline["val_correct"],"Baseline differs")
++    row=root/"rows"/basename
++    paths=[store(archive,data),store(row,files["rows.json"]),store(root/"bindings"/basename,ev.encode(signal))]
++    h=release(paths,"Publish descriptive C1 Note 1 measurements for "+name)
++    h=git("log","-1","--format=%H",h,"--",archive)
++    proof=ev.verify_public(Path("."),h,str(archive),str(row),signal)
++    cmd=["/root/p012-a11-envs/train/bin/python","-B","-m","operations.p012.a11_note1_evidence",
++         name,h,proof["zip_sha256"],proof["row_sha256"]]
++    ack=json.loads(remote("cd code && "+shlex.join(cmd)+" 2>>../logs/note_ack.log"))
++    ev.require(all(ack[k]==v for k,v in proof.items()), "Note 1 acknowledgement mismatch")
++    release([store(root/"receipts"/basename,ev.encode(ack))],"Confirm Note 1 host verification for "+name)
++    store(HERE/"note1_acks"/basename,ev.encode(ack))
++    log("note1 verified",name,h)
++
++
++def measurements(completed):
++    if not (HERE/"B3.head").exists():
++        return
++    ready=set(remote("ls -1 note1/ready").decode().splitlines())
++    for file in sorted(ready.intersection(completed)):
++        if (HERE/"note1_acks"/file).exists() or not (BASE/"bindings"/file).exists():
++            continue
++        # The original row and archive must already have been pushed.
++        if (HERE/"ack"/file).is_file() or (HERE/"published"/file).is_file():
++            publish_measurement(file.removesuffix(".json"))
++
++
++def note_analysis(completed):
++    from operations.p012.a11_note1_analysis import analyze
++    from operations.p012.a11_note1_evidence import pre_note
++    root=BASE/"note1"
++    rows,m2,core=[],[],[]
++    for file in sorted(completed):
++        item=tr.read(root/"rows"/file)
++        rows.extend(item["rows"])
++        m2.extend(item["m2_rows"])
++    for path in sorted((BASE/"rows").glob("*/*/row.json")):
++        core.append(tr.read(path))
++    ev.require(len(rows)==len(core)+12 and len(m2)==4 and sum("m3" in row for row in rows)==24
++               and sum(row["identity"]=="sha256_replay" for row in rows)==len(pre_note()),"Incomplete Note 1")
++    data=analyze(rows,core,m2)
++    paths=[store(root/"ANALYSIS.json",(json.dumps(data,indent=2,allow_nan=False)+"\n").encode()),
++           store(root/"README.md",("# C1 descriptive measurements pending review\n\n"
++                 f"The [analysis](ANALYSIS.json) covers {len(rows)} M1 settings, all four prompt comparisons "
++                 "and 24 one-draw MATH evaluations. Fourteen M1 measurements use verified exact reconstructions. "
++                 "The three untuned draws share one holdout per model and task. These measurements do not "
++                 "enter the original C1 decisions or predictions.\n").encode())]
++    release(paths,"Publish the separate seven-prediction Note 1 analysis")
++
++
+@@ -211,0 +291,3 @@ def cycle():
++        if ((HERE/"note1.active").is_file() and (HERE/"ack"/file).is_file() and
++                not (HERE/"note1_acks"/file).exists() and not (HERE/"published"/file).exists()):
++            continue
+@@ -214,0 +297 @@ def cycle():
++    measurements(completed)
+@@ -220,0 +304,2 @@ def cycle():
++        if any(not (HERE/"published"/f).is_file() or not (HERE/"note1_acks"/f).is_file() for f in completed):
++            return False
+@@ -223,0 +309 @@ def cycle():
++        note_analysis(completed)
+diff --git a/operations/p012/a11_addendum9_queue.py b/operations/p012/a11_addendum9_queue.py
+index 71fb56367..5206dbd84 100644
+--- a/operations/p012/a11_addendum9_queue.py
++++ b/operations/p012/a11_addendum9_queue.py
+@@ -16 +16 @@ from operations.p012 import a11_addendum9_gate as gate
+-from operations.p012 import a11_addendum9_evidence as ev
++from operations.p012 import a11_addendum9_evidence as ev, a11_note1_queue as note
+@@ -66 +66,3 @@ def forecast(seconds):
+-                projected_gpu_hours=estimate, limit=60, stop=estimate > 60)
++                projected_gpu_hours=estimate, prior_advisory_hours=60, above_prior_threshold=estimate > 60,
++                scope="C1 original work including expected extensions, excluding Note 1 and reconstruction",
++                limit=None, stop=False)
+@@ -166,0 +169,2 @@ def evaluate(req, run=None, retry_used=False):
++        if (ROOT/"note1/REQUIRED").exists():
++            note.measure(name, announce)
+@@ -184,0 +189,2 @@ def run_queue():
++    if ROOT == tr.ROOT or (ROOT/"note1/REQUIRED").exists():
++        note.check()
+@@ -209,2 +214,0 @@ def run_queue():
+-                    if f["stop"]:
+-                        raise RuntimeError("Projected GPU hours exceed 60")
+@@ -211,0 +216,2 @@ def run_queue():
++                if (task,model) == ORDER[0] and (ROOT/"note1/REQUIRED").exists():
++                    note.recover(announce,hold_for_space)
+diff --git a/operations/p012/a11_note1_analysis.py b/operations/p012/a11_note1_analysis.py
+new file mode 100644
+index 000000000..755ad3a93
+--- /dev/null
++++ b/operations/p012/a11_note1_analysis.py
+@@ -0,0 +1,311 @@
++"""Offline Note 1 analysis from verified compact records. No model or network calls.
++
++analyze(rows, c1_rows=(), m2_rows=()) takes three iterables of dictionaries.
++
++* rows contains task, model, draw, arm, lr and epoch as in an Addendum 9
++  checkpoint. For untuned M1 use arm="base", lr=0, epoch=0 and one of the
++  three draw IDs. Supply identity="original" or "sha256_replay". Replays
++  require identical weights_sha256 and original_weights_sha256, each a digest
++  or a complete {shard_name: digest} mapping from the evidence verifier.
++  Missing or mismatched identity excludes that record and is reported.
++  m1={"train": totals, "held": totals}, where totals has target_tokens,
++  correct and loss_sum. Supply the split totals from checked per-example
++  records. m3={test_question_id: 0 or 1} for one MATH draw per question.
++  The two metrics may arrive separately for the same checkpoint.
++* c1_rows are unchanged C1 row.json records. Only validation counts select L.
++* m2_rows has one summary per (task, model), with validation mapping the
++  three prompt names to counts out of 500, selected, and test_correct.
++  The test result must be for the validation winner. Omit it while pending.
++
++Unresolved predictions are null, including conjunctive predictions that still
++lack a required setting. The CLI takes a JSON object with these same keys.
++"""
++from __future__ import annotations
++
++import argparse
++from collections import defaultdict
++import json
++import math
++from pathlib import Path
++import re
++
++from operations.p012 import a11_addendum9_analysis as c1
++
++LR = 3e-6
++DRAWS = c1.DRAWS
++PROMPTS = ("omi2", "li_release_math", "custom")
++SETTINGS = tuple((t, m) for t in c1.GRIDS for m in c1.MODELS)
++FIELDS = ("task", "model", "draw", "arm", "lr", "epoch")
++PREDICTIONS = {"N1-a": 0.80, "N1-b": 0.80, "N1-c": 0.75,
++               "N2-a": 0.75, "N2-b": 0.40, "N3-a": 0.75, "N3-b": 0.85}
++
++
++def require(ok, reason):
++    if not ok:
++        raise ValueError(reason)
++
++
++def describe(key):
++    return dict(zip(FIELDS, key, strict=True))
++
++
++def coordinate(row):
++    task, model, d, a, lr, e = key = tuple(row[k] for k in FIELDS)
++    require((task, model) in SETTINGS and d in DRAWS and type(d) is int and type(e) is int,
++            "Unexpected student, task, draw or epoch")
++    require((a == "base" and lr == 0 and e == 0) or
++            (a in c1.ARMS and lr in c1.GRIDS[task] + c1.OUTER[task] and e in c1.EPOCHS[a]),
++            "Unregistered arm, learning rate or snapshot")
++    require(row.get("training_seed", 17) == 17, "Wrong C1 training seed")
++    return key
++
++
++def valid_hash(value):
++    def digest(s):
++        return isinstance(s, str) and re.fullmatch("[a-f0-9]{64}", s) is not None
++    return digest(value) or (isinstance(value, dict) and bool(value) and all(
++        isinstance(name, str) and bool(name) and digest(v) for name, v in value.items()))
++
++
++def identity_status(row):
++    """Compare the actual model weights, never a loss trace or a score proxy."""
++    kind = row.get("identity")
++    actual = row.get("weights_sha256")
++    expected = row.get("original_weights_sha256")
++    if kind not in ("original", "sha256_replay"):
++        return "unverified_identity"
++    if kind == "original" and actual is None and expected is None:
++        return "original"
++    if kind == "original" and expected is None and valid_hash(actual):
++        return "original"
++    if not valid_hash(actual) or not valid_hash(expected):
++        return "missing_or_invalid_weight_digest"
++    return kind if actual == expected else "weight_digest_mismatch"
++
++
++def totals(parts):
++    """Sum counts and loss first. Never take an unweighted mean of file accuracies."""
++    n = hits = 0
++    losses = []
++    for part in parts:
++        tokens, correct, loss = (part[k] for k in ("target_tokens", "correct", "loss_sum"))
++        require(type(tokens) is int and tokens > 0 and type(correct) is int and 0 <= correct <= tokens,
++                "Invalid M1 token counts")
++        require(type(loss) in (int, float) and math.isfinite(loss) and loss >= 0,
++                "Invalid M1 token loss")
++        n += tokens
++        hits += correct
++        losses.append(loss)
++    require(n > 0, "No observed M1 tokens")
++    loss = math.fsum(losses)
++    return dict(target_tokens=n, correct=hits, loss_sum=loss, accuracy_pct=100*hits/n, loss_per_token=loss/n)
++
++
++def only_bits(values, task, question_ids):
++    require(isinstance(values, dict) and len(values) == c1.N[task]
++            and all(type(x) in (int, bool) and x in (0, 1) for x in values.values()),
++            "Expected one binary outcome for every test question")
++    if task in question_ids:
++        require(question_ids[task] == values.keys(), "Test IDs are not paired")
++    else:
++        question_ids[task] = set(values)
++
++
++def collect(rows, question_ids):
++    m1, m3, included, excluded = {}, {}, [], []
++    known = {}
++    for row in rows:
++        key = coordinate(row)
++        metrics = [k for k in ("m1", "m3") if row.get(k) is not None]
++        status = identity_status(row)
++        receipt = dict(**describe(key), metrics=metrics, identity=row.get("identity"), status=status)
++        if status not in ("original", "sha256_replay"):
++            excluded.append(receipt)
++            continue
++        require(metrics, "Need at least one Note 1 measurement")
++        actual = row.get("weights_sha256")
++        if actual is not None:
++            require(known.setdefault(key, actual) == actual, "M1 and M3 use different weights")
++            receipt["weights_sha256"] = actual
++        if status == "sha256_replay":
++            receipt["original_weights_sha256"] = row["original_weights_sha256"]
++        if "m1" in metrics:
++            require(key not in m1, "Duplicate M1 endpoint")
++            require(set(row["m1"]) == {"train", "held"}, "Need both M1 splits")
++            m1[key] = {s: totals([row["m1"][s]]) for s in ("train", "held")}
++        if "m3" in metrics:
++            t, _, _, arm, lr, e = key
++            require(t == "math" and lr == LR and arm in c1.ARMS and e == c1.EPOCHS[arm][-1],
++                    "M3 requires a final MATH checkpoint at 3e-6")
++            require(key not in m3, "Duplicate M3 endpoint")
++            only_bits(row["m3"], t, question_ids)
++            m3[key] = row["m3"]
++        included.append(receipt)
++    return m1, m3, {"included": included, "excluded": excluded}
++
++
++def training(m1, c1_index):
++    # The three-rate core, all untuned draws, and observed external rates.
++    expected = {(t, m, d, a, lr, e) for t, m in SETTINGS for d in DRAWS for a in c1.ARMS
++                for lr in c1.GRIDS[t] for e in c1.EPOCHS[a]}
++    expected.update((t, m, d, "base", 0, 0) for t, m in SETTINGS for d in DRAWS)
++    for t, m, _, a, lr, _ in set(c1_index) | set(m1):
++        if a != "base" and lr in c1.OUTER[t]:
++            expected.update((t, m, d, a, lr, e) for d in DRAWS for e in c1.EPOCHS[a])
++    by_draw = [{**describe(k), **m1[k]} for k in sorted(m1)]
++    grouped = defaultdict(dict)
++    for (t, m, d, a, lr, e), row in m1.items():
++        grouped[t, m, a, lr, e][d] = row
++    aggregate, per_setting = {}, []
++    for key, group in sorted(grouped.items()):
++        if set(group) == set(DRAWS):
++            aggregate[key] = {s: totals(group[d][s] for d in DRAWS) for s in ("train", "held")}
++
++    def at_least(row, threshold):
++        if row:
++            return 100*row["train"]["correct"] >= threshold*row["train"]["target_tokens"]
++        return None
++
++    for t, m in SETTINGS:
++        l = aggregate.get((t, m, "L", LR, 2))
++        r8 = aggregate.get((t, m, "R", LR, 8))
++        r16 = aggregate.get((t, m, "R", LR, 16))
++        below = None
++        if l and r16:
++            x, y = r16["held"], l["held"]
++            below = x["correct"]*y["target_tokens"] < y["correct"]*x["target_tokens"]
++        per_setting.append(dict(task=t, model=m, conditions={"N1-a": at_least(l, 85),
++                            "N1-b": at_least(r8, 97), "N1-c": below}))
++    preds = {}
++    for name in ("N1-a", "N1-b", "N1-c"):
++        flags = [r["conditions"][name] for r in per_setting]
++        preds[name] = all(flags) if None not in flags else None
++    pooled = [dict(task=t, model=m, arm=a, lr=r, epoch=e, **row) for (t, m, a, r, e), row in aggregate.items()]
++    report = {"by_draw": by_draw, "pooled": pooled, "per_setting": per_setting,
++              "missing_core_and_known_extensions": [describe(k) for k in sorted(expected-m1.keys())]}
++    return report, preds
++
++
++def select_prompt(validation):
++    require(set(validation) == set(PROMPTS), "Need all three prompt counts")
++    return max(PROMPTS, key=lambda p: c1.checked_count(validation[p]))
++
++
++def primary_l(task, model, c1_index):
++    """C1 §2.5 and §2.6.1 restricted to L, with no access to the test labels."""
++    original = set(c1.GRIDS[task])
++    by_draw = {d: {lr: c1.checked_count(row["val_correct"]) for (t, m, draw, a, lr, _), row in c1_index.items()
++                   if (t, m, draw, a) == (task, model, d, "L")} for d in DRAWS}
++    first = by_draw[DRAWS[0]]
++    if not original <= first.keys():
++        return None
++    extra = c1.outer_rate(task, {r: first[r] for r in original})
++    rates = original | ({extra} if extra else set())
++    require(all(counts.keys() <= rates for counts in by_draw.values()), "Untriggered L rate")
++    if not all(counts.keys() == rates for counts in by_draw.values()):
++        return None
++    return {d: c1.best(counts) for d, counts in by_draw.items()}
++
++
++def prompts(m2_rows, c1_index):
++    results, preds = {}, {"N2-a": None, "N2-b": None}
++    for row in m2_rows:
++        t, m = key = row["task"], row["model"]
++        require(key in SETTINGS and key not in results, "Unknown or duplicate prompt setting")
++        validations = row["validation"]
++        winner = select_prompt(validations)
++        require(row["selected"] == winner, "Prompt choice differs from the frozen validation rule")
++        n, count = c1.N[t], row.get("test_correct")
++        result = results[key] = dict(task=t, model=m, validation=validations, selected=winner,
++                                     test_correct=count, test_questions=n, test_accuracy_pct=None, primary_L=None)
++        if count is None:
++            continue
++        require(type(count) is int and 0 <= count <= n, "Invalid test count")
++        result["test_accuracy_pct"] = 100*count/n
++        primary = (t, m) == ("math", c1.LI)
++        if primary:
++            preds["N2-a"] = 100*count >= 25*n
++        selected = primary_l(t, m, c1_index)
++        if selected is None:
++            continue
++        hits = sum(sum(c1_index[t, m, d, "L", r, 2]["greedy"].values()) for d, r in selected.items())
++        diff = hits-len(DRAWS)*count
++        denom = n*len(DRAWS)
++        result["primary_L"] = dict(selected_rates=selected, correct=hits, observations=denom,
++                                   pooled_accuracy_pct=100*hits/denom, minus_untuned_pp=100*diff/denom)
++        if primary:
++            preds["N2-b"] = 100*diff >= 3*denom
++    return {"settings": list(results.values()), "missing": [dict(task=t, model=m) for t, m in SETTINGS
++            if (t, m) not in results or results[t, m]["test_correct"] is None]}, preds
++
++
++def sampling(m3, ids):
++    by_model, missing = {}, []
++    preds = {"N3-a": None, "N3-b": None}
++    order = sorted(ids)
++    for model in c1.MODELS:
++        arms, contrasts = {}, {}
++        values = {}
++        for a in c1.ARMS:
++            hits = {}
++            for d in DRAWS:
++                key = ("math", model, d, a, LR, c1.EPOCHS[a][-1])
++                if key not in m3:
++                    missing.append(describe(key))
++                    continue
++                values[d, a] = m3[key]
++                hits[d] = sum(m3[key].values())
++            arms[a] = {"correct": hits, "accuracy_pct": {d: 100*x/len(order) for d, x in hits.items()},
++                       "pooled_pct": 100*sum(hits.values())/(3*len(order)) if len(hits) == 3 else None}
++        for high, low in c1.PAIRS[:5]:
++            name = high+"_minus_"+low
++            diffs = {d: [int(values[d, high][i])-int(values[d, low][i]) for i in order]
++                     for d in DRAWS if (d, high) in values and (d, low) in values}
++            if len(diffs) < 3:
++                contrasts[name] = {"by_draw": {d: c1.bootstrap(v) for d, v in diffs.items()}, "pooled": None}
++                continue
++            contrasts[name] = c1.contrast(diffs, 1)
++            # A generic C1 classification adds a sign-consistency rule. Note 1
++            # instead uses its own thresholds below, with the same CI machinery.
++            pooled = contrasts[name]["pooled"]
++            pooled.pop("classification")
++            if model == c1.LI:
++                numerator = 100*sum(sum(v) for v in diffs.values())
++                denom = 3*len(order)
++                if name == "L_minus_R":
++                    preds["N3-a"] = numerator >= 3*denom and pooled["ci_excludes_zero"]
++                if name == "P_minus_L":
++                    preds["N3-b"] = abs(numerator) <= 3*denom
++        by_model[model] = {"arms": arms, "contrasts": contrasts}
++    return {"by_model": by_model, "missing": missing}, preds
++
++
++def analyze(rows, c1_rows=(), m2_rows=()):
++    question_ids, c1_index = {}, {}
++    for row in c1_rows:
++        key = coordinate(row)
++        require(key not in c1_index and key[3] != "base", "Unexpected C1 row")
++        c1.checked_count(row["val_correct"])
++        only_bits(row["greedy"], row["task"], question_ids)
++        c1_index[key] = row
++    m1, m3, provenance = collect(rows, question_ids)
++    tokens, n1 = training(m1, c1_index)
++    prompt_report, n2 = prompts(m2_rows, c1_index)
++    sample_report, n3 = sampling(m3, question_ids.get("math", set()))
++    return {"c1_protocol": c1.PROTOCOL, "fixed_rate": LR, "draws": DRAWS, "prompt_priority": PROMPTS,
++            "bootstrap": {"seed": c1.SEED, "replicates": c1.REPLICATES, "generator": "PCG64",
++                          "unit": "paired test question", "pooled": "mean over three draws before resampling",
++                          "quantile": "linear", "confidence": 0.95},
++            "identity": provenance, "m1": tokens, "m2": prompt_report, "m3": sample_report,
++            "predictions": {**n1, **n2, **n3}, "registered_confidence": PREDICTIONS}
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--input", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    result = analyze(**json.loads(args.input.read_bytes()))
++    with args.output.open("x") as f:
++        json.dump(result, f, indent=2, allow_nan=False)
++        f.write("\n")
+diff --git a/operations/p012/a11_note1_eval_review.py b/operations/p012/a11_note1_eval_review.py
+new file mode 100644
+index 000000000..4bb398095
+--- /dev/null
++++ b/operations/p012/a11_note1_eval_review.py
+@@ -0,0 +1,175 @@
++"""CPU-only Note 1 M2 and M3 registration replay with original C1 tokenizer assets."""
++
++from __future__ import annotations
++
++import argparse
++from importlib.metadata import version
++import json
++from pathlib import Path
++import platform
++
++from experiments.p012 import a11_note1_eval as note, evaluation, scoring
++from experiments.p012.a11_addendum9 import read, describe as training_check
++from experiments.p012.evaluation import sha256_file
++
++REVIEW = note.train.REPORT / "amendment11_addendum9_review_b_v3"
++PRIOR = note.c1.REVIEW / "CHECKS.json"
++PRIOR_SHA = "8e6f5682bb902a090c0ebcb668cea24d2050fc6c48575053a3e41d366f195ed9"
++A_CHECKS = note.train.DATA.with_name("CHECKS.json")
++A_SHA = "175ff24ad7a29c40ed263cca6c33ce6396fb88a6c6d97abfee96985433e8fee5"
++NAMES = dict(a="omi2", b="li_release_math", c="custom")
++
++
++def require(ok, message):
++    if not ok:
++        raise ValueError(message)
++
++
++def ordered_hash(values):
++    return note.digest(json.dumps(values).encode())
++
++
++def public_bytes(obj):
++    return (json.dumps(obj, indent=2, allow_nan=False) + "\n").encode()
++
++
++def encode_all(tok, cfg, rows, key):
++    ids = [note.render(key, row, tok, cfg) for row in rows]
++    if key == "a":
++        require(all(sequence == evaluation.render_prompt_tokens(row, tok, cfg)
++                    for row, sequence in zip(rows, ids, strict=True)), "C1 prompt token IDs changed")
++    counts = list(map(len, ids))
++    require(min(counts) > 0 and max(counts) + cfg.max_tokens <= cfg.max_model_len,
++            "Empty prompt or context overflow")
++    return {"count": len(ids), "ordered_prompt_ids_sha256": ordered_hash(ids), "min_tokens": min(counts),
++            "max_tokens": max(counts), "total_tokens": sum(counts), "over_context": 0}
++
++
++def audit_student(private, root, student, package_a):
++    from transformers import AutoTokenizer
++
++    spec = note.grid.model_spec(note.grid.Arm("m2", student, "math"))
++    asset = private / "assets" / spec["repo"].replace("/", "__")
++    for f in spec["files"]:
++        note.grid.checked(asset / f["path"], f["sha256"])
++    tok = AutoTokenizer.from_pretrained(asset, local_files_only=True)
++    report = dict(repo=spec["repo"], revision=spec["revision"], files_verified=len(spec["files"]),
++                  assets_sha256=sha256_file(note.train.REPORT / "c1" / (asset.name + "_FILES.json")),
++                  tasks={})
++    for task in note.c1.COUNTS:
++        val = dict(mode="m2_val", model=student, task=task)
++        measured = note.describe(val, root)
++        reference = package_a["models"][student]["validation"][task]
++        require(reference["input_sha256"] == measured["input_sha256"], "Validation data differ")
++        # All validation counts below are fixtures to exercise routing only.
++        candidates = {}
++        for key in NAMES:
++            mock = {k: int(k == key) for k in NAMES}
++            req = dict(val, mode="m2_test", validation_correct=mock)
++            entry = note.describe(req, root)
++            require(entry["stages"] == {"test": key}, "Unexpected test prompt")
++            entry["synthetic_validation_counts_for_routing_only"] = True
++            candidates[key] = entry
++        splits = {}
++        for split, req in (("validation", val), ("test", candidates["a"]["request"])):
++            cfg, blob, rows = note.inputs(req, root)
++            tok.chat_template = Path(cfg.chat_template_file).read_text()
++            by_key = {k: encode_all(tok, cfg, rows, k) for k in NAMES}
++            if split == "validation":
++                require(reference["ordered_prompt_ids_sha256"] == by_key["a"]["ordered_prompt_ids_sha256"],
++                        "Package A prompt replay mismatch")
++            else:
++                require(all(e["input_sha256"] == note.digest(blob) for e in candidates.values()),
++                        "Prompt candidates differ in test bytes")
++                if task == "math":
++                    math_ids = [r["id"] for r in rows]
++            splits[split] = {"input_sha256": note.digest(blob), "ordered_ids_sha256": ordered_hash([r["id"] for r in rows]),
++                             "questions": len(rows), "prompt_token_checks": by_key,
++                             "chat_template_sha256": sha256_file(Path(cfg.chat_template_file))}
++        report["tasks"][task] = {
++            "splits": splits, "validation_a": "Reuse verified C1 untuned validation endpoint",
++            "validation_a_matches_package_a": True, "validation_bc": measured, "test_candidates": candidates,
++        }
++    return report, math_ids
++
++
++def review(private):
++    root = private / "a11/addendum9"
++    policy = read(REVIEW / "PREDICTIONS.json")
++    require(policy["m2"]["custom"] == note.PROMPTS["c"] and policy["m2"]["order"] == list(NAMES.values()),
++            "Frozen M2 definitions changed")
++    require(policy["m3"]["n"] == 1 and policy["m3"]["temperature"] == 0.7
++            and policy["m1_and_m3_prediction_lr"] == 3e-6, "Frozen M3 settings changed")
++    prior = {r["run_id"]: r for r in read(note.grid.checked(PRIOR, PRIOR_SHA))}
++    package_a = read(note.grid.checked(A_CHECKS, A_SHA))
++    m2, m3, test_ids = {}, [], None
++    for model in note.train.FAMILIES:
++        m2[model], ids = audit_student(private, root, model, package_a)
++        require(ids == [f"math/test/{i:04d}" for i in range(5000)] and test_ids in (None, ids),
++                "Wrong MATH test order")
++        test_ids = ids
++        math_test = m2[model]["tasks"]["math"]["splits"]["test"]
++        for draw in note.train.DRAWS:
++            for arm in note.train.SHAPES:
++                request = note.m3_request(model, draw, arm)
++                result = note.describe(request, root)
++                reg = training_check(*note.selection(request), root, verify_recipes=True)
++                require(reg == prior[result["run"]] and reg["config"]["num_train_epochs"] == request["epoch"],
++                        "Final training binding differs from B v2")
++                cfg = result["config"]
++                require((cfg["temperature"], cfg["n"], cfg["top_p"], cfg["max_tokens"], cfg["protocol"])
++                        == (0.7, 1, 1.0, 4096, "omi2") and result["input_sha256"] == math_test["input_sha256"]
++                        and result["template_sha256"] == math_test["chat_template_sha256"]
++                        and result["stages"] == {"sampled": "a"}, "M3 sampling request mismatch")
++                result["training"] = dict(input_sha256=reg["data"]["sha256"], steps=reg["dose"]["expected_updates"],
++                                          seed=reg["seed"], matches_b_v2=True, changes_to_c1_training_config={})
++                result["ordered_prompt_ids_sha256"] = math_test["prompt_token_checks"]["a"]["ordered_prompt_ids_sha256"]
++                m3.append(result)
++    checks = [entry for model in m2.values() for task in model["tasks"].values()
++              for split in task["splits"].values() for entry in split["prompt_token_checks"].values()]
++    require(sum(x["count"] for x in checks) == 43914 and len(checks) == 24 and len(m3) == 24
++            and len({r["run"] for r in m3}) == 24, "Incomplete review")
++    seeds = [note.v1.sample_seed(i, 1, 0) for i in range(len(test_ids))]
++    require(seeds == list(range(20261203, 20266203))
++            and all(r["ordered_seeds_sha256"] == ordered_hash(seeds) for r in m3), "Seed rule mismatch")
++    seed_file = public_bytes(dict(rule=note.SEED_RULE, draws_per_question=1, zero_based_draw=0,
++                                  input_sha256=m3[0]["input_sha256"], ordered_seeds_sha256=ordered_hash(seeds),
++                                  seed_by_question_id=dict(zip(test_ids, seeds, strict=True))))
++    sources = [Path(__file__), Path(note.__file__), Path(note.v1.__file__), Path(note.c1.__file__),
++               Path(evaluation.__file__), Path(scoring.__file__), Path(note.train.__file__)]
++    report = {
++        "cpu_only": True, "new_model_calls": 0, "python": platform.python_version(),
++        "versions": {k: version(k) for k in ("tokenizers", "transformers")},
++        "predictions_sha256": sha256_file(REVIEW / "PREDICTIONS.json"),
++        "source_sha256": {p.name: sha256_file(p) for p in sources},
++        "c1": {"package_a_checks_sha256": A_SHA, "package_a_data_sha256": note.train.DATA_SHA,
++               "package_b_v2_checks_sha256": PRIOR_SHA, "package_b_v2_endpoints_sha256": note.ENDPOINT_SHA},
++        "input_and_token_hash_method": "SHA-256 of raw JSONL for inputs and UTF-8 Python json.dumps of ordered arrays for IDs",
++        "prompts": {k: dict(name=NAMES[k], template=v, template_sha256=note.digest(v.encode()))
++                    for k, v in note.PROMPTS.items()},
++        "tokenization": {"prompt_count": sum(x["count"] for x in checks), "max_tokens": max(x["max_tokens"] for x in checks),
++                         "context": 8192, "output_tokens_reserved": 4096, "C1_validation_prompts_matched": 2000},
++        "scoring": "OMI-2 last balanced boxed answer on both tasks for every prompt, with original C1 task scorers",
++        "m2_policy": "All candidate counts are synthetic for routing checks. Only the first validation maximum runs on test.",
++        "m2": m2, "m3": m3,
++        "m3_status": "Final checkpoints only. Native weight and manifest verification is required at generation time.",
++        "m3_seed_file": {"file": "M3_SEEDS.json", "sha256": note.digest(seed_file), "rule": note.SEED_RULE},
++    }
++    return {"EVAL_CHECKS.json": public_bytes(report), "M3_SEEDS.json": seed_file}
++
++
++if __name__ == "__main__":
++    cli = argparse.ArgumentParser(description=__doc__)
++    cli.add_argument("--private", type=Path, required=True, help="Private P012 data and asset root")
++    cli.add_argument("--output", type=Path, default=REVIEW)
++    cli.add_argument("--verify", action="store_true", help="Rebuild in memory and compare with the two released files")
++    args = cli.parse_args()
++    for filename, blob in review(args.private).items():
++        path = args.output / filename
++        if args.verify:
++            require(path.read_bytes() == blob, "Replay mismatch for " + filename)
++        else:
++            path.parent.mkdir(parents=True, exist_ok=True)
++            with path.open("xb") as stream:
++                stream.write(blob)
++        print(filename, note.digest(blob))
+diff --git a/operations/p012/a11_note1_evidence.py b/operations/p012/a11_note1_evidence.py
+new file mode 100644
+index 000000000..627054767
+--- /dev/null
++++ b/operations/p012/a11_note1_evidence.py
+@@ -0,0 +1,262 @@
++"""Descriptive measurements, distinct from C1 selection. Release before model retirement."""
++from __future__ import annotations
++
++import argparse
++from datetime import datetime, timezone
++from io import BytesIO
++import json
++import os
++from pathlib import Path
++import re
++import stat
++from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
++
++from experiments.p012 import a11_addendum9 as tr, a11_note1_eval as ne
++from experiments.p012.evaluation import sha256_file
++from operations.p012 import a11_addendum9_evidence as ev
++from operations.p012.a11_addendum9_evidence import require, encode, blob, sha, publish, directory, safe_name
++
++REVIEW = tr.REPORT / "amendment11_addendum9_review_b_v3"
++SCIENCE = "045c27ce9eb8794df9bc498198eb8d8eadd26226"
++KEYS = dict(a="omi2", b="li_release_math", c="custom")
++
++
++def pre_note():
++    return tr.read(REVIEW/"BEFORE_NOTE.json")["pre_note_endpoints"]
++
++
++def is_m3(req):
++    return (req["task"] == "math" and req.get("lr") == 3e-6 and
++            req["epoch"] == (16 if req["arm"] == "R" else 2))
++
++
++def shards(folder):
++    return {p.name: sha256_file(p) for p in sorted(folder.glob("*.safetensors"))
++            if not p.is_symlink() and ev.SHARD.fullmatch(p.name)}
++
++
++def original(root, name, run):
++    if run:
++        ref = tr.read(root/"training"/run/"CHECKPOINT_FILES.json")
++        expected = {e["path"]: e["sha256"] for e in ref if ev.SHARD.fullmatch(e["path"])}
++        require(expected, "Missing archived weight digests")
++        if name in pre_note():
++            require(pre_note()[name]["original_shards"] == expected, "Original weight digest mismatch")
++        return expected
++    return {}
++
++
++def public_eval(folder, key, name, expected, files, prefix):
++    """Keep scores, sampling seeds and commitments to the private generation, without answers."""
++    gen, scores = folder/"generation", folder/"scores"
++    raw, labels = gen/"raw.jsonl", scores/"labels.jsonl"
++    m = tr.read(gen/"MANIFEST.json")
++    s = tr.read(scores/"MANIFEST.json")
++    done = tr.read(gen/"GENERATION_COMPLETE.json")
++    summary = tr.read(scores/"SUMMARY.json")
++    cfg = m["config"]
++    sampled = key == "sampled"
++    require(sha256_file(raw) == s["raw_sha256"] == done["raw_sha256"] and
++            sha256_file(labels) == s["labels_sha256"] and s["generation_manifest_sha256"] ==
++            sha256_file(gen/"MANIFEST.json") and m["input_sha256"] == s["input_sha256"] ==
++            sha256_file(folder/"inputs.jsonl"), "Measurement score chain mismatch")
++    require(m["prompt_key"] == name and m["prompt_template"] == ne.PROMPTS[name] and
++            cfg["n"] == 1 and cfg["protocol"] == "omi2" and cfg["temperature"] == (.7 if sampled else 0)
++            and cfg["max_tokens"] == 4096 and m["source_sha256"] == sha256_file(Path(ne.__file__)),
++            "Measurement generation drift")
++    order = [json.loads(line)["id"] for line in (folder/"inputs.jsonl").read_bytes().splitlines()]
++    require(len(order) == len(set(order)) == done["requests"] == done["draws"] == expected, "Wrong dose")
++    compact, points = BytesIO(), {}
++    with raw.open("rb") as a, labels.open("rb") as b:
++        for i,(uid, answer, label) in enumerate(zip(order,a,b,strict=True)):
++            x, y = json.loads(answer), json.loads(label)
++            require(x["id"] == y["id"] == uid and x["draw"] == y["draw"] == 0 and
++                    type(y["correct"]) is bool, "Sample alignment failure")
++            record = dict(id=uid, correct=y["correct"], response_sha256=sha(answer), label_sha256=sha(label))
++            if sampled:
++                require(x["question_position"] == i and x["sampling_seed"] == 20261203+i, "M3 seed mismatch")
++                record.update(seed=x["sampling_seed"])
++            compact.write(encode(record))
++            points[uid] = int(y["correct"])
++    require(sum(points.values())/expected == summary["accuracy"], "Incorrect endpoint total")
++    files[prefix+"/answers.jsonl"] = compact.getvalue()
++    files[prefix+"/binding.json"] = encode(dict(input_sha256=m["input_sha256"], prompt=name,
++        generation_sha256=sha256_file(gen/"MANIFEST.json"), raw_sha256=s["raw_sha256"],
++        labels_sha256=s["labels_sha256"], score_sha256=sha256_file(scores/"MANIFEST.json"),
++        prompt_ids_sha256=m["ordered_prompt_ids_sha256"], code_commit=m["code_commit"],
++        scorer_sha256=s["scorer_sha256"], code_sha256=m["source_sha256"],
++        temperature=cfg["temperature"], correct=sum(points.values()), questions=expected))
++    return points
++
++
++def pack(root, name, measured, replay=None):
++    from operations.p012.a11_note1_verify import verify_m1
++    note = root/"note1"
++    job = directory(note,"jobs",safe_name(name))
++    out = directory(root,"evaluations",name)
++    sig = tr.read(root/"completed"/(name+".json"))
++    req = tr.read(out/"REQUEST.json")
++    run = sig["run"]
++    source = ev.identity(req,name,run)
++    require(sig["code_commit"] == SCIENCE and sig["name"] == name, "Wrong C1 source")
++    require((replay is not None) == (name in pre_note()), "Wrong reconstruction scope")
++    require((not run and not measured) or (run and original(root,name,run) == measured), "Changed shard")
++    task, model = req["task"], req["model"]
++    family = tr.FAMILIES[model]
++    draws = (req["draw"],) if run else tr.DRAWS
++    files = {}
++    totals = verify_m1(job/"m1",REVIEW,family,task,draws,files)
++    rows = [dict(task=task,model=model,draw=d,arm=req.get("arm","base"),lr=req.get("lr",0),
++                 epoch=req["epoch"],identity="sha256_replay" if replay else "original",
++                 m1=totals[d]) for d in draws]
++    if run:
++        rows[0].update(weights_sha256=measured, original_weights_sha256=original(root,name,run))
++    if replay:
++        require(replay["endpoints"][name]["weights_sha256"] == measured, "Reconstruction discrepancy")
++        files["REBUILD.json"] = encode(replay)
++    m2 = []
++    if is_m3(req):
++        sampled = public_eval(job/"m3"/"sampled","sampled","a",5000,files,"m3")
++        require(tr.read(job/"m3"/"row.json")["sampled"] == sampled, "M3 score mismatch")
++        m = tr.read(job/"m3"/"sampled/generation/MANIFEST.json")
++        require(m["config"]["training_run_id"] == run and
++                m["config"]["checkpoint_manifest_sha256"] == sig["checkpoint_manifest_sha256"],
++                "M3 checkpoint mismatch")
++        rows[0]["m3"] = sampled
++    if not run:
++        # The already released baseline supplies the unchanged validation condition a.
++        base = out/"baseline.json"
++        require(sha256_file(base) == sig["row_sha256"], "Wrong baseline")
++        val = {"a":tr.read(base)["val_correct"]}
++        for k in ("b","c"):
++            val[k] = sum(public_eval(job/"m2_val"/k,k,k,500,files,"m2/"+k).values())
++        winner = ne.select(val)
++        test = tr.read(job/"m2_test"/"row.json")
++        correct = public_eval(job/"m2_test"/"test","test",winner,ne.c1.COUNTS[task],files,"m2/test")
++        require(test["validation_correct"] == val and test["selected"] == winner and test["greedy"] == correct,
++                "Wrong validation selection")
++        m2.append(dict(model=model,task=task,validation={KEYS[k]:v for k,v in val.items()},
++                       selected=KEYS[winner],test_correct=sum(correct.values())))
++    files["rows.json"] = encode(dict(rows=rows,m2_rows=m2))
++    timing = {p.parent.name:tr.read(p)["wall_seconds"] for p in job.glob("*/TIMING.json")}
++    files["timing.json"] = encode(timing)
++    files["SOURCE.json"] = encode(dict(c1_request=req,c1_binding_sha256=sha256_file(root/"completed"/(name+".json")),
++        c1_commit=SCIENCE, note_commit=(note/"B3.head").read_text().strip(), run=run, source=source))
++    require(all(not ev.SENSITIVE.search(data) for data in files.values()), "Unsafe Note 1 release")
++    stream = BytesIO()
++    with ZipFile(stream,"w") as z:
++        for key,data in sorted(files.items()):
++            z.writestr(ZipInfo(key), data, compress_type=ZIP_DEFLATED, compresslevel=5)
++    archive = stream.getvalue()
++    binding = dict(name=name,run=run,code_commit=(note/"B3.head").read_text().strip(),
++        c1_binding_sha256=sha256_file(root/"completed"/(name+".json")), row_file="rows.json",
++        row_sha256=sha(files["rows.json"]), members_sha256={k:sha(v) for k,v in files.items()},
++        zip_sha256=sha(archive),zip_bytes=len(archive))
++    ev.check_zip(archive,binding)
++    publish(note/"archive"/(name+".zip"),archive)
++    publish(note/"ready"/(name+".json"),encode(binding))
++
++
++def verify_packet(files, sig, c1):
++    from operations.p012.a11_note1_verify import verify_m1_files
++    name,run = sig["name"],c1["run"]
++    require(name == c1["name"] and run == sig["run"] and sig["c1_binding_sha256"] == sha(encode(c1)),
++            "C1 binding mismatch")
++    src = json.loads(files["SOURCE.json"])
++    require(src["note_commit"] == sig["code_commit"] and src["c1_commit"] == SCIENCE and
++            src["c1_binding_sha256"] == sig["c1_binding_sha256"], "Measurement source mismatch")
++    req = src["c1_request"]
++    ev.identity(req,name,run)
++    doc = json.loads(files["rows.json"])
++    rows = doc["rows"]
++    draws = (req["draw"],) if run else tr.DRAWS
++    totals = verify_m1_files(files, REVIEW, tr.FAMILIES[req["model"]], req["task"], draws)
++    for row,d in zip(rows,draws,strict=True):
++        require((row["model"],row["task"],row["draw"],row["arm"],row["lr"],row["epoch"]) ==
++                (req["model"],req["task"],d,req.get("arm","base"),req.get("lr",0),req["epoch"])
++                and row["m1"] == totals[d], "M1 counts or coordinate changed")
++        require(("m3" in row) == is_m3(req), "Missing or extra M3")
++        if name in pre_note():
++            require(row["identity"] == "sha256_replay" and row["weights_sha256"] ==
++                    row["original_weights_sha256"] == pre_note()[name]["original_shards"] and
++                    json.loads(files["REBUILD.json"])["endpoints"][name]["weights_sha256"] ==
++                    row["weights_sha256"], "Unverified replay")
++        else:
++            require(row["identity"] == "original", "Wrong weight identity")
++    require(len(doc["m2_rows"]) == int(not run), "Missing or extra M2")
++    if is_m3(req):
++        records=[json.loads(line) for line in files["m3/answers.jsonl"].splitlines()]
++        require(len(records)==5000 and all(x["seed"]==20261203+i for i,x in enumerate(records))
++                and {x["id"]:int(x["correct"]) for x in records} == rows[0]["m3"], "Wrong M3 labels")
++    if not run:
++        m2=doc["m2_rows"][0]
++        counts={k:m2["validation"][v] for k,v in KEYS.items()}
++        require(KEYS[ne.select(counts)]==m2["selected"],"Wrong M2 winner")
++        for k in ("b","c","test"):
++            labels=[json.loads(s)["correct"] for s in files["m2/"+k+"/answers.jsonl"].splitlines()]
++            require(len(labels)==(ne.c1.COUNTS[req["task"]] if k=="test" else 500)
++                    and sum(labels)==(m2["test_correct"] if k=="test" else counts[k]),"M2 score mismatch")
++    return doc
++
++
++def verify_ack(root, name, signal):
++    ack = tr.read(root/"note1/acks"/(safe_name(name)+".json"))
++    ready = tr.read(root/"note1/ready"/(name+".json"))
++    require(ack["name"] == name and ack["zip_sha256"] == ready["zip_sha256"] and
++            ack["row_sha256"] == ready["row_sha256"] and re.fullmatch("[a-f0-9]{40}",ack["commit"]) and
++            ready["c1_binding_sha256"] == sha(encode(signal)) and
++            ready["code_commit"] == (root/"note1/B3.head").read_text().strip(),
++            "Missing or mismatched Note 1 acknowledgement")
++    return ack
++
++
++def acknowledge(root, name, commit, zip_sha, row_sha):
++    safe_name(name)
++    note = root/"note1"
++    sig = tr.read(note/"ready"/(name+".json"))
++    c1 = tr.read(root/"completed"/(name+".json"))
++    require(sig["zip_sha256"] == zip_sha and sig["row_sha256"] == row_sha and
++            re.fullmatch("[a-f0-9]{40}",commit) and sig["code_commit"] == (note/"B3.head").read_text().strip(),
++            "Unverified measurement commit")
++    archive = blob(note/"archive"/(name+".zip"))
++    ev.check_zip(archive,sig)
++    with ZipFile(BytesIO(archive)) as z:
++        files={k:z.read(k) for k in z.namelist()}
++    doc=verify_packet(files,sig,c1)
++    for k,v in files.items():
++        if k.startswith("m1/"):
++            require(blob(note/"jobs"/name/k)==v, "Native M1 stream differs from release")
++    ack=dict(name=name,commit=commit,zip_sha256=zip_sha,row_sha256=row_sha)
++    dest=note/"acks"/(name+".json")
++    if name in pre_note():
++        # Only retire the newly reconstructed copies. No path in the original
++        # training tree is a deletion candidate in this function.
++        run=safe_name(c1["run"])
++        folder=directory(root,"training","note1_replay",run,"checkpoint")
++        expected=pre_note()[name]["original_shards"]
++        require(original(root,name,run)==expected and doc["rows"][0]["weights_sha256"]==expected,
++                "Reconstruction does not reproduce the original")
++        intent=dest.with_suffix(".intent")
++        actual=shards(folder)
++        require((actual==expected or intent.exists()) and set(actual)<=set(expected) and
++                all(expected[k]==v for k,v in actual.items()), "Unexpected replay weights")
++        publish(intent,encode(ack))
++        for key in actual:
++            p=folder/key
++            s=p.lstat()
++            require(stat.S_ISREG(s.st_mode) and s.st_nlink==1 and sha256_file(p)==expected[key],
++                    "Unsafe replay retirement")
++            p.unlink()
++        ev.syncdir(folder)
++        ack.update(reconstructed_shards=expected, retired_bytes=tr.read(root/"receipts"/(name+".json"))["retired_bytes"])
++    publish(dest,encode(ack))
++    return verify_ack(root,name,c1)
++
++
++if __name__=="__main__":
++    os.umask(0o077)
++    arg=argparse.ArgumentParser(description=__doc__)
++    for k in ("name","commit","zip_sha","row_sha"):
++        arg.add_argument(k)
++    a=arg.parse_args()
++    print(json.dumps(acknowledge(tr.ROOT,a.name,a.commit,a.zip_sha,a.row_sha)))
+diff --git a/operations/p012/a11_note1_queue.py b/operations/p012/a11_note1_queue.py
+new file mode 100644
+index 000000000..989a419ce
+--- /dev/null
++++ b/operations/p012/a11_note1_queue.py
+@@ -0,0 +1,166 @@
++"""Single-GPU follow-on measurements. The original queue owns the GPU lock throughout."""
++from __future__ import annotations
++
++import json
++import os
++from pathlib import Path
++import re
++import subprocess as sp
++import time
++
++from experiments.p012 import a11_addendum9 as tr, a11_note1_eval as ne
++from experiments.p012.evaluation import sha256_file
++from experiments.p012.local_b0 import launch
++from operations.p012 import a11_addendum9_gate as gate, a11_note1_evidence as notes
++from operations.p012.a11_addendum9_evidence import require, encode, publish
++from operations.p012.a11_gpu_exec import device_uuid
++
++ROOT = tr.ROOT
++NOTE = ROOT/"note1"
++EVAL = "experiments.p012.a11_note1_eval"
++M1 = "experiments.p012.a11_note1_m1"
++
++
++def revision():
++    head = (NOTE/"B3.head").read_text().strip()
++    require(re.fullmatch("[0-9a-f]{40}",head), "Missing Note 1 revision")
++    return head
++
++
++def check():
++    revision()
++    meta=tr.read(notes.REVIEW/"BINDINGS.json")
++    for name, expected in meta["source_sha256"].items():
++        require(sha256_file(Path(name)) == expected, "Note 1 source drift: "+name)
++    for name, expected in meta["input_sha256"].items():
++        require(sha256_file(Path(name)) == expected, "Note 1 review input drift: "+name)
++    from operations.p012 import a11_note1_rebuild as replay
++    for source in replay.sources():
++        replay.original(source)
++    for family in tr.FAMILIES.values():
++        summary=tr.read(notes.REVIEW/f"MASK_{family}_SUMMARY.json")
++        for task in tr.RATES:
++            for key,path in data_files(task,tr.DRAWS).items():
++                require(sha256_file(path)==summary["groups"][key]["input_sha256"], "M1 data changed")
++    require((NOTE/"REQUIRED").exists(), "Missing Note 1 retirement guard")
++
++
++def data_files(task,draws):
++    groups = {f"{task}_{d}":ROOT/"data"/task/str(d)/"p512_k1.jsonl" for d in draws}
++    return {**groups,f"{task}_held":ROOT.parent/"private/a11_grid_data"/task/"holdout500_k1.jsonl"}
++
++
++def environment(phase):
++    return dict(gate.environment(phase), P012_CODE_COMMIT=revision())
++
++
++def gpu(path, phase, module, args):
++    # Admission happens at measurement boundaries. A review hold does not kill active work.
++    gate.admit(0)
++    timing = path/"TIMING.json"
++    if timing.exists():
++        saved=tr.read(timing)
++        require(saved["success"] and saved["code_commit"]==revision(), "Prior measurement requires inspection")
++        return
++    py = gate.PY[phase]
++    cmd = [py,"-B","-m",module,*map(str,args)]
++    if phase == "eval":
++        cmd = [py,"-B","-m","operations.p012.a11_gpu_exec","--worker","0",device_uuid(0),*cmd]
++    env=environment(phase)
++    old=os.environ.copy()
++    try:
++        os.environ.clear()
++        os.environ.update(env)
++        launch(path, "generation" if phase=="eval" else "teacher_forcing", cmd, 0, "GPU-1")
++    finally:
++        os.environ.clear()
++        os.environ.update(old)
++
++
++def score(job, request):
++    out = job/request["mode"]
++    out.mkdir(exist_ok=True)
++    publish(out/"REQUEST.json", encode(request))
++    gpu(out,"eval",EVAL,["generate",out])
++    if not (out/"row.json").exists():
++        with (out/"score.log").open("a") as f:
++            sp.run([gate.PY["eval"],"-B","-m",EVAL,"score",str(out)],check=True,
++                   env=environment("eval"),stdout=f,stderr=sp.STDOUT)
++    return tr.read(out/"row.json")
++
++
++def measure(name, announce, replay_path=None, replay=None):
++    if (NOTE/"ready"/(name+".json")).exists():
++        return
++    if name in notes.pre_note() and replay is None:
++        # The pre-Note checkpoints are handled by the separate closed replay list.
++        return
++    gate.admit(0)
++    sig=tr.read(ROOT/"completed"/(name+".json"))
++    req=tr.read(ROOT/"evaluations"/name/"REQUEST.json")
++    run=sig["run"]
++    task,model=req["task"],req["model"]
++    draws=(req["draw"],) if run else tr.DRAWS
++    family=tr.FAMILIES[model]
++    base=tr.model_spec(family)
++    tokenizer=ROOT.parent/"assets"/base["repo"].replace("/","__")
++    checkpoint=tokenizer
++    measured={}
++    announce("note1_m1",endpoint=name)
++    if run:
++        checkpoint=replay_path or ROOT/"training"/run/"checkpoint"
++        measured=notes.shards(checkpoint)
++        require(measured==notes.original(ROOT,name,run), "Wrong M1 weights")
++        require(sha256_file(ROOT/"training"/run/"CHECKPOINT_FILES.json")==sig["checkpoint_manifest_sha256"],
++                "Unbound M1 source")
++    else:
++        for f in base["files"]:
++            require(sha256_file(tokenizer/f["path"])==f["sha256"], "Untuned source changed")
++    job=NOTE/"jobs"/name
++    job.mkdir(exist_ok=True)
++    measure_dir=job/"teacher_forcing"
++    measure_dir.mkdir(exist_ok=True)
++    args=["forward","--family",family,"--model",checkpoint,"--tokenizer",tokenizer,"--out",job/"m1"]
++    for key,path in data_files(task,draws).items():
++        args.extend(["--data",f"{key}={path}"])
++    gpu(measure_dir,"train",M1,args)
++    if notes.is_m3(req):
++        announce("note1_m3",endpoint=name)
++        score(job,ne.m3_request(model,req["draw"],req["arm"],req["attempt"]))
++    elif not run:
++        announce("note1_m2",endpoint=name)
++        a=tr.read(ROOT/"evaluations"/name/"baseline.json")["val_correct"]
++        bc=score(job,dict(mode="m2_val",model=model,task=task))
++        counts=dict(a=a,b=bc["b"],c=bc["c"])
++        choice=dict(validation_correct=counts,selected=ne.select(counts))
++        publish(job/"VALIDATION_DECISION.json",encode(choice))
++        score(job,dict(mode="m2_test",model=model,task=task,validation_correct=counts))
++    notes.pack(ROOT,name,measured,replay)
++    announce("note1_ready",endpoint=name)
++
++
++def recover(announce,hold_for_space):
++    from operations.p012 import a11_note1_rebuild as replay
++    # Prioritize the registered 3e-6 stratum. Do not consult an outcome when scheduling.
++    for source in sorted(replay.sources(),key=lambda s:"_lr3em06_" not in s):
++        endpoints=replay.endpoints(source)
++        if all((NOTE/"ready"/(n+".json")).is_file() for n in endpoints):
++            continue
++        if not replay.receipt_path(source).exists():
++            notified=False
++            while any(replay.REPLAY.glob("*/checkpoint/*.safetensors")):
++                gate.admit(0)
++                if not notified:
++                    announce("note1_waiting_for_retirement",run=source)
++                    notified=True
++                time.sleep(5)
++            hold_for_space(32 if len(endpoints)==4 else 10)
++        announce("note1_replay",run=source)
++        weights=replay.rebuild(source)
++        report=tr.read(replay.receipt_path(source))
++        for name in endpoints:
++            if (NOTE/"ready"/(name+".json")).is_file():
++                continue
++            measure(name,announce,weights[name],report)
++    require(all((NOTE/"ready"/(n+".json")).is_file() for n in notes.pre_note()), "Incomplete M1 replays")
++    announce("note1_replay_complete")
+diff --git a/operations/p012/a11_note1_rebuild.py b/operations/p012/a11_note1_rebuild.py
+new file mode 100644
+index 000000000..65f35942a
+--- /dev/null
++++ b/operations/p012/a11_note1_rebuild.py
+@@ -0,0 +1,334 @@
++"""Isolated, single-run replay of the eight pre-Note C1 sources for M1 only.
++
++The caller owns the GPU lock. sources() returns the closed list of source
++names. endpoints(source) lists its snapshot IDs. rebuild(source) returns
++{endpoint: checkpoint_directory} only after verifying every shard and every
++logged optimization step. receipt_path(source) identifies REBUILD.json.
++remaining(source) re-verifies surviving weights without running a trainer.
++No original run is changed. This module never retires any files.
++"""
++from __future__ import annotations
++
++from hashlib import sha256
++from importlib import metadata
++import json
++import math
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++from experiments.p012 import a11_addendum9 as tr
++from experiments.p012.evaluation import sha256_file
++from operations.p012 import a11_addendum9_gate as gate
++
++BEFORE = tr.REPORT / "amendment11_addendum9_review_b_v3/BEFORE_NOTE.json"
++BEFORE_SHA = "8fdb188dabb9e096b98e7b1cb90de237462688be74d979a55bb6b569e83a956f"
++B2 = "045c27ce9eb8794df9bc498198eb8d8eadd26226"
++WORKER_SHA = "fbcc513b3c21900a6d84c13f88b3fd6ded96d1a73b7f835e3dc94c2bf68dbdc7"
++CONTROL_SHA = "8c4bb51ad928cd87004d2964cc5faf5860e9130e3f990c24456432be87564144"
++TRAIN = tr.ROOT/"training"
++REPLAY = TRAIN/"note1_replay"
++SELECT = {tr.run_id(*spec): spec for spec in tr.registered() if spec[:3] == tr.FIRST[:3]
++          and spec[4] in (1e-5, 3e-6)}
++# SHA-256 of the native MANIFEST.json and checkpoint/trainer_state.json
++# from each source's published C1 binding, including the exact training trace.
++PINS = {
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_k8_lr1em05_s17_v1": (
++        "89356971b9971689a665d4466f50ce96efb0595288b88dcb288b76a4e23d3b96",
++        "49adb6d322ae1aa4ae4e62ac063aaf35652ba511d516a4c4938c9ed2070780ec"),
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_k8_lr3em06_s17_v1": (
++        "eac5f8ae2c87189b45435cdae809408030b545095cdc065f05f0b6b8aa46fb95",
++        "71c20b9f72c1d4347c713a6b27d92c62333fe1b7b2eb6a2b5e71790b06489e49"),
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_l_lr1em05_s17_v1": (
++        "3b3a05002f785064d49bbdeef787fff9aac09e48ee08e109b70f5685b49d09b5",
++        "92dd34a8ddbc93e290e3a15a6b9cdbdd3adab9ef82d33161ea9ad11c7d08efe2"),
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_l_lr3em06_s17_v1": (
++        "f20c056170667ed03f664f4bc20deb2d435dfe23ee288e59f17696e56a5ea4e1",
++        "b6db348b913403ec15bcb4d910c8bfec1aac52dd9eb6e69efb2f44ef8135ac9d"),
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_p_lr1em05_s17_v1": (
++        "417c5caadac8cc2a2d9443b8e04359cc0ce4d61404fc3aaa7637f31c02fd8e39",
++        "c0dd0880b8dc017987c1b8b33fd5d1d6683fcae2a4a4f1c965f3a2f6e79f0a86"),
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_p_lr3em06_s17_v1": (
++        "31ec52ff6487fcaaa7dbac626645ecb66f2866189b1d0d7f347b92e26963e60d",
++        "5152720d31caa9d39adf89977d58659a78b32345095affa985e1652c3710579d"),
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr1em05_s17_v1": (
++        "7be1691ff2552663ad5b71891563cd8a0c9592923138682064b0e32d60f8149b",
++        "6e3e6e3e081d2b51ff0b17cd7bf9820b1268481a2d01a698716ec6e6891c8bbc"),
++    "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr3em06_s17_v1": (
++        "f6da453b60d3e471c4fee5e778134ecc358b79aa82081556224a259aee928397",
++        "4084bb5f86d56f416de4855fcaa92ead09269eb42761e4e7ebc16c9071016c52"),
++}
++
++
++def require(ok, reason):
++    if not ok:
++        raise ValueError(reason)
++
++
++def fingerprint(value):
++    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
++
++
++def require_file(path, expected=None):
++    require(path.is_file() and not path.is_symlink(), "Missing file or unexpected symlink")
++    if expected is not None:
++        require(sha256_file(path) == expected, f"Changed {path.name}")
++    return path
++
++
++def plain_dir(path):
++    require(path.is_dir() and not path.is_symlink(), "Missing directory or unexpected symlink")
++    return path
++
++
++def endpoints(source):
++    require(source in SELECT and source in PINS, "Source outside the eight approved replays")
++    prefix = tuple(f"{source}_step{s}" for s in tr.SNAPSHOTS) if SELECT[source][3] == "R" else ()
++    return prefix+(source,)
++
++
++def prior():
++    obj = tr.read(require_file(BEFORE, BEFORE_SHA))
++    rows = obj["pre_note_endpoints"]
++    require(set(SELECT) == set(PINS) and len(SELECT) == 8 and len(rows) == obj["missing_original_m1"] == 14
++            and set(rows) == {name for s in SELECT for name in endpoints(s)}, "Unexpected replay inventory")
++    return rows
++
++
++def sources():
++    prior()
++    return tuple(SELECT)
++
++
++def receipt_path(source):
++    endpoints(source)
++    return REPLAY/source/"REBUILD.json"
++
++
++def trace(state, n):
++    require(state["max_steps"] == n, "Replay schedule differs")
++    tr.losses(state, n)
++    fields = ("step", "epoch", "learning_rate", "loss", "grad_norm")
++    values = [{k: row[k] for k in fields} for row in state["log_history"] if "loss" in row]
++    require(all(type(v) in (int, float) and math.isfinite(v) for row in values for v in row.values()),
++            "Nonfinite trajectory")
++    return values
++
++
++def compare_trace(original, replay, n):
++    expected, observed = trace(original, n), trace(replay, n)
++    left, right = fingerprint(expected), fingerprint(observed)
++    return {"steps": n, "original_sha256": left, "replay_sha256": right,
++            "fields": list(expected[0]), "matched": left == right,
++            "max_abs_loss_delta": max(abs(a["loss"]-b["loss"]) for a, b in zip(expected, observed, strict=True)),
++            "first_difference": next((a["step"] for a, b in zip(expected, observed, strict=True) if a != b), None)}
++
++
++def original(source):
++    """Bind the private original to the published manifest, state and deletion inventories."""
++    names, refs = endpoints(source), prior()
++    src = plain_dir(TRAIN/source)
++    manifest_sha, state_sha = PINS[source]
++    man = tr.read(require_file(src/"MANIFEST.json", manifest_sha))
++    spec = man["c1"]
++    require(man["run_id"] == spec["run_id"] == source and man["control_only"] is False and
++            man["protocol"] == tr.PROTOCOL and man["code_commit"] == B2 and man["device_index"] == 0
++            and man["launcher_sha256"] == WORKER_SHA == sha256_file(Path(tr.__file__))
++            and man["deterministic_env"] == tr.DETERMINISTIC_ENV and man["deterministic_torch"] is True
++            and man["deterministic_cudnn"] is True and man["package_a_sha256"] == tr.DATA_SHA
++            and man["versions"] == tr.VERSIONS and man["llamafactory_commit"] == tr.LI_COMMIT,
++            "Original source identity mismatch")
++    require(spec == tr.describe(*SELECT[source]) and spec["seed"] == 17, "B2 request or input drift")
++    require(man["effective_config"] == dict(spec["config"], dataset_dir=str(src/"inputs"),
++            output_dir=str(src/"checkpoint")), "Original training configuration drift")
++    require(tr.read(require_file(src/"STATUS.json")) == {"run_id": source, "success": True},
++            "Unsuccessful original source")
++    state = tr.read(require_file(plain_dir(src/"checkpoint")/"trainer_state.json", state_sha))
++    trace(state, spec["dose"]["expected_updates"])
++    inputs = plain_dir(src/"inputs")
++    require_file(inputs/"examples.jsonl", spec["data"]["sha256"])
++    require(tr.read(require_file(inputs/"dataset_info.json")) ==
++            {spec["data"]["name"]: {"file_name": "examples.jsonl",
++                                    "columns": {"prompt": "problem", "response": "solution"}}},
++            "Dataset metadata drift")
++    if SELECT[source] == tr.FIRST:
++        require(man["control_run"] == source+"_control", "Wrong reference name")
++        require_file(plain_dir(TRAIN/man["control_run"])/"trainer_state.json", CONTROL_SHA)
++    else:
++        require(man["control_run"] is None, "Unexpected control binding")
++    for name in names:
++        inventory = tr.read(require_file(plain_dir(TRAIN/name)/"CHECKPOINT_FILES.json"))
++        shards = [x for x in inventory if x["path"].endswith(".safetensors")]
++        expected = refs[name]["original_shards"]
++        require(len(shards) == len(expected) and {x["path"]: x["sha256"] for x in shards} == expected,
++                "Original checkpoint inventory disagrees with pre-Note evidence")
++    return man, state
++
++
++def replay_manifest(man, work):
++    cfg = dict(man["effective_config"], dataset_dir=str(work/"inputs"), output_dir=str(work/"checkpoint"))
++    return dict(man, effective_config=cfg)
++
++
++def prepare(source, man):
++    work = REPLAY/source
++    work.mkdir(mode=0o700, exist_ok=False)
++    (work/"inputs").mkdir(mode=0o700)
++    for name in ("examples.jsonl", "dataset_info.json"):
++        with (work/"inputs"/name).open("xb") as out:
++            out.write(require_file(TRAIN/source/"inputs"/name).read_bytes())
++    if man["control_run"]:
++        ref = man["control_run"]
++        target = REPLAY/ref
++        target.mkdir(mode=0o700, exist_ok=True)
++        path = plain_dir(target)/"trainer_state.json"
++        if not path.exists():
++            with path.open("xb") as out:
++                out.write(require_file(TRAIN/ref/path.name, CONTROL_SHA).read_bytes())
++        require_file(path, CONTROL_SHA)
++    tr.save(work/"MANIFEST.json", replay_manifest(man, work))
++
++
++def check_prepared(source, man):
++    work = plain_dir(plain_dir(REPLAY)/source)
++    data = plain_dir(work/"inputs")
++    require(tr.read(require_file(work/"MANIFEST.json")) == replay_manifest(man, work), "Replay manifest drift")
++    for name in ("examples.jsonl", "dataset_info.json"):
++        require_file(data/name, sha256_file(TRAIN/source/"inputs"/name))
++    if man["control_run"]:
++        require_file(plain_dir(REPLAY/man["control_run"])/"trainer_state.json", CONTROL_SHA)
++    return work
++
++
++def launch_one(source):
++    """Invoked by rebuild in the clean, deterministic training environment only."""
++    from huggingface_hub import snapshot_download
++
++    require(os.environ.get("P012_CODE_COMMIT") == B2, "Incorrect B2 runtime identity")
++    man, _ = original(source)
++    work = check_prepared(source, man)
++    require(not any((work/x).exists() for x in ("TIMING.json", "training.log", "checkpoint",
++            "SCIENTIFIC_FAILURE.json", "REBUILD.json")), "An attempt already exists")
++    tr.verify_versions(tr.VERSIONS)
++    vcs = json.loads(metadata.distribution("llamafactory").read_text("direct_url.json"))
++    require(vcs["vcs_info"]["commit_id"] == tr.LI_COMMIT, "Different LLaMA-Factory")
++    model = man["model"]
++    base = Path(snapshot_download(model["repo"], revision=model["revision"], cache_dir="/p012/hf",
++                                  local_files_only=True))
++    for file in model["files"]:
++        asset = base/file["path"]
++        require(asset.stat().st_size == file["bytes"] and sha256_file(asset) == file["sha256"],
++                "Unexpected initial weights or tokenizer")
++    gate.admit(32 if len(endpoints(source)) == 4 else 10)
++    tr.launch(work, "training", [sys.executable, "-B", "-m", "experiments.p012.a11_addendum9",
++                                 "_worker", str(work)], 0, "GPU-1")
++
++
++def shard_hashes(directory):
++    """Collect every weight shard. Partial inventories cannot pass this comparison."""
++    return {p.name: sha256_file(require_file(p)) for p in sorted(plain_dir(directory).glob("*.safetensors"))}
++
++
++def verify_checkpoint(name, directory, ref):
++    observed = shard_hashes(directory)
++    expected = ref["original_shards"]
++    return {"name": name, "original_release_commit": ref["commit"],
++            "original_retirement_sha256": ref["receipt_sha256"], "weights_sha256": observed,
++            "original_weights_sha256": expected, "matched": observed == expected and bool(expected)}
++
++
++def verify_result(source, man, original_state):
++    work = check_prepared(source, man)
++    timing = tr.read(require_file(work/"TIMING.json"))
++    require(timing["success"] is True and timing["code_commit"] == B2 and timing["device_index"] == 0
++            and not (work/"SCIENTIFIC_FAILURE.json").exists(), "Replay did not finish successfully")
++    state = tr.read(require_file(plain_dir(work/"checkpoint")/"trainer_state.json"))
++    steps = man["dose"]["expected_updates"]
++    comparison = compare_trace(original_state, state, steps)
++    smoke = tr.read(require_file(work/"SMOKE.json"))
++    require(smoke == tr.read(require_file(TRAIN/source/"SMOKE.json")) and smoke["passed"] is not False,
++            "S1 smoke mismatch")
++    control = None
++    if man["control_run"]:
++        reference = tr.read(require_file(REPLAY/man["control_run"]/"trainer_state.json", CONTROL_SHA))
++        control = tr.compare_losses(tr.losses(reference, 128), tr.losses(state, steps)[:128])
++        require(control["pass"] and control == tr.read(require_file(work/"CONTROL_COMPARISON.json")),
++                "Control trajectory mismatch")
++    refs = prior()
++    result, paths = {}, {}
++    for name in endpoints(source):
++        folder = plain_dir(REPLAY/name)/"checkpoint"
++        paths[name] = folder
++        result[name] = verify_checkpoint(name, folder, refs[name])
++    passed = comparison["matched"] and all(v["matched"] for v in result.values())
++    receipt = {"source": source, "protocol": tr.PROTOCOL, "original_training_commit": B2,
++               "before_note_sha256": BEFORE_SHA, "original_manifest_sha256": PINS[source][0],
++               "original_state_sha256": PINS[source][1], "source_sha256": sha256_file(Path(__file__)),
++               "worker_sha256": WORKER_SHA, "replay_manifest_sha256": sha256_file(work/"MANIFEST.json"),
++               "replay_state_sha256": sha256_file(work/"checkpoint/trainer_state.json"),
++               "data_sha256": man["dataset"]["sha256"], "changed_effective_fields": ["dataset_dir", "output_dir"],
++               "trace": comparison, "control_128": control, "endpoints": result, "pass": passed,
++               "wall_seconds": timing["wall_seconds"], "peak_gpu_memory_MiB": timing["peak_gpu_memory_MiB_sampled"]}
++    if not passed:
++        tr.save(work/"REBUILD_FAILED.json", receipt)
++        raise ValueError("Training trajectory or weight digest mismatch. Do not use this replay.")
++    tr.save(receipt_path(source), receipt)
++    return paths
++
++
++def remaining(source):
++    """Reopen a verified receipt. Omit fully retired checkpoints without regenerating them."""
++    names, refs = endpoints(source), prior()
++    plain_dir(plain_dir(REPLAY)/source)
++    receipt = tr.read(require_file(receipt_path(source)))
++    require(receipt["pass"] is True and receipt["source"] == source and receipt["before_note_sha256"] == BEFORE_SHA
++            and receipt["original_training_commit"] == B2 and receipt["worker_sha256"] == WORKER_SHA
++            and receipt["original_manifest_sha256"] == PINS[source][0] and receipt["original_state_sha256"] == PINS[source][1]
++            and set(receipt["endpoints"]) == set(names) and receipt["trace"]["matched"] is True
++            and receipt["trace"]["original_sha256"] == receipt["trace"]["replay_sha256"], "Invalid replay receipt")
++    paths = {}
++    for name in names:
++        approved = receipt["endpoints"][name]
++        require(approved["name"] == name and approved["matched"] is True
++                and approved["weights_sha256"] == approved["original_weights_sha256"] == refs[name]["original_shards"],
++                "Receipt disagrees with original weights")
++        folder = REPLAY/name/"checkpoint"
++        require(not folder.parent.is_symlink() and not folder.is_symlink(), "Unexpected replay directory alias")
++        if not folder.exists():
++            continue
++        observed = shard_hashes(folder)
++        if observed:
++            require(observed == approved["weights_sha256"], "Partial or changed replay weights")
++            paths[name] = folder
++    return paths
++
++
++def rebuild(source):
++    """Replay once. Existing completed runs are verified and adopted without a second fit."""
++    names = endpoints(source)
++    if receipt_path(source).exists():
++        return remaining(source)
++    man, state = original(source)
++    work = REPLAY/source
++    if work.exists():
++        require(not (work/"REBUILD_FAILED.json").exists(), "Previous replay failed verification")
++        return verify_result(source, man, state)
++    gate.admit(32 if len(names) == 4 else 10)
++    REPLAY.mkdir(mode=0o700, exist_ok=True)
++    plain_dir(REPLAY)
++    if any(REPLAY.glob("*/checkpoint/*.safetensors")):
++        raise RuntimeError("Previous replay still occupies storage. Complete measurement and retirement first.")
++    require(not any((REPLAY/name).exists() for name in names), "Unexpected existing replay snapshot")
++    prepare(source, man)
++    environment = dict(gate.environment("train"), P012_CODE_COMMIT=B2)
++    # Isolate the worker environment from the parent's Note 1 controller.
++    subprocess.run([gate.PY["train"], "-B", "-m", "operations.p012.a11_note1_rebuild", "_launch", source],
++                   env=environment, check=True)
++    return verify_result(source, man, state)
++
++
++if __name__ == "__main__":
++    if len(sys.argv) != 3 or sys.argv[1] != "_launch":
++        raise SystemExit("Call rebuild(source) under the controller's GPU lock")
++    launch_one(sys.argv[2])
+diff --git a/operations/p012/a11_note1_verify.py b/operations/p012/a11_note1_verify.py
+new file mode 100644
+index 000000000..96ca6381f
+--- /dev/null
++++ b/operations/p012/a11_note1_verify.py
+@@ -0,0 +1,151 @@
++"""Verify Note 1 M1 public evidence without importing Torch or loading private data."""
++from __future__ import annotations
++
++from hashlib import sha256
++import json
++import math
++from pathlib import Path
++import re
++import stat
++
++DRAWS = (20261203, 20261204, 20261205)
++# These frozen preflight summaries also commit to the full check manifests.
++CHECK_SHA = {
++    "qwen": "d662c8f4648f55f02e73783935ade88e63eb5f6e2862558412544b0745c4b0de",
++    "llama3": "23576d98d12c88ff3a1ca3935a2bd4907f5e1ac13dde69eafc9ce6774c3c5dd0",
++}
++# LF writes its own config.json. The original Tier 1 and C1 training packets
++# bind this byte representation separately from the untuned HF config.json.
++TRAINED_CONFIG_SHA = {
++    "qwen": "a829008fb4fdc61d44d2816062ce39307dc2c2fcf66f334d23d126f11f1a98c5",
++    "llama3": "55a3754225a27634a0909d53fbff42c83a0d2b81ac0dc2e4024dd43d8f6977f4",
++}
++ROW_HASHES = {"row_sha256", "input_ids_sha256", "labels_sha256"}
++ROW_KEYS = ROW_HASHES | {"index", "prompt_tokens", "target_tokens", "correct", "loss_sum"}
++TIMES = {"check_seconds", "load_seconds", "wall_seconds"}
++SUMMARY_KEYS = TIMES | {"mode", "family", "groups", "manifest_sha256", "peak_allocated_bytes"}
++
++
++def require(condition, error):
++    if not condition:
++        raise ValueError(error)
++
++
++def digest(blob):
++    return sha256(blob).hexdigest()
++
++
++def line(obj):
++    return (json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
++
++
++def parse(blob, *, compact=False):
++    """Require the producer's exact encoding, including one terminal newline.
++
++    Re-encoding also rejects duplicate keys that could conceal private strings.
++    """
++    require(type(blob) is bytes, "M1 evidence must be bytes")
++    obj = json.loads(blob)
++    require(type(obj) is dict, "Expected an M1 object")
++    encoded = line(obj) if compact else (json.dumps(obj, indent=2, allow_nan=False) + "\n").encode()
++    require(encoded == blob, "Noncanonical M1 evidence")
++    return obj
++
++
++def selection(family, task, draws):
++    require(family in CHECK_SHA and task in ("gsm8k", "math"), "Unknown M1 family or task")
++    require(len(draws) in (1, 3) and len(set(draws)) == len(draws)
++            and all(type(d) is int and d in DRAWS for d in draws), "Invalid M1 draws")
++    names = {f"{task}_{draw}" for draw in draws} | {f"{task}_held"}
++    members = {"m1/MANIFEST.json", "m1/SUMMARY.json"} | {f"m1/{n}.jsonl" for n in names}
++    return names, members
++
++
++def preflight(reference, family):
++    check = (reference / f"MASK_{family}_SUMMARY.json").read_bytes()
++    require(digest(check) == CHECK_SHA[family], "M1 preflight summary changed")
++    summary = parse(check)
++    spec = (reference / f"MASK_{family}_MANIFEST.json").read_bytes()
++    require(digest(spec) == summary["manifest_sha256"], "M1 preflight manifest changed")
++    manifest = parse(spec)
++    require(manifest["mode"] == summary["mode"] == "check" and manifest["family"] == summary["family"] == family
++            and manifest["groups"] == list(summary["groups"]), "M1 preflight identity mismatch")
++    return manifest, summary["groups"]
++
++
++def check_group(blob, reported, frozen, expected_rows):
++    require(type(blob) is bytes and type(reported) is dict, "Invalid M1 group")
++    require(frozen["output_sha256"] == frozen["mask_sha256"] and frozen["rows"] == expected_rows,
++            "M1 preflight group mismatch")
++    require(digest(blob) == reported.get("output_sha256"), "M1 output hash mismatch")
++    records = blob.splitlines(keepends=True)
++    require(len(records) == expected_rows, "M1 row count mismatch")
++    mask = sha256()
++    prompts = tokens = hits = 0
++    losses = []
++    for i, raw in enumerate(records):
++        row = parse(raw, compact=True)
++        require(set(row) == ROW_KEYS, "Unexpected M1 row fields")
++        require(all(type(row[k]) is str and re.fullmatch("[a-f0-9]{64}", row[k]) for k in ROW_HASHES),
++                "Malformed M1 row hash")
++        require(type(row["index"]) is int and row["index"] == i, "M1 order mismatch")
++        p, n = row["prompt_tokens"], row["target_tokens"]
++        correct, loss = row.pop("correct"), row.pop("loss_sum")
++        require(type(p) is int and type(n) is int and min(p, n) > 0 and p + n <= 4096
++                and type(correct) is int and 0 <= correct <= n, "Invalid M1 counts")
++        require(type(loss) is float and math.isfinite(loss) and loss >= 0, "Invalid M1 loss")
++        # Reconstruct the exact JSONL from the preflight, including row order,
++        # input ID and label digests and the SHA of each private training line.
++        mask.update(line(row))
++        prompts += p
++        tokens += n
++        hits += correct
++        losses.append(loss)
++    require(mask.hexdigest() == frozen["mask_sha256"] and prompts == frozen["prompt_tokens"]
++            and tokens == frozen["target_tokens"], "M1 row or mask mismatch")
++    totals = dict(target_tokens=tokens, correct=hits, loss_sum=math.fsum(losses))
++    expected = dict(frozen, output_sha256=digest(blob), correct=hits, loss_sum=totals["loss_sum"],
++                    accuracy=hits / tokens, mean_loss=totals["loss_sum"] / tokens)
++    require(line(reported) == line(expected), "M1 input hash or summary mismatch")
++    return totals
++
++
++def verify_m1_files(files: dict, reference: Path, family: str, task: str, draws: tuple[int, ...]) -> dict:
++    """Check all m1/ members of a public packet and return pooled split totals."""
++    names, members = selection(family, task, draws)
++    require({k for k in files if k.startswith("m1/")} == members, "Missing or unexpected M1 evidence")
++    base, prechecked = preflight(reference, family)
++    spec = files["m1/MANIFEST.json"]
++    manifest = parse(spec)
++    groups = manifest.get("groups")
++    require(type(groups) is list and all(type(g) is str for g in groups)
++            and set(groups) == names and len(groups) == len(names), "M1 manifest group mismatch")
++    config = base["config_sha256"] if len(draws) == 3 else TRAINED_CONFIG_SHA[family]
++    expected = dict(base, mode="forward", config_sha256=config, groups=groups)
++    require(line(manifest) == line(expected), "M1 configuration, versions or provenance changed")
++    summary = parse(files["m1/SUMMARY.json"])
++    require(set(summary) == SUMMARY_KEYS and summary["mode"] == "forward" and summary["family"] == family
++            and summary["manifest_sha256"] == digest(spec) and type(summary["groups"]) is dict
++            and list(summary["groups"]) == groups, "M1 summary identity mismatch")
++    require(all(type(summary[t]) is float and math.isfinite(summary[t]) and summary[t] >= 0 for t in TIMES)
++            and summary["wall_seconds"] >= summary["check_seconds"] + summary["load_seconds"]
++            and type(summary["peak_allocated_bytes"]) is int and summary["peak_allocated_bytes"] > 0,
++            "Invalid M1 timing or memory")
++    totals = {g: check_group(files[f"m1/{g}.jsonl"], summary["groups"][g], prechecked[g],
++                             500 if g.endswith("_held") else 512) for g in groups}
++    return {d: dict(train=totals[f"{task}_{d}"], held=totals[f"{task}_held"].copy()) for d in draws}
++
++
++def verify_m1(folder: Path, reference: Path, family: str, task: str, draws: tuple[int, ...], files: dict) -> dict:
++    """Publish only a complete validated snapshot, preserving other packet members."""
++    _, members = selection(family, task, draws)
++    require(stat.S_ISDIR(folder.lstat().st_mode), "Expected a regular M1 output directory")
++    paths = {f"m1/{p.name}": p for p in folder.iterdir()}
++    require(set(paths) == members and all(stat.S_ISREG(p.lstat().st_mode) for p in paths.values()),
++            "Missing, unexpected or aliased M1 output")
++    pending = {k: p.read_bytes() for k, p in paths.items()}
++    require(all(pending.get(k) == v and k in pending for k, v in files.items() if k.startswith("m1/")),
++            "Conflicting M1 packet members")
++    totals = verify_m1_files(pending, reference, family, task, draws)
++    files.update(pending)
++    return totals
+diff --git a/tests/test_p012_a11_addendum9_evidence.py b/tests/test_p012_a11_addendum9_evidence.py
+index 0ac29616e..64e26873c 100644
+--- a/tests/test_p012_a11_addendum9_evidence.py
++++ b/tests/test_p012_a11_addendum9_evidence.py
+@@ -204 +204,6 @@ class Evidence(unittest.TestCase):
+-            receipt = ev.retire(self.root, run, PUSHED, info["zip_sha256"], info["row_sha256"])
++            with self.assertRaises(FileNotFoundError):
++                ev.retire(self.root, run, PUSHED, info["zip_sha256"], info["row_sha256"])
++            self.assertTrue(list((target/run/"checkpoint").glob("*.safetensors")))
++            with patch("operations.p012.a11_note1_evidence.verify_ack",return_value={"name":run}):
++                receipt = ev.retire(self.root, run, PUSHED, info["zip_sha256"], info["row_sha256"])
++            self.assertEqual(receipt["note1"]["name"],run)
+diff --git a/tests/test_p012_a11_addendum9_queue.py b/tests/test_p012_a11_addendum9_queue.py
+index 2a0056db7..b0f3168cc 100644
+--- a/tests/test_p012_a11_addendum9_queue.py
++++ b/tests/test_p012_a11_addendum9_queue.py
+@@ -47 +47,3 @@ class Queue(unittest.TestCase):
+-        self.assertTrue(q.forecast(4.1*3600)["stop"])
++        self.assertTrue(q.forecast(4.1*3600)["above_prior_threshold"])
++        self.assertFalse(q.forecast(4.1*3600)["stop"])
++        self.assertIsNone(q.forecast(4.1*3600)["limit"])
+diff --git a/tests/test_p012_a11_note1_analysis.py b/tests/test_p012_a11_note1_analysis.py
+new file mode 100644
+index 000000000..00bb9e001
+--- /dev/null
++++ b/tests/test_p012_a11_note1_analysis.py
+@@ -0,0 +1,183 @@
++"""Synthetic Note 1 checks. Nothing here reads or generates model outputs."""
++import json
++import unittest
++from unittest.mock import patch
++
++from operations.p012 import a11_note1_analysis as n
++
++LI, QI = n.c1.MODELS
++D = n.DRAWS
++
++
++def endpoint(task="math", model=LI, draw=D[0], arm="L", epoch=None, lr=n.LR, **extra):
++    return dict(task=task, model=model, draw=draw, arm=arm, lr=lr,
++                epoch=n.c1.EPOCHS[arm][-1] if epoch is None else epoch, **extra)
++
++
++def bits(hits, total=100):
++    return {f"q{i}": int(i < hits) for i in range(total)}
++
++
++def token_row(arm="L", e=2, train=85, held=55, total=100, **fields):
++    parts = {"train": dict(target_tokens=total, correct=train, loss_sum=total/2),
++             "held": dict(target_tokens=100, correct=held, loss_sum=12)}
++    return endpoint(arm=arm, epoch=e, identity="original", m1=parts, **fields)
++
++
++def m1_rows():
++    return [token_row(a, e, train, held, task=t, model=m, draw=d) for t, m in n.SETTINGS
++            for d in D for a, e, train, held in (("L", 2, 85, 55), ("R", 8, 97, 54), ("R", 16, 99, 54))]
++
++
++def val_rows(expand=False):
++    rates = n.c1.GRIDS["math"] + ((1e-7,) if expand else ())
++    return [endpoint(draw=d, lr=r, val_correct=(300 if expand and r in (1e-7, 3e-7) else
++                                               200 if r == 1e-6 else 199),
++                     greedy=bits(28 if r == (1e-7 if expand else 1e-6) else 99))
++            for d in D for r in rates]
++
++
++def prompt(test=25):
++    return dict(task="math", model=LI, validation=dict(zip(n.PROMPTS, (21, 21, 20))),
++                selected="omi2", test_correct=test)
++
++
++def sample_rows(p=53, l=50, r=35):
++    return [endpoint(draw=d, arm=a, model=m, identity="original", m3=bits(hits))
++            for d in D for m in (LI, QI) for a, hits in (("L", l), ("P", p), ("R", r), ("K8", 47))]
++
++
++class NoteTests(unittest.TestCase):
++    def setUp(self):
++        sizes = patch.dict(n.c1.N, math=100, gsm8k=100)
++        sizes.start()
++        self.addCleanup(sizes.stop)
++
++    def test_seven_predictions_at_boundaries(self):
++        with patch.object(n.c1, "REPLICATES", 1000):
++            result = n.analyze(m1_rows()+sample_rows(), val_rows(), [prompt()])
++        self.assertEqual(result["predictions"], dict.fromkeys(n.PREDICTIONS, True))
++        self.assertEqual(result["m3"]["missing"], [])
++        self.assertEqual(result["m2"]["settings"][0]["primary_L"]["minus_untuned_pp"], 3)
++        pl = result["m3"]["by_model"][LI]["contrasts"]["P_minus_L"]["pooled"]
++        self.assertEqual(pl["delta_pp"], 3)
++        self.assertGreater(pl["upper95_pp"], 3)
++        self.assertNotIn("classification", pl)
++        json.dumps(result, allow_nan=False)
++
++    def test_missing_is_never_a_negative_vote(self):
++        result = n.analyze([])
++        self.assertEqual(result["predictions"], dict.fromkeys(n.PREDICTIONS))
++        self.assertEqual(len(result["m3"]["missing"]), 24)
++        self.assertEqual(len(result["m1"]["missing_core_and_known_extensions"]), 264)
++        self.assertEqual(len(result["m2"]["missing"]), 4)
++        missing = n.analyze(m1_rows()[1:], val_rows()[:-1], [prompt()])["predictions"]
++        self.assertIsNone(missing["N1-a"])
++        self.assertIsNone(missing["N1-c"])
++        self.assertIsNone(missing["N2-b"])
++        self.assertTrue(missing["N1-b"] and missing["N2-a"])
++
++    def test_weighted_accuracy_nll_and_untuned(self):
++        data = [token_row(train=hits, total=size, draw=d) for d, hits, size in
++                zip(D, (1, 0, 99), (1, 1, 100))]
++        data.extend(token_row(arm="base", e=0, lr=0, draw=d) for d in D)
++        result = n.analyze(data)["m1"]
++        self.assertEqual(len(result["pooled"]), 2)
++        train = next(row for row in result["pooled"] if row["arm"] == "L")["train"]
++        self.assertAlmostEqual(train["accuracy_pct"], 10000/102)
++        self.assertEqual(train["loss_sum"], 51)
++        self.assertEqual(train["loss_per_token"], 0.5)
++        conditions = next(row for row in result["per_setting"] if row["task"] == "math"
++                          and row["model"] == LI)["conditions"]
++        self.assertTrue(conditions["N1-a"])
++
++    def test_strict_held_and_train_cutoffs(self):
++        rows = m1_rows()
++        rows[0]["m1"]["train"]["correct"] -= 1
++        rows[1]["m1"]["train"]["correct"] -= 1
++        rows[2]["m1"]["held"]["correct"] += 3
++        result = n.analyze(rows)["predictions"]
++        for name in ("N1-a", "N1-b", "N1-c"):
++            self.assertIs(result[name], False)
++
++    def test_credential_free_identity_and_exclusion(self):
++        row = token_row()
++        hashes = {"shard1": "a"*64, "shard2": "b"*64}
++        replay = dict(row, identity="sha256_replay", weights_sha256=hashes, original_weights_sha256=hashes)
++        accepted = n.analyze([replay])
++        self.assertEqual(accepted["identity"]["included"][0]["status"], "sha256_replay")
++        rejected = n.analyze([dict(replay, original_weights_sha256={"shard1": "a"*64}),
++                              dict(replay, weights_sha256=None), dict(row, identity="near_match")])
++        self.assertEqual(len(rejected["identity"]["excluded"]), 3)
++        self.assertEqual(rejected["m1"]["by_draw"], [])
++        separate = dict(replay)
++        del separate["m1"]
++        separate["m3"] = bits(10)
++        self.assertEqual(len(n.analyze([replay, separate])["m1"]["by_draw"]), 1)
++        with self.assertRaisesRegex(ValueError, "different weights"):
++            n.analyze([replay, dict(separate, weights_sha256="c"*64, original_weights_sha256="c"*64)])
++
++    def test_invalid_or_duplicate_measurements(self):
++        for row in (token_row(train=-1), token_row(train=101), token_row(total=0), token_row(e=8)):
++            with self.assertRaises(ValueError):
++                n.analyze([row])
++        row = token_row()
++        row["m1"]["held"]["loss_sum"] = float("nan")
++        with self.assertRaisesRegex(ValueError, "loss"):
++            n.analyze([row])
++        with self.assertRaisesRegex(ValueError, "Duplicate M1"):
++            n.analyze([token_row(), token_row()])
++
++    def test_validation_only_and_one_expansion(self):
++        self.assertEqual(n.select_prompt(dict(zip(n.PROMPTS, (41, 42, 42)))), "li_release_math")
++        with self.assertRaisesRegex(ValueError, "Prompt choice"):
++            n.analyze([], [], [dict(prompt(), selected="li_release_math")])
++        # Losing rates score 99% on the test set. The winner scores only 28%.
++        test = n.analyze([], val_rows(True), [prompt(26)])
++        self.assertTrue(test["predictions"]["N2-a"])
++        self.assertFalse(test["predictions"]["N2-b"])
++        sel = test["m2"]["settings"][0]["primary_L"]
++        self.assertEqual(sel["selected_rates"], dict.fromkeys(D, 1e-7))
++        self.assertEqual(sel["pooled_accuracy_pct"], 28)
++        self.assertIsNone(n.analyze([], val_rows(True)[:-1], [prompt()])["predictions"]["N2-b"])
++        with self.assertRaisesRegex(ValueError, "Untriggered"):
++            n.analyze([], val_rows()+[val_rows(True)[-1]], [prompt()])
++        pending = n.analyze([], val_rows(), [prompt(None)])["predictions"]
++        self.assertIsNone(pending["N2-a"])
++        self.assertIsNone(pending["N2-b"])
++
++    def test_sampling_intervals_and_pairing(self):
++        # Same raw test question sampled jointly across three draws.
++        rows = [r for r in sample_rows(p=46, r=47) if r["arm"] != "K8" and r["model"] == LI]
++        result = n.analyze(rows)
++        self.assertFalse(result["predictions"]["N3-a"])  # 3 pp but lower bound touches zero
++        self.assertFalse(result["predictions"]["N3-b"])
++        contrasts = result["m3"]["by_model"][LI]["contrasts"]
++        lr = contrasts["L_minus_R"]
++        self.assertEqual(lr["pooled"]["lower95_pp"], 0)
++        self.assertEqual(lr["pooled"]["draws_sha256"], lr["by_draw"][D[0]]["draws_sha256"])
++        self.assertEqual(result["bootstrap"]["replicates"], 10000)
++        self.assertEqual(result["bootstrap"]["seed"], 20261217)
++        with self.assertRaisesRegex(ValueError, "paired"):
++            bad = dict(rows[0]["m3"])
++            bad["another"] = bad.pop("q0")
++            n.analyze(rows[:-1]+[dict(rows[-1], m3=bad)])
++        for bad in [dict(rows[0], lr=1e-6), dict(rows[0], task="gsm8k"),
++                    dict(rows[0], arm="R", epoch=8), dict(rows[0], m3={0: 1})]:
++            with self.assertRaises(ValueError):
++                n.analyze([bad])
++
++    def test_missing_sampling_and_negative_three_inclusive(self):
++        with patch.object(n.c1, "REPLICATES", 1000):
++            rows = sample_rows(p=47)
++            result = n.analyze([r for r in rows if (r["model"], r["arm"], r["draw"]) != (LI, "R", D[-1])])
++        self.assertIsNone(result["predictions"]["N3-a"])
++        self.assertTrue(result["predictions"]["N3-b"])
++        self.assertEqual(len(result["m3"]["missing"]), 1)
++        lr = result["m3"]["by_model"][LI]["contrasts"]["L_minus_R"]
++        self.assertIsNone(lr["pooled"])
++        self.assertEqual(set(lr["by_draw"]), set(D[:2]))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_p012_a11_note1_eval.py b/tests/test_p012_a11_note1_eval.py
+new file mode 100644
+index 000000000..122937861
+--- /dev/null
++++ b/tests/test_p012_a11_note1_eval.py
+@@ -0,0 +1,133 @@
++import json
++from pathlib import Path
++import tempfile
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++from experiments.p012 import a11_note1_eval as note
++from experiments.p012.evaluation import prompt_text
++from experiments.p012.scoring import label_response
++
++MODEL = "qwen_instruct"
++VAL = dict(mode="m2_val", model=MODEL, task="gsm8k")
++TEST = dict(VAL, mode="m2_test", validation_correct={"c": 100, "b": 100, "a": 10})
++
++
++class Tokenizer:
++    def apply_chat_template(self, messages, tokenize, add_generation_prompt):
++        assert tokenize and add_generation_prompt
++        message, = messages
++        assert message["role"] == "user"
++        return list(message["content"].encode())
++
++
++class FakeEngine:
++    def __init__(self, **kw):
++        self.kw = kw
++
++    def get_tokenizer(self):
++        return Tokenizer()
++
++    def generate(self, prompts, params, use_tqdm):
++        outputs = []
++        for i, p in enumerate(prompts):
++            cfg = params[i] if isinstance(params, list) else params
++            if cfg.temperature == 0.7:
++                assert cfg.seed == 20261203 + i
++            else:
++                assert cfg.temperature == 0 and cfg.seed == 17
++            assert cfg.max_tokens == 4096 and cfg.n == 1
++            completion = SimpleNamespace(index=0, text=r"\boxed{9} then \boxed{2}",
++                                         finish_reason="stop", token_ids=[3, 2], stop_reason=2)
++            outputs.append(SimpleNamespace(**p, outputs=[completion]))
++        return outputs
++
++
++class NoteOneTests(unittest.TestCase):
++    def test_prompt_bytes_no_double_wrapping(self):
++        cfg = SimpleNamespace(protocol="omi2", apply_chat_template=True, template_family="qwen")
++        problem = r"{problem} x^{2} + \frac{1}{2}"
++        for key, reference in (("a", prompt_text(problem, "omi2")),
++                               ("b", prompt_text(problem, "li_release_math")),
++                               ("c", problem + "\n" + r"Please reason step by step, and put your final answer within \boxed{}.")):
++            self.assertEqual(bytes(note.render(key, dict(problem=problem), Tokenizer(), cfg)), reference.encode())
++        self.assertEqual(note.PROMPTS["c"].count("\\"), 1)
++
++    def test_first_max_validation_only(self):
++        self.assertEqual(note.stages(VAL), {"b": "b", "c": "c"})
++        self.assertEqual(note.stages(TEST), {"test": "b"})
++        self.assertEqual(note.select(dict(c=500, b=500, a=500)), "a")
++        self.assertEqual(note.select(dict(c=20, a=15, b=10)), "c")
++        for bad in [dict(a=5, b=1, c=501), dict(a=5, b=1, c=True), dict(a=5, c=0), dict(a=1, b=2, c=3, d=4)]:
++            with self.assertRaises(ValueError):
++                note.select(bad)
++        for req in [dict(VAL, prompt="b"), dict(TEST, test_accuracy=0), dict(VAL, model="llama_base")]:
++            with self.assertRaises(ValueError):
++                note.stages(req)
++
++    def test_24_final_math_only(self):
++        all_requests = [note.m3_request(m, d, a) for m in note.train.FAMILIES for d in note.train.DRAWS
++                        for a in note.train.SHAPES]
++        self.assertEqual(len({note.train.run_id(*note.selection(r)) for r in all_requests}), 24)
++        for r in all_requests:
++            self.assertEqual(note.stages(r), {"sampled": "a"})
++            for changes in [dict(task="gsm8k"), dict(arm="K4"), dict(epoch=8), dict(lr=1e-6),
++                            dict(epoch=2 if r["arm"] == "R" else 16), dict(draw=20261206), dict(attempt=True)]:
++                with self.assertRaises(ValueError):
++                    note.stages({**r, **changes})
++
++    def test_frozen_seed_series(self):
++        seeds = [note.v1.sample_seed(i, 1, 0) for i in range(5000)]
++        self.assertEqual(seeds, list(range(20261203, 20266203)))
++        self.assertEqual(note.digest(json.dumps(seeds).encode()),
++                         "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97")
++
++    def test_omi2_scoring_with_li_prompt(self):
++        self.assertTrue(label_response(r"\boxed{4} then \boxed{2}", "2", "omi2", "math")["correct"])
++        self.assertTrue(label_response(r"\boxed{12\%}", "12", "omi2", "gsm8k")["correct"])
++        self.assertFalse(label_response("Final Answer: 2", "2", "omi2", "math")["correct"])
++
++    def test_raw_seed_drift_rejected(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp) / "raw.jsonl"
++            path.write_text(json.dumps(dict(id="q", draw=0, question_position=0, sampling_seed=17)))
++            with self.assertRaisesRegex(ValueError, "sampling seed"):
++                note.check_raw(path, [{"id": "q"}], True)
++
++    def test_generate_score_contract(self):
++        for req in (VAL, TEST, note.m3_request(MODEL, 20261203, "R")):
++            with self.subTest(req), tempfile.TemporaryDirectory() as tmp:
++                out = Path(tmp)
++                endpoint = note.train.read(note.c1.REVIEW / "ENDPOINTS.json")[req["model"]+"_"+req["task"]]
++                cfg = note.EvalConfig(**endpoint["greedy_config"])
++                rows = [dict(id=str(i), gold=str(i+2), problem="sample") for i in range(2)]
++                blob = b"".join((json.dumps(r)+"\n").encode() for r in rows)
++                if req["mode"] == "m3":
++                    run = note.train.run_id(*note.selection(req))
++                    path = out / "training" / run / "CHECKPOINT_FILES.json"
++                    path.parent.mkdir(parents=True)
++                    path.write_text("[]")
++                    cfg = note.replace(cfg, temperature=0.7)
++                    effective = note.replace(cfg, model="checkpoint:"+run, training_run_id=run,
++                                             checkpoint_manifest_sha256=note.sha256_file(path))
++                else:
++                    effective = cfg
++                vllm = SimpleNamespace(LLM=FakeEngine, SamplingParams=SimpleNamespace)
++                transformers = SimpleNamespace(GenerationConfig=SimpleNamespace(
++                    from_pretrained=lambda weights: SimpleNamespace(eos_token_id=2)))
++                with (patch.dict("sys.modules", vllm=vllm, transformers=transformers),
++                      patch.dict("os.environ", P012_CODE_COMMIT="a"*40),
++                      patch.object(note, "inputs", return_value=(cfg, blob, rows)),
++                      patch.object(note, "weights_for", return_value=(effective, "unused", {})),
++                      patch.object(note, "verify_versions", return_value={}),
++                      patch.object(note, "termination_tokens", return_value={"stop_token_ids": [2]})):
++                    note.evaluate(req, out, out)
++                    result = note.score(req, out, out)
++                self.assertEqual(result, note.train.read(out / "row.json"))
++                if req["mode"] == "m2_val":
++                    self.assertEqual(result, dict(req, b=1, c=1))
++                elif req["mode"] == "m2_test":
++                    self.assertEqual(result, dict(req, selected="b", greedy={"0": 1, "1": 0}))
++                else:
++                    self.assertEqual(result, dict(req, sampled={"0": 1, "1": 0}))
+diff --git a/tests/test_p012_a11_note1_evidence.py b/tests/test_p012_a11_note1_evidence.py
+new file mode 100644
+index 000000000..b427abb3a
+--- /dev/null
++++ b/tests/test_p012_a11_note1_evidence.py
+@@ -0,0 +1,88 @@
++"""Note 1 binds measurements to the original C1 archive before a retirement."""
++from io import BytesIO
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++from zipfile import ZipFile
++
++from operations.p012 import a11_note1_evidence as n
++from operations.p012 import a11_note1_verify as verify
++from operations.p012 import a11_note1_queue as queue
++from test_p012_a11_note1_verify import fixture
++
++
++class Evidence(unittest.TestCase):
++    def setUp(self):
++        tmp=tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root=Path(tmp.name)
++        self.name=n.tr.run_id("qwen_instruct","gsm8k",20261204,"L",1e-6)
++        self.note=self.root/"note1"
++        for leaf in ("ready","archive","acks","jobs"):
++            (self.note/leaf).mkdir(parents=True)
++        (self.note/"B3.head").write_text("c"*40)
++        self.job=self.note/"jobs"/self.name
++        (self.job/"m1").mkdir(parents=True)
++        ref=self.root/"ref"
++        ref.mkdir()
++        files,pin = fixture(ref,"qwen","gsm8k",(20261204,))
++        for path,body in files.items():
++            (self.job/path).write_bytes(body)
++        (ref/"BEFORE_NOTE.json").write_bytes(n.encode(dict(pre_note_endpoints={})))
++        for ctx in (patch.dict(verify.CHECK_SHA,qwen=pin),patch.object(n,"REVIEW",ref)):
++            ctx.start()
++            self.addCleanup(ctx.stop)
++        self.req=dict(model="qwen_instruct",task="gsm8k",draw=20261204,lr=1e-6,arm="L",epoch=2,attempt=1)
++        self.c1=dict(name=self.name,run=self.name,code_commit=n.SCIENCE)
++        self.weights={"model.safetensors":"a"*64}
++        self.write("evaluations/"+self.name+"/REQUEST.json",self.req)
++        self.write("completed/"+self.name+".json",self.c1)
++        self.write("training/"+self.name+"/CHECKPOINT_FILES.json",
++                   [dict(path="model.safetensors",sha256="a"*64)])
++
++    def write(self,leaf,value):
++        path=self.root/leaf
++        path.parent.mkdir(parents=True,exist_ok=True)
++        path.write_bytes(n.encode(value))
++
++    def pack(self):
++        n.pack(self.root,self.name,self.weights)
++        sig=n.tr.read(self.note/"ready"/(self.name+".json"))
++        data=(self.note/"archive"/(self.name+".zip")).read_bytes()
++        n.ev.check_zip(data,sig)
++        with ZipFile(BytesIO(data)) as z:
++            return sig,{k:z.read(k) for k in z.namelist()}
++
++    def test_success_and_required_ack(self):
++        sig,files=self.pack()
++        doc=n.verify_packet(files,sig,self.c1)
++        self.assertEqual(doc["rows"][0]["m1"]["held"]["correct"],5000)
++        with self.assertRaises(FileNotFoundError):
++            n.verify_ack(self.root,self.name,self.c1)
++        args=self.root,self.name,"d"*40,sig["zip_sha256"],sig["row_sha256"]
++        ack=n.acknowledge(*args)
++        self.assertEqual(ack,n.verify_ack(self.root,self.name,self.c1))
++        self.assertEqual(n.acknowledge(*args),ack)
++        with self.assertRaises(ValueError):
++            n.verify_ack(self.root,self.name,dict(self.c1,unverified=1))
++
++    def test_no_weight_or_native_substitution(self):
++        with self.assertRaises(ValueError):
++            n.pack(self.root,self.name,{"model.safetensors":"b"*64})
++        sig,files=self.pack()
++        (self.job/"m1/gsm8k_held.jsonl").write_bytes(b"changed")
++        with self.assertRaises(ValueError):
++            n.acknowledge(self.root,self.name,"d"*40,sig["zip_sha256"],sig["row_sha256"])
++        self.assertFalse(list((self.note/"acks").iterdir()))
++
++    def test_final_math_only_and_baseline(self):
++        for req in (self.req,dict(task="math",model="llama_instruct",epoch=0)):
++            self.assertFalse(n.is_m3(req))
++        cases=[dict(task=t,arm=a,epoch=e,lr=r) for t in n.tr.RATES for a in n.tr.SHAPES
++               for e in ((2,4,8,16) if a=="R" else (2,)) for r in n.tr.RATES[t]]
++        selected=[x for x in cases if n.is_m3(x)]
++        self.assertEqual(len(selected)*2*3,24)
++        self.assertEqual({x["epoch"] for x in selected if x["arm"]=="R"},{16})
++        self.assertEqual(len(queue.data_files("math",n.tr.DRAWS)),4)
+diff --git a/tests/test_p012_a11_note1_m1.py b/tests/test_p012_a11_note1_m1.py
+new file mode 100644
+index 000000000..0dc5854ef
+--- /dev/null
++++ b/tests/test_p012_a11_note1_m1.py
+@@ -0,0 +1,158 @@
++"""Offline M1 tests with synthetic token IDs, no checkpoint or training data."""
++from hashlib import sha256
++import importlib.util
++import json
++import math
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++from experiments.p012 import a11_note1_m1 as m1
++
++
++class Tokenizer:
++    pad_token_id = 6
++
++    def apply_chat_template(self, messages, chat_template, tokenize, add_generation_prompt):
++        assert len(messages) == 1 and messages[0]["role"] == "user"
++        assert chat_template and tokenize and add_generation_prompt
++        return [1, 2, 3]
++
++    def encode(self, text, add_special_tokens):
++        assert not add_special_tokens
++        end = "<|im_end|>\n" if text.endswith("\n") else "<|eot_id|>"
++        assert text.endswith(end)
++        return [4] * len(text[:-len(end)]) + ([5, 6] if end.endswith("\n") else [5])
++
++
++class Native:
++    def __init__(self, family="qwen", corrupt=None):
++        self.family, self.corrupt = family, corrupt
++
++    def preprocess_dataset(self, examples):
++        assert examples["_prompt"][0][0]["content"] == "private problem"
++        answer = examples["_response"][0][0]
++        assert answer["role"] == "assistant"
++        target = [4] * len(answer["content"]) + [5] + ([6] if self.family == "qwen" else [])
++        result = dict(input_ids=[[1, 2, 3] + target], labels=[[-100] * 3 + target],
++                      attention_mask=[[1] * (3 + len(target))])
++        if self.corrupt:
++            result[self.corrupt][0][-1] = 0
++        return result
++
++
++def raw(text="xy", **kwargs):
++    return json.dumps(dict(problem="private problem", solution=text, **kwargs)).encode() + b"\n"
++
++
++def example(index, text):
++    return m1.encode(raw(text), index, "qwen", Tokenizer(), Native(), "template")
++
++
++class MaskTest(unittest.TestCase):
++    def test_both_terminators_and_hashes(self):
++        for family, end in (("qwen", [5, 6]), ("llama3", [5])):
++            line = raw(training_tokens={family: 5 + len(end)})
++            e = m1.encode(line, 0, family, Tokenizer(), Native(family), "template")
++            self.assertEqual(e.labels, [-100] * 3 + [4, 4] + end)
++            self.assertEqual(e.record["target_tokens"], 2 + len(end))
++            self.assertEqual(e.record["row_sha256"], sha256(line).hexdigest())
++
++    def test_native_disagreement_is_fatal(self):
++        for field in ("input_ids", "labels", "attention_mask"):
++            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "LLaMA-Factory"):
++                m1.encode(raw(), 0, "qwen", Tokenizer(), Native(corrupt=field), "template")
++
++    def test_no_truncation_or_changed_lengths(self):
++        with self.assertRaisesRegex(ValueError, "truncate"):
++            example(0, "x" * 4092)
++        self.assertEqual(len(example(0, "x" * 4091).ids), 4096)
++        with self.assertRaisesRegex(ValueError, "length"):
++            m1.encode(raw(training_tokens={"qwen": 6}), 0, "qwen", Tokenizer(), Native(), "template")
++
++    def test_safe_names(self):
++        for invalid in (["x=x"], ["../x=/test"], ["x=/a", "x=/b"], ["=test"]):
++            with self.assertRaises(ValueError):
++                m1.data_paths(invalid)
++
++    def test_batch_budget(self):
++        examples = [example(i, "x" * n) for i, n in enumerate((3, 1, 4, 2, 3))]
++        self.assertEqual([[e.record["index"] for e in b] for b in m1.batches(examples, 3, 16)],
++                         [[1, 3], [0, 4], [2]])
++        with self.assertRaisesRegex(ValueError, "budget"):
++            list(m1.batches(examples, 3, 8))
++
++    def test_check_no_weights_or_sensitive_fields(self):
++        with TemporaryDirectory() as temp:
++            root = Path(temp)
++            (root / "config.json").write_text('{"model_type":"qwen2"}')
++            (root / "tokenizer.json").write_text("private vocabulary")
++            (root / "data.jsonl").write_bytes(raw("private solution"))
++            args = SimpleNamespace(mode="check", data=[f"{n}={root}/data.jsonl" for n in ("train", "held")],
++                                   family="qwen", model=root, tokenizer=None, out=root / "output",
++                                   batch_size=32, max_batch_tokens=16384, chunk_tokens=1024)
++            origin = json.dumps({"vcs_info": {"commit_id": m1.LI_COMMIT}})
++            with patch.object(m1, "verify_versions", return_value={}), \
++                    patch.object(m1.metadata, "distribution") as dist, \
++                    patch.object(m1, "encoder", return_value=(Tokenizer(), Native())), \
++                    patch.object(m1, "load_model") as weights:
++                dist.return_value.read_text.return_value = origin
++                groups = m1.run(args)["groups"]
++                weights.assert_not_called()
++                with self.assertRaises(FileExistsError):
++                    m1.run(args)
++            self.assertEqual(groups["held"], groups["train"])
++            self.assertEqual(groups["held"]["mask_sha256"], groups["held"]["output_sha256"])
++            for file in args.out.iterdir():
++                text = file.read_text()
++                self.assertNotIn(temp, text)
++                self.assertNotIn("private", text)
++                self.assertNotIn('"input_ids"', text)
++                self.assertNotIn('"labels"', text)
++
++    def test_token_pooling_and_check_equality(self):
++        examples = [example(0, "x"), example(1, "xxxx")]
++        metrics = [dict(correct=3, loss_sum=1.0), dict(correct=0, loss_sum=17.0)]
++        with TemporaryDirectory() as temp:
++            check = m1.write_group(Path(temp) / "check", "abc", examples, None)
++            measured = m1.write_group(Path(temp) / "rows", "abc", examples, metrics)
++            self.assertEqual(measured["mask_sha256"], check["output_sha256"])
++            self.assertEqual(measured["accuracy"], 1 / 3)
++            self.assertEqual(measured["mean_loss"], 2)
++
++    @unittest.skipUnless(importlib.util.find_spec("torch"), "Requires CPU torch")
++    def test_causal_shift_right_padding_and_chunking(self):
++        import torch
++        from torch.nn.functional import cross_entropy
++
++        # Each hidden state predicts the successor of the token at that position.
++        # A prompt has three tokens. Padding shares ID 6 with the real final target.
++        calls = []
++
++        def decoder(input_ids, attention_mask, use_cache, return_dict):
++            self.assertFalse(use_cache)
++            self.assertTrue(return_dict)
++            self.assertFalse(torch.is_grad_enabled())
++            self.assertEqual(attention_mask.sum(1).tolist(), [6, 7, 9])
++            return SimpleNamespace(last_hidden_state=input_ids.unsqueeze(-1))
++
++        def project(hidden):
++            calls.append(hidden.shape[0])
++            return torch.nn.functional.one_hot((hidden.squeeze(-1) + 1) % 8, 8).float()
++
++        model = SimpleNamespace(base_model=decoder, get_output_embeddings=lambda: project)
++        examples = [example(i, text) for i, text in enumerate(("xxxx", "x", "xx"))]
++        rows = m1.forward(model, examples, 6, 3, 27, 2, device="cpu")
++        self.assertEqual(calls, [2] * 6 + [1])
++        for ex, r in zip(examples, rows):
++            labels = torch.tensor(ex.labels[1:])
++            logits = project(torch.tensor(ex.ids[:-1]).unsqueeze(-1))
++            ref = cross_entropy(logits, labels, ignore_index=-100, reduction="none")
++            self.assertEqual(r["correct"], 3)
++            self.assertAlmostEqual(r["loss_sum"], math.fsum(ref.tolist()), places=6)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_p012_a11_note1_rebuild.py b/tests/test_p012_a11_note1_rebuild.py
+new file mode 100644
+index 000000000..fd35a374b
+--- /dev/null
++++ b/tests/test_p012_a11_note1_rebuild.py
+@@ -0,0 +1,181 @@
++"""Offline replay invariants. Only tiny mock shards in temporary directories."""
++from copy import deepcopy
++from hashlib import sha256
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++from zipfile import ZipFile
++
++from operations.p012 import a11_note1_rebuild as r
++
++ROOT = r.tr.REPORT/"amendment11_addendum9_results_v1"
++
++
++def digest(raw):
++    return sha256(raw).hexdigest()
++
++
++def trajectory(n=3):
++    history = [dict(step=i, epoch=i/64, grad_norm=0.1, learning_rate=1e-6, loss=.5/i) for i in range(1, n+1)]
++    return dict(global_step=n, max_steps=n, log_history=history+[{"train_runtime": 3, "step": n}])
++
++
++class TestFrozenScope(unittest.TestCase):
++    def test_closed_identity_and_all_public_bindings(self):
++        sources = r.sources()
++        endpoints = [name for source in sources for name in r.endpoints(source)]
++        self.assertEqual((len(sources), len(set(endpoints))), (8, 14))
++        self.assertEqual([len(r.endpoints(s)) for s in sources].count(4), 2)
++        self.assertEqual(r.WORKER_SHA, r.sha256_file(Path(r.tr.__file__)))
++        for source in sources:
++            b = r.tr.read(ROOT/"bindings"/(source+".json"))
++            self.assertEqual((b["training_manifest_sha256"], b["members_sha256"]["training/checkpoint/trainer_state.json"]),
++                             r.PINS[source])
++            with ZipFile(ROOT/"evidence"/(source+".zip")) as z:
++                m = json.loads(z.read("training/MANIFEST.json"))
++                self.assertEqual(m["native_manifest_sha256"], r.PINS[source][0])
++                state = z.read("training/checkpoint/trainer_state.json")
++                self.assertEqual(digest(state), r.PINS[source][1])
++                self.assertEqual(len(r.trace(json.loads(state), m["dose"]["expected_updates"])),
++                                 m["dose"]["expected_updates"])
++                if source == r.tr.run_id(*r.tr.FIRST):
++                    self.assertEqual(json.loads(z.read("training/CONTROL_PASS.json"))["reference_state_sha256"],
++                                     r.CONTROL_SHA)
++        for name, ref in r.prior().items():
++            file = ROOT/"retirements"/(name+".json")
++            self.assertEqual(r.sha256_file(file), ref["receipt_sha256"])
++            actual = {s["path"]: s["sha256"] for s in r.tr.read(file)["shards"]}
++            self.assertEqual(actual, ref["original_shards"])
++        for bad in (sources[0]+"_step128", sources[0]+"_control", "../"+sources[0],
++                    sources[0].replace("20261203", "20261204")):
++            with self.assertRaisesRegex(ValueError, "outside"):
++                r.rebuild(bad)
++
++    def test_trajectory_every_step_and_field(self):
++        expected = trajectory()
++        observed = deepcopy(expected)
++        observed["log_history"][-1]["train_runtime"] = 100
++        self.assertTrue(r.compare_trace(expected, observed, 3)["matched"])
++        for field in ("loss", "learning_rate", "epoch", "grad_norm"):
++            observed = deepcopy(expected)
++            observed["log_history"][1][field] += 1e-7
++            diff = r.compare_trace(expected, observed, 3)
++            self.assertFalse(diff["matched"])
++            self.assertEqual(diff["first_difference"], 2)
++        for bad in (dict(expected, max_steps=2), dict(expected, global_step=1),
++                    dict(expected, log_history=expected["log_history"][1:])):
++            with self.assertRaises(ValueError):
++                r.compare_trace(expected, bad, 3)
++        observed["log_history"][0]["loss"] = float("nan")
++        with self.assertRaises(ValueError):
++            r.compare_trace(expected, observed, 3)
++
++
++class TestIsolatedReplay(unittest.TestCase):
++    def setUp(self):
++        tmp = TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.training = Path(tmp.name)/"training"
++        self.replay = self.training/"note1_replay"
++        roots = patch.multiple(r, TRAIN=self.training, REPLAY=self.replay)
++        roots.start()
++        self.addCleanup(roots.stop)
++        self.source = next(s for s in r.sources() if r.SELECT[s][3:] == ("R", 3e-6))
++        self.names = r.endpoints(self.source)
++        self.src = self.training/self.source
++        self.work = self.replay/self.source
++        (self.src/"inputs").mkdir(parents=True)
++        (self.src/"inputs/examples.jsonl").write_bytes(b"frozen")
++        (self.src/"inputs/dataset_info.json").write_bytes(b"{}")
++        self.man = dict(control_run=None, control_only=False, code_commit=r.B2, dataset={"sha256": digest(b"frozen")},
++                        dose={"expected_updates": 3}, effective_config=dict(dataset_dir="inputs", output_dir="checkpoint",
++                        seed=17, learning_rate=3e-6))
++        self.state = trajectory()
++        self.blobs = {name: {f"model-{i}.safetensors": f"{name} shard {i}".encode() for i in range(2)}
++                      for name in self.names}
++        self.refs = {name: dict(commit="1"*40, receipt_sha256="a"*64,
++                          original_shards={k: digest(v) for k, v in blobs.items()}) for name, blobs in self.blobs.items()}
++        for p in [patch.object(r, "prior", return_value=self.refs),
++                  patch.object(r, "original", return_value=(self.man, self.state)),
++                  patch.object(r.gate, "admit"), patch.object(r.gate, "environment", return_value={})]:
++            p.start()
++            self.addCleanup(p.stop)
++
++    def simulate(self, cmd, *, env, check):
++        self.assertEqual(env["P012_CODE_COMMIT"], r.B2)
++        self.assertTrue(check)
++        self.assertEqual(cmd[-2:], ["_launch", self.source])
++        for name, blobs in self.blobs.items():
++            folder = self.replay/name/"checkpoint"
++            folder.mkdir(parents=True)
++            for filename, data in blobs.items():
++                (folder/filename).write_bytes(data)
++        r.tr.save(self.work/"checkpoint/trainer_state.json", self.state)
++        for root in (self.src, self.work):
++            r.tr.save(root/"SMOKE.json", {"observed": 0.5, "passed": None})
++        r.tr.save(self.work/"TIMING.json", dict(success=True, code_commit=r.B2, device_index=0,
++                                                wall_seconds=10, peak_gpu_memory_MiB_sampled=100))
++
++    def test_one_replay_then_read_only_and_partial_retirement(self):
++        prior = deepcopy(self.man)
++        with patch.object(r.subprocess, "run", side_effect=self.simulate) as run:
++            paths = r.rebuild(self.source)
++            r.gate.admit.assert_called_once_with(32)
++            self.assertEqual(set(paths), set(self.names))
++            saved = r.tr.read(self.work/"MANIFEST.json")
++            self.assertEqual(self.man, prior)
++            self.assertEqual(saved, r.replay_manifest(self.man, self.work))
++            self.assertEqual(self.man["effective_config"]["output_dir"], "checkpoint")
++            self.assertEqual((self.src/"inputs/examples.jsonl").read_bytes(), b"frozen")
++            self.assertNotIn(str(self.training), r.receipt_path(self.source).read_text())
++            self.assertEqual(paths, r.rebuild(self.source))
++            retired = self.names[1]
++            paths[retired].rename(paths[retired].with_name("retired"))
++            self.assertEqual(set(r.rebuild(self.source)), set(self.names)-{retired})
++            (paths[self.names[0]]/"model-0.safetensors").write_bytes(b"mismatch")
++            with self.assertRaisesRegex(ValueError, "Partial or changed"):
++                r.remaining(self.source)
++            run.assert_called_once()
++
++    def test_mismatch_does_not_repeat(self):
++        self.blobs[self.names[-1]]["model-0.safetensors"] = b"drift"
++        with patch.object(r.subprocess, "run", side_effect=self.simulate) as run:
++            with self.assertRaisesRegex(ValueError, "digest mismatch"):
++                r.rebuild(self.source)
++            self.assertFalse(r.receipt_path(self.source).exists())
++            receipt = r.tr.read(self.work/"REBUILD_FAILED.json")
++            self.assertFalse(receipt["pass"])
++            self.assertFalse(receipt["endpoints"][self.names[-1]]["matched"])
++            with self.assertRaisesRegex(ValueError, "failed verification"):
++                r.rebuild(self.source)
++            run.assert_called_once()
++
++    def test_never_overlap_or_overwrite(self):
++        stale = self.replay/"previous"/"checkpoint"
++        stale.mkdir(parents=True)
++        (stale/"model.safetensors").write_bytes(b"pending")
++        with patch.object(r.subprocess, "run") as run:
++            with self.assertRaisesRegex(RuntimeError, "storage"):
++                r.rebuild(self.source)
++            self.assertEqual((stale/"model.safetensors").read_bytes(), b"pending")
++            self.work.mkdir()
++            with self.assertRaises(ValueError):
++                r.rebuild(self.source)
++            run.assert_not_called()
++
++    def test_mirrored_reference_never_changes_source(self):
++        self.replay.mkdir(parents=True)
++        control = self.source+"_control"
++        reference = self.training/control/"trainer_state.json"
++        reference.parent.mkdir()
++        reference.write_bytes(b"control")
++        with patch.object(r, "CONTROL_SHA", digest(b"control")):
++            r.prepare(self.source, dict(self.man, control_run=control))
++            self.assertEqual((self.replay/control/"trainer_state.json").read_bytes(), reference.read_bytes())
++            self.assertEqual(reference.read_bytes(), b"control")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_p012_a11_note1_verify.py b/tests/test_p012_a11_note1_verify.py
+new file mode 100644
+index 000000000..dbb18130a
+--- /dev/null
++++ b/tests/test_p012_a11_note1_verify.py
+@@ -0,0 +1,161 @@
++"""M1 packet replay using public reference manifests and synthetic records."""
++from hashlib import sha256
++import json
++import math
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++
++from operations.p012 import a11_note1_verify as audit
++
++REFERENCE = Path("reports/p012_20261111/amendment11_addendum9_review_b_v3")
++
++
++def encode(value):
++    return (json.dumps(value, indent=2) + "\n").encode()
++
++
++def row(value):
++    return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
++
++
++def sha(data):
++    return sha256(data).hexdigest()
++
++
++def fixture(reference, family, task, draws):
++    """Use fabricated mask hashes in a temporary preflight, no private inputs."""
++    spec = (REFERENCE / f"MASK_{family}_MANIFEST.json").read_bytes()
++    ref = json.loads((REFERENCE / f"MASK_{family}_SUMMARY.json").read_bytes())
++    (reference / f"MASK_{family}_MANIFEST.json").write_bytes(spec)
++    names = [f"{task}_{d}" for d in draws] + [task + "_held"]
++    manifest = dict(json.loads(spec), mode="forward", groups=names)
++    if len(draws) == 1:
++        manifest["config_sha256"] = audit.TRAINED_CONFIG_SHA[family]
++    packet = {"m1/MANIFEST.json": encode(manifest)}
++    groups = {}
++    for name in names:
++        n = ref["groups"][name]["rows"]
++        base = [dict(index=i, row_sha256=sha(f"{name}-{i}".encode()), input_ids_sha256="a"*64,
++                     labels_sha256="b"*64, prompt_tokens=8, target_tokens=16) for i in range(n)]
++        mask = sha(b"".join(map(row, base)))
++        checked = dict(ref["groups"][name], output_sha256=mask, mask_sha256=mask,
++                       prompt_tokens=n*8, target_tokens=n*16)
++        ref["groups"][name] = checked
++        measured = [dict(r, correct=10, loss_sum=13.12) for r in base]
++        blob = b"".join(map(row, measured))
++        packet[f"m1/{name}.jsonl"] = blob
++        total = math.fsum(r["loss_sum"] for r in measured)
++        groups[name] = dict(checked, output_sha256=sha(blob), correct=n*10, loss_sum=total,
++                            mean_loss=total/(n*16), accuracy=10/16)
++    packet["m1/SUMMARY.json"] = encode(dict(mode="forward", family=family, groups=groups,
++        manifest_sha256=sha(packet["m1/MANIFEST.json"]), check_seconds=1.1, load_seconds=1.2,
++        wall_seconds=3.4, peak_allocated_bytes=5120))
++    (reference / f"MASK_{family}_SUMMARY.json").write_bytes(encode(ref))
++    return packet, sha(encode(ref))
++
++
++class Verify(unittest.TestCase):
++    def setUp(self):
++        tmp = TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root = Path(tmp.name)
++        self.folder = self.root / "forward"
++        self.folder.mkdir()
++        self.args = self.root, "qwen", "gsm8k", (20261204,)
++        self.files, pin = fixture(*self.args)
++        self.original = audit.CHECK_SHA.copy()
++        replace = patch.dict(audit.CHECK_SHA, qwen=pin)
++        replace.start()
++        self.addCleanup(replace.stop)
++
++    def test_public_reference(self):
++        with patch.dict(audit.CHECK_SHA, self.original):
++            for family in self.original:
++                _, groups = audit.preflight(REFERENCE, family)
++                self.assertEqual(len(groups), 8)
++
++    def test_collect_and_replay(self):
++        for name, data in self.files.items():
++            (self.folder / Path(name).name).write_bytes(data)
++        packet = {"row.json": b"{}"}
++        totals = audit.verify_m1(self.folder, *self.args, packet)
++        self.assertEqual(packet, dict(self.files, **{"row.json": b"{}"}))
++        self.assertEqual(totals, audit.verify_m1_files(packet, *self.args))
++        self.assertEqual(totals[20261204]["train"], dict(target_tokens=8192, correct=5120, loss_sum=13.12*512))
++        self.assertEqual(totals[20261204]["held"]["correct"], 5000)
++
++    def test_baseline(self):
++        args = self.root, "llama3", "math", audit.DRAWS
++        files, pin = fixture(*args)
++        with patch.dict(audit.CHECK_SHA, llama3=pin):
++            totals = audit.verify_m1_files(files, *args)
++            self.assertEqual(tuple(totals), audit.DRAWS)
++            self.assertEqual(totals[20261205]["held"], totals[20261203]["held"])
++            with self.assertRaises(ValueError):
++                audit.verify_m1_files(files, *args[:-1], (20261203,))
++
++    def test_no_partial_publication(self):
++        for name, data in self.files.items():
++            (self.folder / Path(name).name).write_bytes(data)
++        unsafe = self.folder / "private.log"
++        unsafe.write_text("private")
++        packet = {"row.json": b"{}"}
++        with self.assertRaises(ValueError):
++            audit.verify_m1(self.folder, *self.args, packet)
++        unsafe.unlink()
++        (self.folder / "gsm8k_held.jsonl").write_bytes(b"")
++        with self.assertRaises(ValueError):
++            audit.verify_m1(self.folder, *self.args, packet)
++        self.assertEqual(packet, {"row.json": b"{}"})
++
++    def test_manifest_and_reference(self):
++        key = "m1/MANIFEST.json"
++        for change in (dict(versions={}), dict(config_sha256="f"*64), dict(host="/root/host"),
++                       dict(tokenizer_sha256={}), dict(batch_size=True), dict(mode="check")):
++            packet = self.files.copy()
++            packet[key] = encode(dict(json.loads(packet[key]), **change))
++            packet["m1/SUMMARY.json"] = encode(dict(json.loads(packet["m1/SUMMARY.json"]),
++                                                   manifest_sha256=sha(packet[key])))
++            with self.subTest(change=change), self.assertRaises(ValueError):
++                audit.verify_m1_files(packet, *self.args)
++        (self.root / "MASK_qwen_SUMMARY.json").write_bytes(b"{}")
++        with self.assertRaisesRegex(ValueError, "preflight"):
++            audit.verify_m1_files(self.files, *self.args)
++
++    def test_rehashed_rows(self):
++        key = "m1/gsm8k_held.jsonl"
++        old, rest = self.files[key].split(b"\n", 1)
++        for change in (dict(labels_sha256="e"*64), dict(input_ids_sha256="e"*64),
++                       dict(prompt_tokens=9), dict(index=1), dict(row_sha256="d"*64),
++                       dict(correct=17), dict(correct=False), dict(loss_sum=-1.0),
++                       dict(problem="private"), dict(loss_sum=0.0), dict(correct=9)):
++            packet = self.files.copy()
++            packet[key] = row(dict(json.loads(old), **change)) + rest
++            summary = json.loads(packet["m1/SUMMARY.json"])
++            summary["groups"]["gsm8k_held"]["output_sha256"] = sha(packet[key])
++            packet["m1/SUMMARY.json"] = encode(summary)
++            with self.subTest(change=change), self.assertRaises(ValueError):
++                audit.verify_m1_files(packet, *self.args)
++
++    def test_summary_and_privacy(self):
++        key = "m1/SUMMARY.json"
++        for change in (dict(mask_sha256="f"*64), dict(input_sha256="d"*64), dict(accuracy=1),
++                       dict(correct=0), dict(mean_loss=1), dict(loss_sum=1), dict(private="text")):
++            packet = self.files.copy()
++            summary = json.loads(packet[key])
++            summary["groups"]["gsm8k_held"].update(change)
++            packet[key] = encode(summary)
++            with self.subTest(change=change), self.assertRaises(ValueError):
++                audit.verify_m1_files(packet, *self.args)
++        packet = self.files.copy()
++        packet[key] = packet[key].replace(b'{', b'{"mode":"hidden text",', 1)
++        with self.assertRaises(ValueError):
++            audit.verify_m1_files(packet, *self.args)
++        with self.assertRaises(ValueError):
++            audit.verify_m1_files({**self.files, "m1/private.log": b"secret"}, *self.args)
++
++
++if __name__ == "__main__":
++    unittest.main()

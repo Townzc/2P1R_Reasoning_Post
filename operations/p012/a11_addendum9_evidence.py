@@ -379,6 +379,9 @@ def retire(root, name, commit, zip_sha256, row_sha256):
             prior = json.loads(blob(receipt))
             require(all(prior[k] == v for k, v in ack.items()), "Different ACK already recorded")
             return prior
+        if root == train.ROOT or (root/"note1"/"REQUIRED").exists():
+            from operations.p012.a11_note1_evidence import verify_ack
+            ack["note1"] = verify_ack(root, name, signal)
         _, current = members(root, name, run)
         require(current == {k: v for k, v in signal.items() if k not in ("zip_sha256", "zip_bytes")},
                 "Host no longer matches the completion signal")

@@ -13,7 +13,7 @@ from experiments.p012 import a11_addendum9 as tr
 from experiments.p012.local_b0 import launch
 from experiments.p012.evaluation import execution_commit, sha256_file
 from operations.p012 import a11_addendum9_gate as gate
-from operations.p012 import a11_addendum9_evidence as ev
+from operations.p012 import a11_addendum9_evidence as ev, a11_note1_queue as note
 from operations.p012.a11_addendum9_analysis import outer_rate
 
 ROOT = tr.ROOT
@@ -63,7 +63,9 @@ def forecast(seconds):
     estimate = ratio * (3*(3.2 + 2.3 + 4.7 + 4.1) + 5)
     return dict(first_group_gpu_seconds=seconds, fits=12, snapshots=21, reference_hours=3.2,
                 expected_expansion_hours_before_scaling=5, multiplier=ratio,
-                projected_gpu_hours=estimate, limit=60, stop=estimate > 60)
+                projected_gpu_hours=estimate, prior_advisory_hours=60, above_prior_threshold=estimate > 60,
+                scope="C1 original work including expected extensions, excluding Note 1 and reconstruction",
+                limit=None, stop=False)
 
 
 def retryable(directory, logfile):
@@ -164,6 +166,8 @@ def evaluate(req, run=None, retry_used=False):
             announce("evidence_ready", endpoint=name)
         if tr.read(signal)["row_sha256"] != sha256_file(path):
             raise RuntimeError("Score changed after evidence capture")
+        if (ROOT/"note1/REQUIRED").exists():
+            note.measure(name, announce)
         return tr.read(path), timing["wall_seconds"], attempt == 2
 
 
@@ -182,6 +186,8 @@ def fit(item, trigger=None):
 
 def run_queue():
     gate.check()
+    if ROOT == tr.ROOT or (ROOT/"note1/REQUIRED").exists():
+        note.check()
     proof = tr.read(ROOT / "CONTROL_PASS.json")
     if not proof["pass"] or proof["code_commit"] != execution_commit():
         raise RuntimeError("No valid paired control")
@@ -206,9 +212,9 @@ def run_queue():
                     f = forecast(seconds)
                     ev.publish(ROOT / "decisions/FIRST_FORECAST.json", ev.encode(f))
                     announce("forecast", **f)
-                    if f["stop"]:
-                        raise RuntimeError("Projected GPU hours exceed 60")
                 evaluate(dict(model=model, task=task, epoch=0))
+                if (task,model) == ORDER[0] and (ROOT/"note1/REQUIRED").exists():
+                    note.recover(announce,hold_for_space)
             for arm, (rate, trigger) in decisions.items():
                 if rate is not None:
                     fit((model, task, draw, arm, rate), trigger)

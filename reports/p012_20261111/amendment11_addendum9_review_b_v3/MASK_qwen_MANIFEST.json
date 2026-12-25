@@ -1,0 +1,44 @@
+{
+  "mode": "check",
+  "family": "qwen",
+  "versions": {
+    "llamafactory": "0.9.2.dev0",
+    "torch": "2.5.1",
+    "transformers": "4.49.0",
+    "datasets": "3.2.0",
+    "accelerate": "1.2.1",
+    "flash-attn": "2.7.4.post1",
+    "pyarrow": "21.0.0"
+  },
+  "llamafactory_commit": "1863f15a7c58b8a69fb1d18235ea85bca26d0484",
+  "code_sha256": "2dc527fa5c34b3f902182c9790fdeea0ea9398821bbb630b8661deb4e718699f",
+  "config_sha256": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+  "tokenizer_sha256": {
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+  "cutoff_len": 4096,
+  "train_on_prompt": false,
+  "packing": false,
+  "batch_size": 32,
+  "max_batch_tokens": 16384,
+  "chunk_tokens": 1024,
+  "dtype": "bfloat16",
+  "attention": "flash_attention_2",
+  "cross_entropy": "float32",
+  "reduction": "float64",
+  "seed": 17,
+  "groups": [
+    "gsm8k_held",
+    "gsm8k_20261203",
+    "gsm8k_20261204",
+    "gsm8k_20261205",
+    "math_held",
+    "math_20261203",
+    "math_20261204",
+    "math_20261205"
+  ]
+}

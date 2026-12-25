@@ -1,0 +1,2398 @@
+{
+  "cpu_only": true,
+  "new_model_calls": 0,
+  "python": "3.12.14",
+  "versions": {
+    "tokenizers": "0.22.2",
+    "transformers": "4.57.6"
+  },
+  "predictions_sha256": "4755ec74731329d4d2564c2504ec0126cc9abff3ac3db9dd981c78d6b7f63924",
+  "source_sha256": {
+    "a11_note1_eval_review.py": "a83be7481cc7c5b6adeb836e2eb15f0dafb0cfcd51eba94ec3da64cf44f6baff",
+    "a11_note1_eval.py": "8fe1eda6c3eecc8f82be027b64610ccc172ab8959555ff6c3afa1202c847c08e",
+    "a11_v1.py": "5c8d5898bc80d2f4b4e8cabf08436d4589c11694deeed9ae6fac97f58de12ab0",
+    "a11_addendum9_eval.py": "4bcf24303904a73050279b6a4ebe072f61fa8af4855236a1f46c413ce3f48626",
+    "evaluation.py": "f5b2e34643a10b025f0e5b0035def7b6a6d7195654a6c360b6500940df21e53a",
+    "scoring.py": "2183b0a13c55456a8c74b68f851dd1b01710904d33096ea57c6ce8c03eae74ed",
+    "a11_addendum9.py": "fbcc513b3c21900a6d84c13f88b3fd6ded96d1a73b7f835e3dc94c2bf68dbdc7"
+  },
+  "c1": {
+    "package_a_checks_sha256": "175ff24ad7a29c40ed263cca6c33ce6396fb88a6c6d97abfee96985433e8fee5",
+    "package_a_data_sha256": "3fe4971fbaa9e8648e93835a8a7ce6344f5912693e68025babee7d8c82a1088d",
+    "package_b_v2_checks_sha256": "8e6f5682bb902a090c0ebcb668cea24d2050fc6c48575053a3e41d366f195ed9",
+    "package_b_v2_endpoints_sha256": "bcbc248f9f546d897891bde7c53a2ec949465e4436329292f86c64432681ee5f"
+  },
+  "input_and_token_hash_method": "SHA-256 of raw JSONL for inputs and UTF-8 Python json.dumps of ordered arrays for IDs",
+  "prompts": {
+    "a": {
+      "name": "omi2",
+      "template": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}",
+      "template_sha256": "973dc474d8b818854fa7525f2311613de79fb8af6549454ba127ccd681bb0293"
+    },
+    "b": {
+      "name": "li_release_math",
+      "template": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:",
+      "template_sha256": "dd7a084ab29749ec46a41c4c8a6307720c33a303b04af5a47b96aa4d7fb126b0"
+    },
+    "c": {
+      "name": "custom",
+      "template": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}.",
+      "template_sha256": "599d4ec3b79e68b21557029a4ca01cf8e4c77fd470d302fd2524a708a4cc7d98"
+    }
+  },
+  "tokenization": {
+    "prompt_count": 43914,
+    "max_tokens": 1383,
+    "context": 8192,
+    "output_tokens_reserved": 4096,
+    "C1_validation_prompts_matched": 2000
+  },
+  "scoring": "OMI-2 last balanced boxed answer on both tasks for every prompt, with original C1 task scorers",
+  "m2_policy": "All candidate counts are synthetic for routing checks. Only the first validation maximum runs on test.",
+  "m2": {
+    "qwen_instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "files_verified": 9,
+      "assets_sha256": "3dbb5b1dfcbf6610ebd84736f3a00a1b9e561c926327fdbc9ed25047e642f638",
+      "tasks": {
+        "gsm8k": {
+          "splits": {
+            "validation": {
+              "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+              "ordered_ids_sha256": "9ca06a57cc29d9d6b374bcbf14fb3d0db7fc212270a466f1622cd3374a3028b2",
+              "questions": 500,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "9c2044cf0ec24f9e4237aa57d9ea320e8924cc6d6d2a34d5716f5d29f9e8695e",
+                  "min_tokens": 64,
+                  "max_tokens": 188,
+                  "total_tokens": 51536,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "377109df6346a12a41a13be74629fd74eeda472da3aad04467f49d01673ac199",
+                  "min_tokens": 69,
+                  "max_tokens": 193,
+                  "total_tokens": 53898,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "83f3c61596149292a72dce71d7e677a99373ced06e890868c9c0c4d501ea3b85",
+                  "min_tokens": 56,
+                  "max_tokens": 180,
+                  "total_tokens": 47536,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8"
+            },
+            "test": {
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "ordered_ids_sha256": "07ce3ed6979b1815647da3c0f9474d0c04e0b3f639baf1c14c8ade4a747ca3da",
+              "questions": 1319,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 1319,
+                  "ordered_prompt_ids_sha256": "4d33597d7875c570b7fff21d71cc9c681004ea8a90af7c93fee403bdc72c613f",
+                  "min_tokens": 65,
+                  "max_tokens": 230,
+                  "total_tokens": 136263,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 1319,
+                  "ordered_prompt_ids_sha256": "497ef4e4375e6bb3f8f05080763f8be254687bbf7b81f0be25392ffdbff20886",
+                  "min_tokens": 70,
+                  "max_tokens": 235,
+                  "total_tokens": 142493,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 1319,
+                  "ordered_prompt_ids_sha256": "6cc593f94f40e00d2dda2f09c1e015bbd26ebd4a09c76ae1b7e6dff6542049f8",
+                  "min_tokens": 57,
+                  "max_tokens": 222,
+                  "total_tokens": 125711,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8"
+            }
+          },
+          "validation_a": "Reuse verified C1 untuned validation endpoint",
+          "validation_a_matches_package_a": true,
+          "validation_bc": {
+            "request": {
+              "mode": "m2_val",
+              "model": "qwen_instruct",
+              "task": "gsm8k"
+            },
+            "stages": {
+              "b": "b",
+              "c": "c"
+            },
+            "config": {
+              "model": "Qwen/Qwen2.5-1.5B-Instruct",
+              "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+              "protocol": "omi2",
+              "task": "gsm8k",
+              "template_family": "qwen",
+              "max_tokens": 4096,
+              "max_model_len": 8192,
+              "temperature": 0.0,
+              "top_p": 1.0,
+              "top_k": -1,
+              "dtype": "bfloat16",
+              "n": 1,
+              "seed": 17,
+              "batch_size": 1319,
+              "apply_chat_template": true,
+              "chat_template_file": "experiments/p012/templates/qwen.jinja",
+              "stop_strings": [],
+              "training_run_id": null,
+              "checkpoint_manifest_sha256": null
+            },
+            "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+            "questions": 500,
+            "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+            "prompts": {
+              "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:",
+              "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+            },
+            "scorer": "omi2"
+          },
+          "test_candidates": {
+            "a": {
+              "request": {
+                "mode": "m2_test",
+                "model": "qwen_instruct",
+                "task": "gsm8k",
+                "validation_correct": {
+                  "a": 1,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "a"
+              },
+              "config": {
+                "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+                "protocol": "omi2",
+                "task": "gsm8k",
+                "template_family": "qwen",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 1319,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/qwen.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "questions": 1319,
+              "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+              "prompts": {
+                "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "b": {
+              "request": {
+                "mode": "m2_test",
+                "model": "qwen_instruct",
+                "task": "gsm8k",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 1,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "b"
+              },
+              "config": {
+                "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+                "protocol": "omi2",
+                "task": "gsm8k",
+                "template_family": "qwen",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 1319,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/qwen.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "questions": 1319,
+              "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+              "prompts": {
+                "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "c": {
+              "request": {
+                "mode": "m2_test",
+                "model": "qwen_instruct",
+                "task": "gsm8k",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 0,
+                  "c": 1
+                }
+              },
+              "stages": {
+                "test": "c"
+              },
+              "config": {
+                "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+                "protocol": "omi2",
+                "task": "gsm8k",
+                "template_family": "qwen",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 1319,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/qwen.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "questions": 1319,
+              "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+              "prompts": {
+                "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            }
+          }
+        },
+        "math": {
+          "splits": {
+            "validation": {
+              "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+              "ordered_ids_sha256": "3c469dab046e0bd0c6ebbdf8b0524eac0d6a5e61c810e9bca4c7a3039d1f11a1",
+              "questions": 500,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "755465cee54540b3cd2d43f26590e8861c9d5fd8faf9ece2e73652abdbee6519",
+                  "min_tokens": 50,
+                  "max_tokens": 538,
+                  "total_tokens": 51562,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "3340cb61ebfd51ed813563ec94f0b853380e07623d24d8d9d59b494d9806c168",
+                  "min_tokens": 56,
+                  "max_tokens": 543,
+                  "total_tokens": 54127,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "d1a2118203020aaeacd6346a2d8c77bf6b3a887bf489de85e26d7f9aaa942466",
+                  "min_tokens": 43,
+                  "max_tokens": 530,
+                  "total_tokens": 47657,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8"
+            },
+            "test": {
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "ordered_ids_sha256": "7aa24caaad4e0f3f08a275dfa3641c5fa93935cfc82124058de3f5febcf70b69",
+              "questions": 5000,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 5000,
+                  "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9",
+                  "min_tokens": 49,
+                  "max_tokens": 1378,
+                  "total_tokens": 553665,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 5000,
+                  "ordered_prompt_ids_sha256": "bcd926f44e5914a580ac975c0e1ad158fd0483ec3ff7889d0b16c65b042e7419",
+                  "min_tokens": 55,
+                  "max_tokens": 1383,
+                  "total_tokens": 579427,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 5000,
+                  "ordered_prompt_ids_sha256": "fcaa9fcaf44a841e03089e817ce13ad39645e5f10dc45d7550a6b28dcbb99395",
+                  "min_tokens": 42,
+                  "max_tokens": 1370,
+                  "total_tokens": 514723,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8"
+            }
+          },
+          "validation_a": "Reuse verified C1 untuned validation endpoint",
+          "validation_a_matches_package_a": true,
+          "validation_bc": {
+            "request": {
+              "mode": "m2_val",
+              "model": "qwen_instruct",
+              "task": "math"
+            },
+            "stages": {
+              "b": "b",
+              "c": "c"
+            },
+            "config": {
+              "model": "Qwen/Qwen2.5-1.5B-Instruct",
+              "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+              "protocol": "omi2",
+              "task": "math",
+              "template_family": "qwen",
+              "max_tokens": 4096,
+              "max_model_len": 8192,
+              "temperature": 0.0,
+              "top_p": 1.0,
+              "top_k": -1,
+              "dtype": "bfloat16",
+              "n": 1,
+              "seed": 17,
+              "batch_size": 5000,
+              "apply_chat_template": true,
+              "chat_template_file": "experiments/p012/templates/qwen.jinja",
+              "stop_strings": [],
+              "training_run_id": null,
+              "checkpoint_manifest_sha256": null
+            },
+            "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+            "questions": 500,
+            "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+            "prompts": {
+              "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:",
+              "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+            },
+            "scorer": "omi2"
+          },
+          "test_candidates": {
+            "a": {
+              "request": {
+                "mode": "m2_test",
+                "model": "qwen_instruct",
+                "task": "math",
+                "validation_correct": {
+                  "a": 1,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "a"
+              },
+              "config": {
+                "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+                "protocol": "omi2",
+                "task": "math",
+                "template_family": "qwen",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 5000,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/qwen.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "questions": 5000,
+              "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+              "prompts": {
+                "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "b": {
+              "request": {
+                "mode": "m2_test",
+                "model": "qwen_instruct",
+                "task": "math",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 1,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "b"
+              },
+              "config": {
+                "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+                "protocol": "omi2",
+                "task": "math",
+                "template_family": "qwen",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 5000,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/qwen.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "questions": 5000,
+              "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+              "prompts": {
+                "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "c": {
+              "request": {
+                "mode": "m2_test",
+                "model": "qwen_instruct",
+                "task": "math",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 0,
+                  "c": 1
+                }
+              },
+              "stages": {
+                "test": "c"
+              },
+              "config": {
+                "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+                "protocol": "omi2",
+                "task": "math",
+                "template_family": "qwen",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 5000,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/qwen.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "questions": 5000,
+              "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+              "prompts": {
+                "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            }
+          }
+        }
+      }
+    },
+    "llama_instruct": {
+      "repo": "meta-llama/Llama-3.2-1B-Instruct",
+      "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+      "files_verified": 11,
+      "assets_sha256": "abf7073401d27814eab748138e093a5812398f0121e03843aeec144e3f102913",
+      "tasks": {
+        "gsm8k": {
+          "splits": {
+            "validation": {
+              "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+              "ordered_ids_sha256": "9ca06a57cc29d9d6b374bcbf14fb3d0db7fc212270a466f1622cd3374a3028b2",
+              "questions": 500,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "ee0703c1eb79392553378f785a0f641b1f46fe3657612b11817d2fbf4d1341df",
+                  "min_tokens": 55,
+                  "max_tokens": 179,
+                  "total_tokens": 45833,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "f8b10ab9c2a37a32a2f5484e558e1b0c1da3084ab7ed4933159a864ea72738eb",
+                  "min_tokens": 60,
+                  "max_tokens": 184,
+                  "total_tokens": 48196,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "d7edb9b268d7b0e395dad2a920d55f4c12c0020536569aab6c675f34a000cae4",
+                  "min_tokens": 47,
+                  "max_tokens": 171,
+                  "total_tokens": 41833,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b"
+            },
+            "test": {
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "ordered_ids_sha256": "07ce3ed6979b1815647da3c0f9474d0c04e0b3f639baf1c14c8ade4a747ca3da",
+              "questions": 1319,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 1319,
+                  "ordered_prompt_ids_sha256": "040d52bb4da7a479b72132ce721e0606b28faf970e72699bebca2562566b0846",
+                  "min_tokens": 55,
+                  "max_tokens": 218,
+                  "total_tokens": 121308,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 1319,
+                  "ordered_prompt_ids_sha256": "6f00addeae521c32d57af86658ed5ed10238e5afa10af07ac957dc9198ed0d9a",
+                  "min_tokens": 60,
+                  "max_tokens": 223,
+                  "total_tokens": 127542,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 1319,
+                  "ordered_prompt_ids_sha256": "a7f63ef9010822f9db0624e5b164d5e12c3e9d699ba561fb0193596aa42b13d6",
+                  "min_tokens": 47,
+                  "max_tokens": 210,
+                  "total_tokens": 110756,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b"
+            }
+          },
+          "validation_a": "Reuse verified C1 untuned validation endpoint",
+          "validation_a_matches_package_a": true,
+          "validation_bc": {
+            "request": {
+              "mode": "m2_val",
+              "model": "llama_instruct",
+              "task": "gsm8k"
+            },
+            "stages": {
+              "b": "b",
+              "c": "c"
+            },
+            "config": {
+              "model": "meta-llama/Llama-3.2-1B-Instruct",
+              "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+              "protocol": "omi2",
+              "task": "gsm8k",
+              "template_family": "llama3",
+              "max_tokens": 4096,
+              "max_model_len": 8192,
+              "temperature": 0.0,
+              "top_p": 1.0,
+              "top_k": -1,
+              "dtype": "bfloat16",
+              "n": 1,
+              "seed": 17,
+              "batch_size": 1319,
+              "apply_chat_template": true,
+              "chat_template_file": "experiments/p012/templates/llama3.jinja",
+              "stop_strings": [],
+              "training_run_id": null,
+              "checkpoint_manifest_sha256": null
+            },
+            "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+            "questions": 500,
+            "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+            "prompts": {
+              "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:",
+              "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+            },
+            "scorer": "omi2"
+          },
+          "test_candidates": {
+            "a": {
+              "request": {
+                "mode": "m2_test",
+                "model": "llama_instruct",
+                "task": "gsm8k",
+                "validation_correct": {
+                  "a": 1,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "a"
+              },
+              "config": {
+                "model": "meta-llama/Llama-3.2-1B-Instruct",
+                "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+                "protocol": "omi2",
+                "task": "gsm8k",
+                "template_family": "llama3",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 1319,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/llama3.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "questions": 1319,
+              "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+              "prompts": {
+                "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "b": {
+              "request": {
+                "mode": "m2_test",
+                "model": "llama_instruct",
+                "task": "gsm8k",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 1,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "b"
+              },
+              "config": {
+                "model": "meta-llama/Llama-3.2-1B-Instruct",
+                "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+                "protocol": "omi2",
+                "task": "gsm8k",
+                "template_family": "llama3",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 1319,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/llama3.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "questions": 1319,
+              "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+              "prompts": {
+                "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "c": {
+              "request": {
+                "mode": "m2_test",
+                "model": "llama_instruct",
+                "task": "gsm8k",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 0,
+                  "c": 1
+                }
+              },
+              "stages": {
+                "test": "c"
+              },
+              "config": {
+                "model": "meta-llama/Llama-3.2-1B-Instruct",
+                "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+                "protocol": "omi2",
+                "task": "gsm8k",
+                "template_family": "llama3",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 1319,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/llama3.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+              "questions": 1319,
+              "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+              "prompts": {
+                "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            }
+          }
+        },
+        "math": {
+          "splits": {
+            "validation": {
+              "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+              "ordered_ids_sha256": "3c469dab046e0bd0c6ebbdf8b0524eac0d6a5e61c810e9bca4c7a3039d1f11a1",
+              "questions": 500,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "79d32dac7453130b197161cd30fbeaedf9a7d56678273f62ee24402fdae65e5b",
+                  "min_tokens": 39,
+                  "max_tokens": 514,
+                  "total_tokens": 45955,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "e925c02d481f1de9467e59554d952ca85be7d3d047394898224b03f92344d530",
+                  "min_tokens": 45,
+                  "max_tokens": 519,
+                  "total_tokens": 48520,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 500,
+                  "ordered_prompt_ids_sha256": "0ff2ef4de8a3dafa87731d54c210fcc23f9ef1377eda2477834f36bc86a695bc",
+                  "min_tokens": 32,
+                  "max_tokens": 506,
+                  "total_tokens": 42050,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b"
+            },
+            "test": {
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "ordered_ids_sha256": "7aa24caaad4e0f3f08a275dfa3641c5fa93935cfc82124058de3f5febcf70b69",
+              "questions": 5000,
+              "prompt_token_checks": {
+                "a": {
+                  "count": 5000,
+                  "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690",
+                  "min_tokens": 39,
+                  "max_tokens": 1306,
+                  "total_tokens": 496863,
+                  "over_context": 0
+                },
+                "b": {
+                  "count": 5000,
+                  "ordered_prompt_ids_sha256": "a9bf11e5d126fdbe0367319938a1ba9238bbdfa30d3ea726e7017c20d5228c84",
+                  "min_tokens": 45,
+                  "max_tokens": 1311,
+                  "total_tokens": 522626,
+                  "over_context": 0
+                },
+                "c": {
+                  "count": 5000,
+                  "ordered_prompt_ids_sha256": "c2ab0147ff1a35f08e8d4d9987fa528967284578c50d5468703b450a6f38327b",
+                  "min_tokens": 32,
+                  "max_tokens": 1298,
+                  "total_tokens": 457921,
+                  "over_context": 0
+                }
+              },
+              "chat_template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b"
+            }
+          },
+          "validation_a": "Reuse verified C1 untuned validation endpoint",
+          "validation_a_matches_package_a": true,
+          "validation_bc": {
+            "request": {
+              "mode": "m2_val",
+              "model": "llama_instruct",
+              "task": "math"
+            },
+            "stages": {
+              "b": "b",
+              "c": "c"
+            },
+            "config": {
+              "model": "meta-llama/Llama-3.2-1B-Instruct",
+              "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+              "protocol": "omi2",
+              "task": "math",
+              "template_family": "llama3",
+              "max_tokens": 4096,
+              "max_model_len": 8192,
+              "temperature": 0.0,
+              "top_p": 1.0,
+              "top_k": -1,
+              "dtype": "bfloat16",
+              "n": 1,
+              "seed": 17,
+              "batch_size": 5000,
+              "apply_chat_template": true,
+              "chat_template_file": "experiments/p012/templates/llama3.jinja",
+              "stop_strings": [],
+              "training_run_id": null,
+              "checkpoint_manifest_sha256": null
+            },
+            "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+            "questions": 500,
+            "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+            "prompts": {
+              "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:",
+              "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+            },
+            "scorer": "omi2"
+          },
+          "test_candidates": {
+            "a": {
+              "request": {
+                "mode": "m2_test",
+                "model": "llama_instruct",
+                "task": "math",
+                "validation_correct": {
+                  "a": 1,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "a"
+              },
+              "config": {
+                "model": "meta-llama/Llama-3.2-1B-Instruct",
+                "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+                "protocol": "omi2",
+                "task": "math",
+                "template_family": "llama3",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 5000,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/llama3.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "questions": 5000,
+              "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+              "prompts": {
+                "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "b": {
+              "request": {
+                "mode": "m2_test",
+                "model": "llama_instruct",
+                "task": "math",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 1,
+                  "c": 0
+                }
+              },
+              "stages": {
+                "test": "b"
+              },
+              "config": {
+                "model": "meta-llama/Llama-3.2-1B-Instruct",
+                "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+                "protocol": "omi2",
+                "task": "math",
+                "template_family": "llama3",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 5000,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/llama3.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "questions": 5000,
+              "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+              "prompts": {
+                "b": "Solve the following math problem and present the final answer in the format: Final Answer: \\boxed{your_answer}.\nProblem: {problem}\nAnswer:"
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            },
+            "c": {
+              "request": {
+                "mode": "m2_test",
+                "model": "llama_instruct",
+                "task": "math",
+                "validation_correct": {
+                  "a": 0,
+                  "b": 0,
+                  "c": 1
+                }
+              },
+              "stages": {
+                "test": "c"
+              },
+              "config": {
+                "model": "meta-llama/Llama-3.2-1B-Instruct",
+                "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+                "protocol": "omi2",
+                "task": "math",
+                "template_family": "llama3",
+                "max_tokens": 4096,
+                "max_model_len": 8192,
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "top_k": -1,
+                "dtype": "bfloat16",
+                "n": 1,
+                "seed": 17,
+                "batch_size": 5000,
+                "apply_chat_template": true,
+                "chat_template_file": "experiments/p012/templates/llama3.jinja",
+                "stop_strings": [],
+                "training_run_id": null,
+                "checkpoint_manifest_sha256": null
+              },
+              "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+              "questions": 5000,
+              "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+              "prompts": {
+                "c": "{problem}\nPlease reason step by step, and put your final answer within \\boxed{}."
+              },
+              "scorer": "omi2",
+              "synthetic_validation_counts_for_routing_only": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "m3": [
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "L",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261203_l_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+        "steps": 128,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "P",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261203_p_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "b1dace6d76693b7e9df3199a0ac0f3d411daa387f71631068e83c051e285d3ee",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "K8",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261203_k8_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "788752f32613166e7c19056f7640b62c9cf7ec7d1084bc413a74c7c51ba97830",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "R",
+        "lr": 3e-06,
+        "epoch": 16,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261203_r_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "L",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261204_l_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+        "steps": 128,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "P",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261204_p_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "7884eb891c1779b27ce8aa1c6184a3733c2cd6c472c1d815a4be83520fc82d4c",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "K8",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261204_k8_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "4338ef9a4ac40dab28847f579c95b1f61de6fecd3d791abba9e617e7da412b70",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "R",
+        "lr": 3e-06,
+        "epoch": 16,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261204_r_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "L",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261205_l_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+        "steps": 128,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "P",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261205_p_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "84c7852d98d5c9de609c4d1bba62d1f8944f5c04b6f81e12c74658342920218b",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "K8",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261205_k8_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "7a20a8220cf842bd00112d45d0df055c4b40c42e59d2a1708cc759b4d6741c0a",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "qwen_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "R",
+        "lr": 3e-06,
+        "epoch": 16,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "qwen",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/qwen.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "c1f15e219803e13967754ca30b2071029a24870f2c794a315d50121154c385a8",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_qwen_instruct_math_20261205_r_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "dd362c8e64ec876f98e5ab0e34a5e3c61aa1958581838998dd1f5f95e162acf9"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "L",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261203_l_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+        "steps": 128,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "P",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261203_p_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "b1dace6d76693b7e9df3199a0ac0f3d411daa387f71631068e83c051e285d3ee",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "K8",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261203_k8_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "788752f32613166e7c19056f7640b62c9cf7ec7d1084bc413a74c7c51ba97830",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261203,
+        "arm": "R",
+        "lr": 3e-06,
+        "epoch": 16,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261203_r_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "52178c588659e54869708f55af9d4c22fa472e3585c052312be92af2e808e92b",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "L",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261204_l_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+        "steps": 128,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "P",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261204_p_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "7884eb891c1779b27ce8aa1c6184a3733c2cd6c472c1d815a4be83520fc82d4c",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "K8",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261204_k8_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "4338ef9a4ac40dab28847f579c95b1f61de6fecd3d791abba9e617e7da412b70",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261204,
+        "arm": "R",
+        "lr": 3e-06,
+        "epoch": 16,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261204_r_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "64076995ff7a2d278da655bd9f7101c336c803940746dcd223771ef2480b78d3",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "L",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261205_l_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+        "steps": 128,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "P",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261205_p_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "84c7852d98d5c9de609c4d1bba62d1f8944f5c04b6f81e12c74658342920218b",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "K8",
+        "lr": 3e-06,
+        "epoch": 2,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261205_k8_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "7a20a8220cf842bd00112d45d0df055c4b40c42e59d2a1708cc759b4d6741c0a",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    },
+    {
+      "request": {
+        "mode": "m3",
+        "model": "llama_instruct",
+        "task": "math",
+        "draw": 20261205,
+        "arm": "R",
+        "lr": 3e-06,
+        "epoch": 16,
+        "attempt": 1
+      },
+      "stages": {
+        "sampled": "a"
+      },
+      "config": {
+        "model": "meta-llama/Llama-3.2-1B-Instruct",
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "protocol": "omi2",
+        "task": "math",
+        "template_family": "llama3",
+        "max_tokens": 4096,
+        "max_model_len": 8192,
+        "temperature": 0.7,
+        "top_p": 1.0,
+        "top_k": -1,
+        "dtype": "bfloat16",
+        "n": 1,
+        "seed": 17,
+        "batch_size": 5000,
+        "apply_chat_template": true,
+        "chat_template_file": "experiments/p012/templates/llama3.jinja",
+        "stop_strings": [],
+        "training_run_id": null,
+        "checkpoint_manifest_sha256": null
+      },
+      "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+      "questions": 5000,
+      "template_sha256": "4b6dc2858f867f486adf9321b72a8d5847246984273dc7a32de3e3eff0e7b57b",
+      "prompts": {
+        "a": "Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n{problem}"
+      },
+      "scorer": "omi2",
+      "seed_rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw",
+      "first_seed": 20261203,
+      "last_seed": 20266202,
+      "ordered_seeds_sha256": "df2703fa23503484e7e7cd2d19e370d746e793bcf67609514f4644977430df97",
+      "run": "a11_c1_det_llama_instruct_math_20261205_r_lr3em06_s17_v1",
+      "training": {
+        "input_sha256": "94f06ed90dafa14bde21b26f67ed547aab7c7baa378dcd4561d502233b98a86c",
+        "steps": 1024,
+        "seed": 17,
+        "matches_b_v2": true,
+        "changes_to_c1_training_config": {}
+      },
+      "ordered_prompt_ids_sha256": "3ba4aadaa44a5b19163ded8deea66add3cafe7f033f4dd6c9280f74679df3690"
+    }
+  ],
+  "m3_status": "Final checkpoints only. Native weight and manifest verification is required at generation time.",
+  "m3_seed_file": {
+    "file": "M3_SEEDS.json",
+    "sha256": "551618e21a86104e015a89b95cfcae958b8776873b12d4eb96c5ad93a35634aa",
+    "rule": "20261203 + zero_based_input_file_position * draws_per_question + zero_based_draw"
+  }
+}

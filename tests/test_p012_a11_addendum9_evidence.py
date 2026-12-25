@@ -201,7 +201,12 @@ class Evidence(unittest.TestCase):
                 ev.directory(self.root, "training", "alias")
             out, run = example(self.root, 2)
             info = ev.package(self.root, out, run)
-            receipt = ev.retire(self.root, run, PUSHED, info["zip_sha256"], info["row_sha256"])
+            with self.assertRaises(FileNotFoundError):
+                ev.retire(self.root, run, PUSHED, info["zip_sha256"], info["row_sha256"])
+            self.assertTrue(list((target/run/"checkpoint").glob("*.safetensors")))
+            with patch("operations.p012.a11_note1_evidence.verify_ack",return_value={"name":run}):
+                receipt = ev.retire(self.root, run, PUSHED, info["zip_sha256"], info["row_sha256"])
+            self.assertEqual(receipt["note1"]["name"],run)
             self.assertEqual(receipt["run"], run)
 
     def test_reject_cross_scope_and_sensitive_material(self):

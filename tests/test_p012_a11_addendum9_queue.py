@@ -44,7 +44,9 @@ class Queue(unittest.TestCase):
 
     def test_forecast(self):
         self.assertAlmostEqual(q.forecast(3.2*3600)["projected_gpu_hours"],47.9)
-        self.assertTrue(q.forecast(4.1*3600)["stop"])
+        self.assertTrue(q.forecast(4.1*3600)["above_prior_threshold"])
+        self.assertFalse(q.forecast(4.1*3600)["stop"])
+        self.assertIsNone(q.forecast(4.1*3600)["limit"])
 
     def test_no_science_retry(self):
         with TemporaryDirectory() as folder:
