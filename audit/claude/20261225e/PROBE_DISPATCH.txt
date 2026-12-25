@@ -1,0 +1,6 @@
+1. Four separate one-second SSH drops during 40 hours of C1:
+   ("stopped by CalledProcessError: Command 'ssh' returned non-zero exit status 255.", ['调度连接或发布失败，请立即检查队列。若无任务运行，请负责人关机。'])
+2. One Note 1 child fails, the reviewed standby process takes over and C1 goes on:
+   ('stopped by ValueError: C1 stopped before finishing', ['调度中止（ValueError）。请立即检查队列，若无任务运行，请负责人关机。'])
+3. One publication collides with another publisher while the GPU worker waits for its receipt:
+   ('stopped by ValueError: Unpublished changes', ['调度中止（ValueError）。请立即检查队列，若无任务运行，请负责人关机。'])

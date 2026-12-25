@@ -1,0 +1,24 @@
+{
+ "protocol": "audit/claude/20261225c/P012_AMENDMENT_11_ADDENDUM_10.md @ 2148643bb16ea609d878d9f5c991c7838e053ecb, as revised by audit/claude/20261225d/P012_AMENDMENT_11_ADDENDUM_11.md @ 27effac9ae6d74ac5d65e482621fa743a0519352",
+ "packet": "C",
+ "packet_path": "reports/p012_20261111/amendment11_addendum10_review_v1/",
+ "target_commit": "2f087bf449b8df74b1822b4b87e29d2460efd248",
+ "verdict": "accepted",
+ "scope": "Rule E for C1 and Note 1, the 12 S1 fits, the 27 conditional S2 fits, block admission at 55 planned and 62 maximum A800 hours, and the exploratory analysis. D1' and D2 are cancelled. C1 training and evaluation stay bound to 045c27ce9eb8794df9bc498198eb8d8eadd26226.",
+ "conditions": [
+  "在 C1 结束之前修好调度程序 1f8a22e0f 的三处提前退出：连接失败按连续时长计、成功即清零；附注 1 的子进程失败时先等接替程序；发布冲突记录后重试。probe_a11_addendum10_dispatch.py 三行都显示 alive。附 diff 和测试即可使用，不必等新的预审。",
+  "S1 的结果表注明 2 轮对照训练于确定性设置之前；小于 3 个点的差不解读。",
+  "每一块结束时同时报告显卡进程的卡时和实例开机的时长。",
+  "S1、S2 的分析在我逐格复核之前标为待审。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 15,
+  "independent_cpu_checks_total": 15,
+  "full_path_rehearsal_passed": true,
+  "unit_tests_passed_locally": 44,
+  "unit_tests_skipped_locally": 0,
+  "dispatcher_unit_tests_passed_locally": 8,
+  "dispatcher_failure_cases_reproduced": 3
+ },
+ "review": "audit/claude/20261225e/REVIEW_2f087bf4_ADDENDUM10_PACKET_C.md"
+}

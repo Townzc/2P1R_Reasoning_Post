@@ -1,0 +1,257 @@
+{
+  "target_commit": "2f087bf449b8df74b1822b4b87e29d2460efd248",
+  "passed": 15,
+  "total": 15,
+  "checks": {
+    "bindings": {
+      "passed": true,
+      "files": 26
+    },
+    "requests_match_protocol": {
+      "passed": true,
+      "requests": 39,
+      "only_epochs_and_rate_differ_from_archived_recipe": true
+    },
+    "training_files": {
+      "passed": true,
+      "s1_files_from_archives": 12,
+      "distinct_files": 14,
+      "s2_source_hashes_match_c1": true
+    },
+    "first_loss_reference": {
+      "passed": true,
+      "references": 12,
+      "first_loss_same_for_2_and_16_epochs": [
+        {
+          "model": "llama_instruct",
+          "epochs2": 0.5917,
+          "epochs16": 0.5917
+        },
+        {
+          "model": "qwen_instruct",
+          "epochs2": 0.5454,
+          "epochs16": 0.5454
+        },
+        {
+          "model": "llama_base",
+          "epochs2": 0.9942,
+          "epochs16": 0.9942
+        }
+      ]
+    },
+    "references_rescored": {
+      "passed": true,
+      "answers": 79233,
+      "correct_boxed_total": {
+        "llama_instruct_math_16_2": [
+          690,
+          2162,
+          5000
+        ],
+        "llama_instruct_math_32_2": [
+          533,
+          1774,
+          5000
+        ],
+        "llama_instruct_math_64_2": [
+          1064,
+          3363,
+          5000
+        ],
+        "llama_instruct_math_128_2": [
+          1362,
+          4315,
+          5000
+        ],
+        "llama_instruct_math_256_2": [
+          1354,
+          4450,
+          5000
+        ],
+        "llama_instruct_math_512_2": [
+          1324,
+          4320,
+          5000
+        ],
+        "llama_instruct_math_512_16": [
+          956,
+          4711,
+          5000
+        ],
+        "qwen_instruct_math_16_2": [
+          2125,
+          4224,
+          5000
+        ],
+        "qwen_instruct_math_32_2": [
+          1454,
+          2832,
+          5000
+        ],
+        "qwen_instruct_math_64_2": [
+          2072,
+          3956,
+          5000
+        ],
+        "qwen_instruct_math_128_2": [
+          2168,
+          4379,
+          5000
+        ],
+        "qwen_instruct_math_256_2": [
+          2156,
+          4495,
+          5000
+        ],
+        "qwen_instruct_math_512_2": [
+          2144,
+          4521,
+          5000
+        ],
+        "qwen_instruct_math_512_16": [
+          1636,
+          4812,
+          5000
+        ],
+        "llama_base_gsm8k_16_2": [
+          18,
+          181,
+          1319
+        ],
+        "llama_base_gsm8k_32_2": [
+          80,
+          853,
+          1319
+        ],
+        "llama_base_gsm8k_64_2": [
+          109,
+          1125,
+          1319
+        ],
+        "llama_base_gsm8k_128_2": [
+          143,
+          1278,
+          1319
+        ],
+        "llama_base_gsm8k_256_2": [
+          146,
+          1278,
+          1319
+        ],
+        "llama_base_gsm8k_512_2": [
+          214,
+          1302,
+          1319
+        ],
+        "llama_base_gsm8k_512_16": [
+          193,
+          1309,
+          1319
+        ]
+      }
+    },
+    "s2_gate": {
+      "passed": true,
+      "two_epochs": 533,
+      "needed": 683
+    },
+    "admission": {
+      "passed": true,
+      "cases": 23760
+    },
+    "rule_e_second_implementation": {
+      "passed": true,
+      "groups": 4000,
+      "rates": [
+        3e-07,
+        1e-06,
+        3e-06
+      ],
+      "activation_utc": "2026-12-25T13:47:13.745813+00:00",
+      "applies": 2551,
+      "suppressed": 4182,
+      "upper_kept": 2743
+    },
+    "rule_e_whole_c1_schedule": {
+      "passed": true,
+      "schedules": 24,
+      "base_fits": 144,
+      "arm_decisions": {
+        "other": 361,
+        "skipped": 23
+      }
+    },
+    "predictions_second_implementation": {
+      "passed": true,
+      "trials": 60,
+      "false_true": {
+        "S1-a": [
+          36,
+          24
+        ],
+        "S1-b": [
+          50,
+          10
+        ],
+        "S1-c": [
+          27,
+          33
+        ],
+        "S1-d": [
+          39,
+          21
+        ],
+        "S1-e": [
+          31,
+          29
+        ],
+        "S2-b": [
+          19,
+          15
+        ],
+        "S2-a": [
+          25,
+          9
+        ]
+      }
+    },
+    "prediction_register": {
+      "passed": true
+    },
+    "selection_order": {
+      "passed": true,
+      "orderings": 125
+    },
+    "evaluation_settings_match_archives": {
+      "passed": true,
+      "differences_from_archived_settings": {
+        "llama_instruct": [
+          "chat_template_file",
+          "checkpoint_manifest_sha256",
+          "model",
+          "training_run_id"
+        ],
+        "qwen_instruct": [
+          "chat_template_file",
+          "checkpoint_manifest_sha256",
+          "model",
+          "training_run_id"
+        ],
+        "llama_base": [
+          "chat_template_file",
+          "checkpoint_manifest_sha256",
+          "model",
+          "training_run_id"
+        ]
+      }
+    },
+    "ledger_layout": {
+      "passed": true,
+      "charged_seconds": 329.875
+    },
+    "no_private_material": {
+      "passed": true,
+      "files": 15
+    }
+  }
+}
