@@ -1,0 +1,98 @@
+{
+  "adapter_ttl_days": 60,
+  "assistant_eos_in_loss": true,
+  "block": "T4",
+  "cell": "L",
+  "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+  "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+  "dataset_sha256": "929ded680eef7305c0c0cce4f06b0843ae2b2420103ff2357c0b64b271ac8c2a",
+  "dose": {
+    "constraint": "sample_presentations",
+    "distinct_rows": 512,
+    "effective_batch": 8,
+    "epochs": 2,
+    "equal_tokens_or_flops_claimed": false,
+    "expected_updates": 128,
+    "parents": 512,
+    "paths_per_parent": 1,
+    "presentations": 1024
+  },
+  "evaluations": {
+    "greedy": {
+      "concurrency": 32,
+      "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+      "max_model_len": 8192,
+      "max_tokens": 4096,
+      "n": 1,
+      "protocol": "omi2",
+      "seed": 17,
+      "seed_rule": "seed + zero-based question index",
+      "stop_ids": [
+        248046
+      ],
+      "task": "gsm8k",
+      "temperature": 0.0,
+      "top_k": -1,
+      "top_p": 1.0
+    },
+    "holdout500": {
+      "concurrency": 32,
+      "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+      "max_model_len": 8192,
+      "max_tokens": 4096,
+      "n": 1,
+      "protocol": "omi2",
+      "seed": 17,
+      "seed_rule": "seed + zero-based question index",
+      "stop_ids": [
+        248046
+      ],
+      "task": "gsm8k",
+      "temperature": 0.0,
+      "top_k": -1,
+      "top_p": 1.0
+    }
+  },
+  "forecast_tokens": {
+    "prefill": 175029,
+    "sample": 336000,
+    "train": 251462
+  },
+  "kind": "main",
+  "learning_rate": 4.905e-05,
+  "max_length": 4096,
+  "mode": "train_and_evaluate",
+  "model": "Qwen/Qwen3.5-4B",
+  "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "normalization": "batch_supervised_tokens",
+  "optimizer": {
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "eps": 1e-08,
+    "grad_clip_norm": 1.0,
+    "name": "Adam",
+    "schedule": "cosine",
+    "warmup_steps": 0,
+    "weight_decay": 0
+  },
+  "protocol": "27effac9ae6d74ac5d65e482621fa743a0519352",
+  "rank": 32,
+  "reference_archive_sha256": "998ad956100765b4ef145b7fa51085d6443b30377f3bd1446fadf40ead651fdb",
+  "renderer": "qwen3_5_disable_thinking",
+  "review_commit": "a56115d6ceee49d0bb5495f9be3579e0cace8daa",
+  "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+  "run_id": "a11_11_t4_4b_gsm8k_l_lr4905em8_s17",
+  "seed": 17,
+  "shuffle": "torch.randperm(seed+epoch)",
+  "task": "gsm8k",
+  "thinking": false,
+  "train_attn": true,
+  "train_mlp": true,
+  "train_unembed": true,
+  "versions": {
+    "tinker": "0.39.0",
+    "tinker-cookbook": "0.6.1",
+    "torch": "2.15.0",
+    "transformers": "5.23.0"
+  }
+}
