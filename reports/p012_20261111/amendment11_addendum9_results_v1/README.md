@@ -31,3 +31,9 @@ After a release matches the host, the [retirement procedure](verification/TOKENI
 The first 1,024-update fit completed with all four checkpoint inventories. The [saved trainer state](verification/CONTROL_PASS.json) reproduces the 128-step comparison exactly. The queue verified all 240 registered requests before beginning the first evaluation.
 
 For each acknowledged C1 model release, the host retains the private native streams in [lossless gzip form](verification/NATIVE_RETENTION.json). Before replacing any uncompressed copy, it verifies the generation digest and a byte-for-byte decompression. Each receipt lists both digests and byte counts. The same archive can be rebuilt from these files. This storage policy applies only to the current replication.
+
+## Inventory after restoration
+
+After restoration, the [host check](verification/HOST_AFTER_RESTORE.json) confirmed all 63 protected checkpoint manifest hashes and shard sizes, plus all 39 private and 358 numeric raw streams against their completion hashes. The data and shared volumes had 17.59 and 29.14 GiB available at that point. The first three intermediate releases and their receipts matched the host. Offline replay checked 5,457 individual responses and their labels. The 1,024-step evaluation was still running.
+
+At completion, the [offline replay](../../../operations/p012/a11_addendum9_closeout.py) checks the full grid and the 16 first-draw decisions against the validation counts. The [host checks](../../../operations/p012/a11_addendum9_reconcile.py) reconcile the prior inventory and all published bindings and receipts. The collector writes CLOSEOUT.json and a combined analysis when these checks pass.

@@ -175,10 +175,35 @@ def summarize(task=None, model=None):
     for t,students in blocks.items():
         for m,b in students.items():
             lines.append(f"| {t} | {m} | {len(b['all_endpoints'])} | {b['untuned_val_correct']}/500 | {b['no_net_gain']} |")
+    if not task:
+        lines.extend(["", "The [closeout checks](../../CLOSEOUT.json) cover training runs, raw answers, "
+                      "published files, storage receipts and protected prior work."])
     paths=[store(target/"ANALYSIS.json",(json.dumps(data,indent=2,allow_nan=False)+"\n").encode()),
            store(target/"README.md",("\n".join(lines)+"\n").encode())]
     h=release(paths,"Publish pending-review C1 analysis for "+target.name)
     store(HERE/"reported"/(target.name+".json"),ev.encode({"commit":h}))
+
+
+def closeout():
+    from operations.p012 import a11_addendum9_closeout as replay
+    from operations.p012 import a11_addendum9_reconcile as checks
+    dest = BASE/"CLOSEOUT.json"
+    if not dest.exists():
+        verified = replay.verify_results(BASE)
+        ev.require(verified["passed"] and verified["science_commit"] == SCIENCE, "Unverified grid")
+        cmd = "cd code && /root/p012-a11-envs/train/bin/python -B -m operations.p012.a11_addendum9_reconcile"
+        host = checks.match(BASE, json.loads(remote(cmd)))
+        ev.require(verified["endpoints"] == host["host_bindings_matched"] and
+                   verified["trained_snapshots"] == host["host_receipts_matched"], "Host counts differ")
+        forecast = tr.read(BASE/"decisions/FIRST_FORECAST.json")
+        ev.require(forecast["stop"] is False and forecast["projected_gpu_hours"] <= 60, "Budget check failed")
+        # Every evidence object was checked at admission. Confirm that tracked
+        # copies are still unchanged before reporting the combined inventory.
+        git("diff", "--exit-code", "HEAD", "--", BASE)
+        summary = dict(replay=verified, host=host, forecast=forecast, review="pending",
+                       excluded_control="Original control failed the trajectory check before the first save.")
+        store(dest, (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False)+"\n").encode())
+    release([dest], "Publish C1 closeout and protected inventory checks")
 
 
 def cycle():
@@ -195,6 +220,7 @@ def cycle():
     if events and events[-1]["event"]=="finished":
         if set(remote("ls -1 completed").decode().splitlines()) != set(completed):
             return False
+        closeout()
         summarize()
         return True
     return False
