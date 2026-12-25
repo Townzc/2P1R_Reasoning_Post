@@ -25,3 +25,9 @@ The first 12 fits and 21 checkpoints determine the time multiplier relative to 3
 The [native input checks](verification/NATIVE_EVAL_INPUTS.json) cover both student revisions and all four task and model combinations. The longest rendered prompt uses 1,378 tokens. Even with a 4,096-token answer the total is within the 8,192-token context.
 
 After a release matches the host, the [retirement procedure](verification/TOKENIZER_RETENTION.json) preserves one copy of each unique tokenizer file by SHA-256 digest. Receipts map each original filename to its digest and size. This keeps shared storage available for the next fit. The control failure and all earlier studies remain outside this procedure.
+
+## Persisted control and native outputs
+
+The first 1,024-update fit completed with all four checkpoint inventories. The [saved trainer state](verification/CONTROL_PASS.json) reproduces the 128-step comparison exactly. The queue verified all 240 registered requests before beginning the first evaluation.
+
+For each acknowledged C1 model release, the host retains the private native streams in [lossless gzip form](verification/NATIVE_RETENTION.json). Before replacing any uncompressed copy, it verifies the generation digest and a byte-for-byte decompression. Each receipt lists both digests and byte counts. The same archive can be rebuilt from these files. This storage policy applies only to the current replication.

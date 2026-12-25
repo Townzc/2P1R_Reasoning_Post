@@ -152,6 +152,30 @@ class Evidence(unittest.TestCase):
             self.assertFalse((work/entry["path"]).exists())
             self.assertEqual(ev.sha256_file(self.root/"retired_tokenizer_blobs"/entry["sha256"]),entry["sha256"])
 
+    def test_native_stream_roundtrip_and_replay(self):
+        out, run = example(self.root, 2)
+        signal = ev.package(self.root, out, run)
+        gen = out/"greedy/generation"
+        raw = (gen/"raw.jsonl").read_bytes()
+        receipt = ev.retire(self.root, run, PUSHED, signal["zip_sha256"], signal["row_sha256"])
+        self.assertEqual(len(receipt["native_streams"]), 2)
+        self.assertFalse((gen/"raw.jsonl").exists())
+        self.assertEqual(ev.native_raw(gen), raw)
+        self.assertEqual(ev.package(self.root, out, run), signal)
+        self.assertEqual(ev.retain_streams(self.root, run, signal["endpoints"]), receipt["native_streams"])
+
+    def test_bad_compressed_stream_preserves_shards_and_native_bytes(self):
+        out, run = example(self.root, 2)
+        signal = ev.package(self.root, out, run)
+        gen = out/"greedy/generation"
+        raw = (gen/"raw.jsonl").read_bytes()
+        (gen/"raw.jsonl.gz").write_bytes(ev.gzip.compress(b"other"))
+        with self.assertRaisesRegex(ValueError, "Bad compressed stream"):
+            ev.retire(self.root, run, PUSHED, signal["zip_sha256"], signal["row_sha256"])
+        self.assertEqual((gen/"raw.jsonl").read_bytes(), raw)
+        self.assertEqual(len(list((self.root/"training"/run/"checkpoint").glob("*.safetensors"))), 2)
+        self.assertFalse((self.root/"receipts"/(run+".json")).exists())
+
     def test_final_complete_sampling_and_shard_alias(self):
         out, run = example(self.root, 16)
         info = ev.package(self.root, out, run)

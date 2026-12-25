@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import fcntl
+import gzip
 import hashlib
 from io import BytesIO
 import json
@@ -150,6 +151,37 @@ def training_files(root, run, source, request, files):
     return sha(raw), sha(checkpoint), man["code_commit"]
 
 
+def native_raw(gen):
+    """Return the exact native bytes, including after a published run is compressed."""
+    path = gen / "raw.jsonl"
+    if path.exists() or path.is_symlink():
+        return blob(path)
+    return gzip.decompress(blob(gen / "raw.jsonl.gz"))
+
+
+def retain_streams(root, name, stages):
+    """Called under the retirement lock after binding the public release to the host."""
+    kept = []
+    for stage in stages:
+        require(stage in ("validation", "greedy", "sampled"), "Unknown generation stream")
+        gen = directory(root, "evaluations", safe_name(name), stage, "generation")
+        original, packed = gen / "raw.jsonl", gen / "raw.jsonl.gz"
+        data = native_raw(gen)
+        digest = json.loads(blob(gen / "GENERATION_COMPLETE.json"))["raw_sha256"]
+        require(sha(data) == digest, "Native stream changed before compression")
+        if not packed.exists():
+            publish(packed, gzip.compress(data, compresslevel=5, mtime=0))
+        content = blob(packed)
+        require(gzip.decompress(content) == data and packed.stat().st_nlink == 1, "Bad compressed stream")
+        if original.exists():
+            require(blob(original) == data and original.stat().st_nlink == 1, "Native stream changed")
+            original.unlink()
+            syncdir(gen)
+        kept.append(dict(endpoint=stage, raw_sha256=digest, raw_bytes=len(data),
+                         gzip_sha256=sha(content), gzip_bytes=len(content)))
+    return kept
+
+
 def endpoint(folder, stage, req, run, training_sha, checkpoint_sha, files):
     gen, scores = directory(folder, "generation"), directory(folder, "scores")
     inputs = blob(folder / "inputs.jsonl")
@@ -163,7 +195,7 @@ def endpoint(folder, stage, req, run, training_sha, checkpoint_sha, files):
     score = json.loads(blob(scores / "MANIFEST.json"))
     summary = blob(scores / "SUMMARY.json")
     labels = blob(scores / "labels.jsonl")
-    raw = blob(gen / "raw.jsonl")
+    raw = native_raw(gen)
     cfg = m["config"]
     require((cfg["task"], cfg["n"], cfg["protocol"], cfg["max_tokens"], cfg["temperature"]) ==
             (req["task"], n, "omi2", 4096, .7 if n == 8 else 0)
@@ -359,6 +391,7 @@ def retire(root, name, commit, zip_sha256, row_sha256):
         plan = dict(ack, checkpoint_manifest_sha256=sha(manifest),
                     training_manifest_sha256=signal["training_manifest_sha256"], shards=shards)
         publish(intent, encode(plan))
+        streams = retain_streams(root, name, signal["endpoints"])
         fd = os.open(ckpt, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
             for item in shards:
@@ -373,7 +406,8 @@ def retire(root, name, commit, zip_sha256, row_sha256):
         finally:
             os.close(fd)
         copied = pool_tokenizers(root, work, json.loads(manifest))
-        result = dict(plan, tokenizers_kept_by_digest=copied, retired_utc=datetime.now(timezone.utc).isoformat(),
+        result = dict(plan, native_streams=streams, tokenizers_kept_by_digest=copied,
+                      retired_utc=datetime.now(timezone.utc).isoformat(),
                       retired_bytes=sum(s["bytes"] for s in shards))
         publish(receipt, encode(result))
         return result
