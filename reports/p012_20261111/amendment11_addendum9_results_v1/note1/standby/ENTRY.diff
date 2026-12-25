@@ -1,0 +1,511 @@
+diff --git a/operations/p012/a11_note1_standby.py b/operations/p012/a11_note1_standby.py
+new file mode 100644
+index 000000000..1de3fc32e
+--- /dev/null
++++ b/operations/p012/a11_note1_standby.py
+@@ -0,0 +1,174 @@
++"""Stand by for a failed Note 1 child. Never retry it or issue a retirement receipt.
++
++The live controller owns the GPU lock. This process waits for it to exit and
++only adopts a confirmed measurement subprocess failure. The original queue
++still checks disk, holds, code identities, completed work and smoke traces.
++"""
++from __future__ import annotations
++
++import ast
++import fcntl
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++import traceback
++
++from operations.p012 import a11_addendum9_queue as q, a11_note1_conditions as conditions
++
++ev, tr = q.ev, q.tr
++B2 = conditions.replay.B2
++B3 = "c3e5de696306aa9ddc0a64a247a16afb23a7a6c8"
++MODES = {"note1_m1": ("teacher_forcing",), "note1_m2": ("m2_val", "m2_test"), "note1_m3": ("m3",)}
++
++
++def evidence(root, events):
++    """Match a failed child to its own job, timing, log, phase and C1 source."""
++    try:
++        return child_evidence(root, events)
++    except (SyntaxError, ValueError, KeyError, TypeError, FileNotFoundError):
++        return None
++
++
++def child_evidence(root, events):
++    if len(events) < 2 or events[-1]["event"] != "stopped" or events[-2]["event"] not in MODES:
++        return None
++    stage, detail = events[-2]["event"], events[-1].get("detail", "")
++    match = re.search(r"subprocess\.CalledProcessError: Command '?(\[.*\])'? "
++                      r"(?:returned non-zero exit status -?[1-9]\d*|died with <Signals\.[^>]+>)\.$", detail)
++    if not match:
++        return None
++    cmd = ast.literal_eval(match[1])
++    if not isinstance(cmd, list) or not all(isinstance(i, str) for i in cmd) or "-m" not in cmd:
++        return None
++    args = cmd[len(cmd) - cmd[::-1].index("-m"):]
++    name = ev.safe_name(events[-2]["endpoint"])
++    note = root/"note1"
++    if any((note/k/(name+".json")).exists() for k in ("ready","acks")):
++        return None
++    source = ev.directory(root, "completed")/(name+".json")
++    ev.require(source.is_file() and not source.is_symlink(), "Missing or aliased main evidence")
++    sig = tr.read(source)
++    ev.require(sig["name"] == name and sig["code_commit"] == B2, "Unbound C1 job")
++    job = note/"jobs"/name
++    if stage == "note1_m1":
++        if args[:2] != [q.note.M1,"forward"] or args.count("--out") != 1 or (
++                args + [None])[args.index("--out")+1] != str(job/"m1"):
++            return None
++        mode, phase = "teacher_forcing", "teacher_forcing"
++    else:
++        if len(args) != 3 or args[0] != q.note.EVAL or args[1] not in ("generate","score"):
++            return None
++        mode, phase = Path(args[2]).name, "generation"
++        if mode not in MODES[stage] or args[2] != str(job/mode):
++            return None
++    folder = ev.directory(root, "note1", "jobs", name, mode)
++    timer = folder/"TIMING.json"
++    scoring = args[1] == "score"
++    log = folder/("score.log" if scoring else phase+".log")
++    ev.require(all(p.is_file() and not p.is_symlink() for p in (timer, log)), "Missing failed child logs")
++    stamp = tr.read(timer)
++    ev.require(stamp["code_commit"] == B3 and stamp["phase"] == phase and stamp["device_index"] == 0
++               and stamp["success"] is scoring and not (folder/"row.json").exists(),
++               "Child timing or output conflicts with failure")
++    return dict(endpoint=name, event=stage, mode=mode, action=args[1], code_commit=B3,
++                log_sha256=ev.sha256_file(log), timing_sha256=ev.sha256_file(timer),
++                error_sha256=ev.sha(detail.encode()), retained=True, measurement_complete=False)
++
++
++class DeferReplays(Exception):
++    """A retained replay must be dealt with before acquiring another replay."""
++
++
++def record(root, proof):
++    ev.require(proof is not None, "Not a Note 1 child failure")
++    folder = ev.directory(root, "note1", "deferred", create=True)
++    ev.publish(folder/(proof["endpoint"]+".json"), ev.encode(proof))
++    q.announce("note1_deferred", endpoint=proof["endpoint"], mode=proof["mode"])
++
++
++def resume(root, first):
++    """Skip only the exact failed measurement. An unresolved replay parks the replay group."""
++    record(root, first)
++    blocked = {first["endpoint"]}
++    measure, recover = q.note.measure, q.note.recover
++
++    def guarded(name, announce, replay_path=None, replay=None):
++        if name in blocked:
++            return
++        try:
++            return measure(name, announce, replay_path, replay)
++        except subprocess.CalledProcessError:
++            last = json.loads((root/"events.jsonl").read_bytes().splitlines()[-1])
++            if last.get("endpoint") != name or last["event"] not in MODES:
++                raise
++            proof = evidence(root, [last, dict(event="stopped", detail=traceback.format_exc())])
++            if not proof:
++                raise
++            check(root)
++            record(root, proof)
++            blocked.add(name)
++            if replay is not None:
++                raise DeferReplays
++
++    def guarded_recover(announce, hold):
++        if blocked.isdisjoint(q.note.notes.pre_note()):
++            try:
++                return recover(announce, hold)
++            except DeferReplays:
++                pass
++        announce("note1_replays_deferred")
++
++    q.note.measure, q.note.recover = guarded, guarded_recover
++    try:
++        conditions.run_queue()
++    finally:
++        q.note.measure, q.note.recover = measure, recover
++
++
++def check(root):
++    ev.require(q.execution_commit()==B2 and q.note.revision()==B3 and not (root/"REVIEW_HOLD").exists(),
++               "Source or review status changed")
++    q.gate.admit(0)
++
++
++def standby(previous):
++    root = q.ROOT
++    pid = root/"queue.pid"
++    with (root/"gpu0.lock").open("a+") as lock:
++        ev.require(int(pid.read_text())==previous and previous>1, "Wrong scheduler")
++        os.kill(previous, 0)  # Existence check only. Delivers no signal.
++        try:
++            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            pass
++        else:
++            raise RuntimeError("No active scheduler")
++        print("Waiting for the existing GPU lock. No changes to the active queue.", flush=True)
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        if int(pid.read_text()) != previous:
++            return
++        events = [json.loads(line) for line in (root/"events.jsonl").read_bytes().splitlines()[-2:]]
++        proof = evidence(root, events)
++        if proof is None:
++            return
++        check(root)
++        q.gate.check()
++        q.note.check()
++        ev.require(not (root/"note1/deferred").exists(), "Earlier measurement requires inspection")
++        check(root)
++        own = root/"note1"/("owner."+str(os.getpid()))
++        ev.publish(own, (str(os.getpid())+"\n").encode())
++        own.replace(pid)
++        try:
++            resume(root, proof)
++        except BaseException:
++            q.announce("stopped", detail=traceback.format_exc()[-1700:])
++            raise
++
++
++if __name__ == "__main__":
++    os.umask(0o077)
++    standby(int(sys.argv[1]))
+diff --git a/tests/test_p012_a11_note1_continuation.py b/tests/test_p012_a11_note1_continuation.py
+new file mode 100644
+index 000000000..b9e572f44
+--- /dev/null
++++ b/tests/test_p012_a11_note1_continuation.py
+@@ -0,0 +1,132 @@
++"""Exercise the optional standby without loading a model, network or live run."""
++from contextlib import ExitStack
++import fcntl
++import json
++import os
++from pathlib import Path
++import subprocess
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++
++from operations.p012 import a11_note1_standby as s
++
++
++class Continuation(unittest.TestCase):
++    def setUp(self):
++        self.stack = ExitStack()
++        self.addCleanup(self.stack.close)
++        self.root = Path(self.stack.enter_context(TemporaryDirectory()))
++        self.stack.enter_context(patch.object(s.q, "ROOT", self.root))
++        self.stack.enter_context(patch.object(s.q.note.notes, "pre_note", return_value={"replay"}))
++        for key in ("note1/jobs","note1/ready","note1/acks","completed","training"):
++            (self.root/key).mkdir(parents=True, exist_ok=True)
++        self.failed = dict(endpoint="initial", event="note1_m1", mode="teacher_forcing")
++        self.weights = self.root/"training/model.safetensors"
++        self.weights.write_bytes(b"keep")
++        self.original = s.q.note.measure
++        self.calls = []
++
++    def measurement(self, name, announce, replay_path, replay):
++        self.calls.append(name)
++        if name == "healthy":
++            return
++        announce("note1_m1", endpoint=name)
++        if name == "integrity":
++            raise ValueError("Wrong M1 weights")
++        folder = self.root/"note1/jobs"/name/"teacher_forcing"
++        folder.mkdir(parents=True)
++        (folder/"TIMING.json").write_text(json.dumps(dict(code_commit=s.B3,device_index=0,
++                                            phase="teacher_forcing", success=False)))
++        (folder/"teacher_forcing.log").write_text("restricted sample")
++        (self.root/"completed"/(name+".json")).write_text(json.dumps(dict(name=name,code_commit=s.B2)))
++        cmd=["python","-B","-m",s.q.note.M1,"forward","--out",str(folder.parent/"m1")]
++        raise subprocess.CalledProcessError(1, cmd)
++
++    def run_guard(self, run, recover=None):
++        with patch.object(s.q.note,"measure",self.measurement), patch.object(s.q.note,"recover",recover), \
++                patch.object(s.conditions,"run_queue",side_effect=run):
++            s.resume(self.root, self.failed)
++
++    def test_continues_without_retrying_or_fabricating_completion(self):
++        def controller():
++            for key in ("initial","later","later","healthy"):
++                s.q.note.measure(key,s.q.announce)
++        with patch.object(s,"check"):
++            self.run_guard(controller)
++        self.assertIs(s.q.note.measure, self.original)
++        self.assertEqual(self.calls, ["later","healthy"])
++        folder=self.root/"note1"
++        self.assertEqual({p.stem for p in (folder/"deferred").iterdir()}, {"initial","later"})
++        self.assertNotIn("restricted sample",(folder/"deferred/later.json").read_text())
++        for key in ("ready","acks"):
++            self.assertFalse(list((folder/key).iterdir()))
++        self.assertEqual(self.weights.read_bytes(), b"keep")
++
++    def test_replay_failure_defers_rest_of_replays(self):
++        def controller():
++            s.q.note.recover(s.q.announce, None)
++            s.q.note.measure("healthy",s.q.announce)
++        def recover(announce, hold):
++            s.q.note.measure("replay", announce, self.root, {"pass": True})
++            self.fail("Cannot proceed to next replay with retained weights")
++        with patch.object(s,"check"):
++            self.run_guard(controller, recover)
++        self.assertEqual(self.calls, ["replay","healthy"])
++        self.assertIn("note1_replays_deferred",(self.root/"events.jsonl").read_text())
++
++    def test_prior_replay_failure_does_not_start_another(self):
++        self.failed["endpoint"]="replay"
++        self.run_guard(lambda: s.q.note.recover(s.q.announce,None),self.fail)
++        self.assertIn("note1_replays_deferred",(self.root/"events.jsonl").read_text())
++
++    def test_integrity_failure_propagates(self):
++        with self.assertRaisesRegex(ValueError, "Wrong M1 weights"):
++            self.run_guard(lambda: s.q.note.measure("integrity",s.q.announce))
++        self.assertFalse((self.root/"note1/deferred/integrity.json").exists())
++
++    def test_main_failure_propagates(self):
++        def controller():
++            raise subprocess.CalledProcessError(1, ["python","-m",s.q.EVAL])
++        with self.assertRaises(subprocess.CalledProcessError):
++            self.run_guard(controller)
++
++    def test_admission_failure_propagates(self):
++        with patch.object(s,"check",side_effect=RuntimeError("Admission closed")):
++            with self.assertRaisesRegex(RuntimeError, "Admission closed"):
++                self.run_guard(lambda: s.q.note.measure("later",s.q.announce))
++
++    def test_cannot_launch_on_an_idle_lock(self):
++        (self.root/"queue.pid").write_text(str(os.getpid()))
++        with self.assertRaisesRegex(RuntimeError,"No active scheduler"):
++            s.standby(os.getpid())
++
++    def test_finished_scheduler_does_not_restart(self):
++        (self.root/"queue.pid").write_text(str(os.getpid()))
++        s.q.announce("finished")
++        with patch.object(fcntl,"flock",side_effect=[BlockingIOError(),None]), patch.object(s,"resume") as again:
++            s.standby(os.getpid())
++            again.assert_not_called()
++        self.assertFalse((self.root/"note1/deferred").exists())
++
++    def test_standby_adopts_only_after_a_measurement_child_exit(self):
++        pid=self.root/"queue.pid"
++        pid.write_text(str(os.getpid()))
++        try:
++            self.measurement("job",s.q.announce,None,None)
++        except subprocess.CalledProcessError:
++            import traceback
++            s.q.announce("stopped",detail=traceback.format_exc()[-1700:])
++        def controller():
++            s.q.note.measure("job",s.q.announce)
++            s.q.note.measure("healthy",s.q.announce)
++        with patch.object(fcntl,"flock",side_effect=[BlockingIOError(),None]), patch.object(s,"check"), \
++                patch.object(s.q.gate,"check"), patch.object(s.q.note,"check"), \
++                patch.object(s.q.note,"measure",self.measurement), \
++                patch.object(s.conditions,"run_queue",side_effect=controller) as again:
++            s.standby(os.getpid())
++            again.assert_called_once()
++        self.assertEqual(self.calls,["job","healthy"])
++        self.assertTrue((self.root/"note1/deferred/job.json").is_file())
++        self.assertFalse((self.root/"note1/ready/job.json").exists())
++        self.assertEqual(self.weights.read_bytes(),b"keep")
+diff --git a/tests/test_p012_a11_note1_standby.py b/tests/test_p012_a11_note1_standby.py
+new file mode 100644
+index 000000000..c2bee4c91
+--- /dev/null
++++ b/tests/test_p012_a11_note1_standby.py
+@@ -0,0 +1,187 @@
++"""Only an attributed, unpublished Note 1 subprocess failure may trigger standby."""
++from hashlib import sha256
++import json
++from pathlib import Path
++import subprocess
++from tempfile import TemporaryDirectory
++import unittest
++
++from operations.p012 import a11_note1_standby as standby
++
++
++B2 = "045c27ce9eb8794df9bc498198eb8d8eadd26226"
++B3 = "c3e5de696306aa9ddc0a64a247a16afb23a7a6c8"
++TRAINED = "a11_c1_det_qwen_instruct_gsm8k_20261203_p_lr1em06_s17_v1"
++BASE = "base_llama_instruct_math"
++MATH = "a11_c1_det_llama_instruct_math_20261204_r_lr3em06_s17_v1"
++
++
++def stopped(cmd, native=False):
++    error = (str(subprocess.CalledProcessError(1, cmd)) if native else
++             "Command " + repr(cmd) + " returned non-zero exit status 1.")
++    return dict(event="stopped", detail="subprocess.CalledProcessError: " + error)
++
++
++class StandbyTests(unittest.TestCase):
++    def case(self, mode="m1", action="forward"):
++        tmp = TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root = Path(tmp.name)
++        self.note = self.root/"note1"
++        for folder in (self.root/"completed", self.note/"ready", self.note/"acks"):
++            folder.mkdir(parents=True)
++        (self.note/"B3.head").write_text(B3+"\n")
++        (self.note/"REQUIRED").touch()
++        self.name = {"m1": TRAINED, "m2_val": BASE, "m2_test": BASE, "m3": MATH}[mode]
++        self.source = self.root/"completed"/(self.name+".json")
++        self.source.write_text(json.dumps(dict(name=self.name, code_commit=B2)))
++        self.job = self.note/"jobs"/self.name
++        self.output = self.job/mode
++        is_m1 = mode == "m1"
++        phase = "teacher_forcing" if is_m1 else "generation"
++        work = self.job/phase if is_m1 else self.output
++        work.mkdir(parents=True)
++        self.timing = work/"TIMING.json"
++        self.timing.write_text(json.dumps(dict(phase=phase, device_index=0, code_commit=B3,
++                                               success=action == "score")))
++        self.log = work/("score.log" if action == "score" else phase+".log")
++        self.log.write_text("RuntimeError: synthetic worker failure\n")
++        module = "experiments.p012.a11_note1_" + ("m1" if is_m1 else "eval")
++        self.cmd = ["python", "-B", "-m", module, action] + (["--out"] if is_m1 else []) + [str(self.output)]
++        self.event = dict(event="note1_"+mode[:2], endpoint=self.name)
++        self.events = [self.event, stopped(self.cmd)]
++
++    def accept(self):
++        result = standby.evidence(self.root, self.events)
++        self.assertIsInstance(result, dict)
++        for key in ("endpoint", "event"):
++            self.assertEqual(result[key], self.event[key])
++        self.assertEqual(result["log_sha256"], sha256(self.log.read_bytes()).hexdigest())
++        self.assertEqual(result["timing_sha256"], sha256(self.timing.read_bytes()).hexdigest())
++        self.assertEqual(result["error_sha256"], sha256(self.events[-1]["detail"].encode()).hexdigest())
++        self.assertFalse(result["measurement_complete"])
++        self.assertTrue(result["retained"])
++        self.assertNotIn(str(self.root), json.dumps(result))
++
++    def reject(self, events=None):
++        try:
++            result = standby.evidence(self.root, self.events if events is None else events)
++        except ValueError:
++            return
++        self.assertIsNone(result)
++
++    def test_forward_generate_and_score(self):
++        self.case()
++        self.accept()
++        for mode in ("m2_val", "m2_test", "m3"):
++            for action in ("generate", "score"):
++                with self.subTest(mode=mode, action=action):
++                    self.case(mode, action)
++                    self.accept()
++
++    def test_real_exception_rendering_and_wrapped_generation(self):
++        self.case()
++        self.cmd[0] = "/opt/fixture/train/bin/python"
++        self.cmd.extend(["--data", "gsm8k_held="+str(self.root/"held.jsonl")])
++        self.events[-1] = stopped(self.cmd, native=True)
++        self.accept()
++        self.case("m3", "generate")
++        py = "/opt/fixture/eval/bin/python"
++        wrapped = [py, "-B", "-m", "operations.p012.a11_gpu_exec", "--worker", "0",
++                   "GPU-placeholder", py, *self.cmd[1:]]
++        self.events[-1] = stopped(wrapped, native=True)
++        self.accept()
++
++    def test_requires_immediately_preceding_measurement(self):
++        self.case()
++        stop = self.events[-1]
++        for events in ([], [stop], [self.event], [stop, self.event], self.events+[dict(event="finished")],
++                       [self.event, dict(event="training", run=self.name), stop],
++                       [dict(event="note1_replay", run=self.name), stop]):
++            with self.subTest(events=events):
++                self.reject(events)
++
++    def test_no_scientific_or_main_task_failures(self):
++        self.case()
++        detail = self.events[-1]["detail"]
++        for bad in ("ValueError: Wrong M1 weights", "RuntimeError: Admission closed",
++                    detail.replace("subprocess.CalledProcessError", "ValueError"),
++                    detail.replace("exit status 1.", "exit status 0.")):
++            with self.subTest(error=bad):
++                self.reject([self.event, dict(event="stopped", detail=bad)])
++        for module in ("experiments.p012.a11_addendum9", "experiments.p012.a11_addendum9_eval",
++                       "operations.p012.a11_note1_rebuild", "operations.p012.a11_note1_control"):
++            self.reject([self.event, stopped([*self.cmd[:3], module, *self.cmd[4:]])])
++
++    def test_wrong_command_or_output_option(self):
++        self.case()
++        for cmd in (self.cmd[:-1], self.cmd+["--out", str(self.output)], [*self.cmd[:4], "check", *self.cmd[5:]],
++                    ["python", "forward", "--out", str(self.output)], [*self.cmd, 0]):
++            self.reject([self.event, stopped(cmd)])
++        self.case("m2_val", "generate")
++        self.reject([self.event, stopped([*self.cmd[:-2], "score", self.cmd[-1]])])
++        self.reject([self.event, stopped([*self.cmd[:-2], "train", self.cmd[-1]])])
++
++    def test_endpoint_directory_and_measurement_must_match(self):
++        self.case()
++        stop = self.events[-1]
++        for uid in ("../"+self.name, self.name+"/..", str(self.job), MATH, ""):
++            with self.subTest(uid=uid):
++                self.reject([dict(self.event, endpoint=uid), stop])
++        for bad in (self.note/"jobs"/MATH/"m1", self.job/"m3", self.job/"m1_old", self.root/"m1"):
++            self.reject([self.event, stopped([*self.cmd[:-1], str(bad)])])
++        self.reject([dict(self.event, event="note1_m3"), stop])
++        self.case("m2_test", "score")
++        self.reject([dict(self.event, event="note1_m3"), self.events[-1]])
++
++    def test_wrong_source_and_timing_bindings(self):
++        self.case()
++        for path, changes in ((self.source, [dict(name=MATH), dict(code_commit=B3)]),
++                              (self.timing, [dict(code_commit=B2), dict(success=True),
++                                             dict(device_index=1), dict(phase="generation")])):
++            original = json.loads(path.read_text())
++            for fields in changes:
++                with self.subTest(fields=fields):
++                    path.write_text(json.dumps(dict(original, **fields)))
++                    self.reject()
++            path.write_text(json.dumps(original))
++        self.case("m2_val", "score")
++        self.timing.write_text(json.dumps(dict(json.loads(self.timing.read_text()), success=False)))
++        self.reject()
++
++    def test_missing_timing_log_or_completion(self):
++        for mode, action in (("m1", "forward"), ("m2_test", "score"), ("m3", "generate")):
++            self.case(mode, action)
++            for path in (self.log, self.source, self.timing):
++                with self.subTest(mode=mode, missing=path.name):
++                    data = path.read_bytes()
++                    path.unlink()
++                    try:
++                        self.reject()
++                    finally:
++                        path.write_bytes(data)
++
++    def test_aliased_evidence_or_written_score_is_not_a_failure(self):
++        self.case("m3", "score")
++        for path in (self.log, self.timing, self.source):
++            with self.subTest(alias=path.name):
++                copy = self.root/path.name
++                path.rename(copy)
++                path.symlink_to(copy)
++                try:
++                    self.reject()
++                finally:
++                    path.unlink()
++                    copy.rename(path)
++        (self.output/"row.json").write_text("{}")
++        self.reject()
++
++    def test_ready_or_ack_prevents_skip(self):
++        for folder in ("ready", "acks"):
++            self.case()
++            (self.note/folder/(self.name+".json")).write_text("{}")
++            self.reject()
++
++
++if __name__ == "__main__":
++    unittest.main()
