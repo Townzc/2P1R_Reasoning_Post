@@ -1,0 +1,11 @@
+1. Four separate one-second SSH drops during 40 hours of C1:
+2026-12-25T14:15:49.047323+00:00 connection pending RPC CalledProcessError
+2026-12-25T14:15:49.064706+00:00 connection pending RPC CalledProcessError
+2026-12-25T14:15:49.078820+00:00 connection pending RPC CalledProcessError
+2026-12-25T14:15:49.092494+00:00 connection pending RPC CalledProcessError
+   ('alive', [])
+2. One Note 1 child fails, the reviewed standby process takes over and C1 goes on:
+   ('alive', [])
+3. One publication collides with another publisher while the GPU worker waits for its receipt:
+2026-12-25T14:15:49.104082+00:00 publication pending ValueError Unpublished changes
+   ('alive', [])

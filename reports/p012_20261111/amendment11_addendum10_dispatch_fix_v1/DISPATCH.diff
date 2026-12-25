@@ -1,0 +1,731 @@
+diff --git a/operations/p012/a11_addendum10_dispatch.py b/operations/p012/a11_addendum10_dispatch.py
+index 41abeb186..3140dee04 100644
+--- a/operations/p012/a11_addendum10_dispatch.py
++++ b/operations/p012/a11_addendum10_dispatch.py
+@@ -24,0 +25 @@ from operations.p012.a11_addendum9_evidence import encode, require, sha
++from operations.p012 import a11_addendum10_uptime as clock, a11_addendum10_reporting as reporting
+@@ -56 +57,3 @@ def check(host=False):
+-    return dict(bindings_sha256=BINDINGS, dispatcher_sha256=q.sha256_file(Path(__file__)))
++    return dict(bindings_sha256=BINDINGS, dispatcher_sha256=q.sha256_file(Path(__file__)),
++                timing_sha256=q.sha256_file(Path(clock.__file__)),
++                reporting_sha256=q.sha256_file(Path(reporting.__file__)))
+@@ -115,0 +119,10 @@ def state_file(block, key):
++def worker_alive(pid):
++    require(type(pid) is int and pid > 1, "Invalid worker PID")
++    try:
++        # The command in parentheses can itself contain spaces or parentheses.
++        stat = (Path("/proc") / str(pid) / "stat").read_bytes()
++    except (FileNotFoundError, ProcessLookupError):
++        return False
++    return stat.rsplit(b")", 1)[1].split()[0] not in (b"Z", b"X", b"x")
++
++
+@@ -120 +133,2 @@ def snapshot(block):
+-        return dict(status="ready", ledger=budget.ledger(q.ROOT.parent))
++        return dict(status="ready", ledger=budget.ledger(q.ROOT.parent),
++                    uptime=clock.boundary_clock(q.ROOT.parent, "C1" if block=="S1" else "S1"))
+@@ -124,0 +139,2 @@ def snapshot(block):
++    # Read liveness first. A child can publish DONE and exit during a poll.
++    alive = worker_alive(tr.read(state_file(block, "PID")))
+@@ -132,4 +148 @@ def snapshot(block):
+-    pid = tr.read(state_file(block, "PID"))
+-    try:
+-        os.kill(pid, 0)
+-    except ProcessLookupError:
++    if not alive:
+@@ -181 +194,2 @@ def start(ticket):
+-                           encode(dict(result=result, ledger=budget.ledger(q.ROOT.parent))))
++                           encode(dict(result=result, ledger=clock.timed_ledger(
++                               q.ROOT.parent, block, budget.ledger(q.ROOT.parent)))))
+@@ -195,0 +210,83 @@ def rpc(*args, module=MODULE):
++class ConnectionOutage(RuntimeError):
++    """The same operation has failed continuously for 30 minutes."""
++
++
++def retry(operation, *args, publishing=False):
++    """Retry in place. Unrelated successful polls never restart this clock."""
++    since = None
++    while True:
++        try:
++            return operation(*args)
++        except ValueError as error:
++            if not publishing or str(error) not in {"Unpublished changes", "Unconfirmed release"}:
++                raise
++            pub.log("publication pending", type(error).__name__, str(error))
++            since = None
++            time.sleep(25)
++        except (sp.CalledProcessError, sp.TimeoutExpired, ConnectionError, TimeoutError) as error:
++            # Another publisher can move the branch between ls-remote and push.
++            if (publishing and isinstance(error, sp.CalledProcessError) and error.returncode == 1
++                    and isinstance(error.cmd, (list, tuple)) and list(error.cmd[:2]) == ["git", "push"]):
++                pub.log("publication pending", "git push rejected")
++                since = None
++                time.sleep(25)
++                continue
++            now = time.monotonic()
++            if since is None:
++                since = now
++                pub.log("connection pending", getattr(operation, "__name__", "RPC"),
++                        type(error).__name__)
++            if now - since >= 1800:
++                raise ConnectionOutage from None
++            time.sleep(min(5, 1800 - (now - since)))
++
++
++def wait_for_c1():
++    last_stop = None
++    # Lock only for the final event read. Never create the lock or steal it
++    # from a running scheduler. A busy lock means a standby may have taken over.
++    probe = """(
++        if flock -n -s -E 75 9; then
++            tail -n 1 events.jsonl
++        else
++            rc=$?
++            test "$rc" = 75 || exit "$rc"
++            echo '{"event":"scheduler_active"}'
++        fi
++    ) 9<gpu0.lock"""
++    while True:
++        raw = retry(pub.remote, "tail -n 1 events.jsonl")
++        event = json.loads(raw)["event"]
++        if event == "finished":
++            return
++        if event != "stopped":
++            last_stop = None
++        elif last_stop is None or raw != last_stop[0]:
++            last_stop = (raw, time.monotonic())
++        elif time.monotonic() - last_stop[1] >= 600:
++            latest = retry(pub.remote, probe)
++            require(latest != raw, "C1 idle for 10 minutes without a scheduler")
++            if json.loads(latest)["event"] == "finished":
++                return
++            last_stop = None
++        time.sleep(10)
++
++
++def launch(block, ticket):
++    # A broken SSH reply does not imply a failed start. Adopt the worker
++    # before retrying, and never relaunch an admitted block.
++    uncertain = False
++
++    def start_or_adopt():
++        nonlocal uncertain
++        if uncertain:
++            state = rpc("snapshot", block)
++            if state["status"] != "ready":
++                return state
++        uncertain = True
++        rpc("start", base64.urlsafe_b64encode(encode(ticket)).decode())
++        return rpc("snapshot", block)
++
++    return retry(start_or_adopt)
++
++
+@@ -202 +299 @@ def release(files, subject):
+-        return pub.release(files, subject)
++        return retry(pub.release, files, subject, publishing=True)
+@@ -280,0 +378 @@ def summarize(block, rows, result, ledger, ticket, next_decision=None):
++    items.update(reporting.render(block, report, rows, ledger))
+@@ -283 +381 @@ def summarize(block, rows, result, ledger, ticket, next_decision=None):
+-            "Publish exploratory Addendum 10 results through " + block)
++            "Publish exploratory Addendum 10 results pending review through " + block)
+@@ -288,6 +386 @@ def _watch():
+-    while True:
+-        event = json.loads(pub.remote("tail -n 1 events.jsonl"))["event"]
+-        if event == "finished":
+-            break
+-        require(event != "stopped", "C1 stopped before finishing")
+-        time.sleep(10)
++    wait_for_c1()
+@@ -296 +389 @@ def _watch():
+-        state = rpc("snapshot", block)
++        state = retry(rpc, "snapshot", block)
+@@ -298,0 +392,3 @@ def _watch():
++            timer = state.get("uptime")
++            if timer:
++                pub.store(HERE / (block + "_CLOCK_BEFORE.json"), encode(timer))
+@@ -302 +398,2 @@ def _watch():
+-                notify(f"C1 完成，用时 {b['C1']['hours']:.4f} 卡时。附注 1 用时 {b['note1']['hours']:.4f} 卡时。累计 {ledger['used_hours']:.4f} 卡时。")
++                notify(f"C1 完成，用时 {b['C1']['hours']:.4f} 卡时。附注 1 用时 {b['note1']['hours']:.4f} 卡时。累计 {ledger['used_hours']:.4f} 卡时。"
++                       + clock.summary(timer))
+@@ -304 +401 @@ def _watch():
+-            approval = audit() if decision["admission"]["admit"] else {}
++            approval = retry(audit) if decision["admission"]["admit"] else {}
+@@ -309 +406 @@ def _watch():
+-                notify(f"{block} {reason}，已无可运行任务。请负责人立即关机。")
++                notify(f"{block} {reason}，已无可运行任务。" + clock.unresolved(timer) + "请负责人立即关机。")
+@@ -315,2 +412 @@ def _watch():
+-            rpc("start", base64.urlsafe_b64encode(encode(ticket)).decode())
+-            state = rpc("snapshot", block)
++            state = launch(block, ticket)
+@@ -327 +423 @@ def _watch():
+-                    collect(name)
++                    retry(collect, name, publishing=True)
+@@ -335 +431 @@ def _watch():
+-            state = rpc("snapshot", block)
++            state = retry(rpc, "snapshot", block)
+@@ -342,2 +438,4 @@ def _watch():
+-        end = " 已无可运行任务，请负责人立即关机。" if block == "S2" else ""
+-        notify(f"{block} 完成，用时 {ledger['by_block'][block]['hours']:.4f} 卡时，累计 {ledger['used_hours']:.4f} 卡时。{end}")
++        timer = ledger.get("uptime")
++        end = (clock.unresolved(timer) + "已无可运行任务，请负责人立即关机。") if block == "S2" else ""
++        notify(f"{block} 完成，用时 {ledger['by_block'][block]['hours']:.4f} 卡时，累计 {ledger['used_hours']:.4f} 卡时。"
++               + clock.summary(timer) + end)
+@@ -352,11 +450,9 @@ def watch():
+-        for attempt in range(4):
+-            try:
+-                return _watch()
+-            except (sp.CalledProcessError, ConnectionError, TimeoutError):
+-                if attempt == 3:
+-                    notify("调度连接或发布失败，请立即检查队列。若无任务运行，请负责人关机。")
+-                    raise
+-                time.sleep(5)
+-            except Exception as error:
+-                notify(f"调度中止（{type(error).__name__}）。请立即检查队列，若无任务运行，请负责人关机。")
+-                raise
++        try:
++            return _watch()
++        except ConnectionOutage:
++            notify("调度连接连续失败 30 分钟，请立即检查队列。若无任务运行，请负责人关机。")
++            raise
++        except Exception as error:
++            detail = "已连续 10 分钟无新事件且 GPU 锁空闲。" if str(error) == "C1 idle for 10 minutes without a scheduler" else ""
++            notify(f"调度中止（{type(error).__name__}）。" + detail + "请立即检查队列，若无任务运行，请负责人关机。")
++            raise
+diff --git a/operations/p012/a11_addendum10_reporting.py b/operations/p012/a11_addendum10_reporting.py
+new file mode 100644
+index 000000000..e7373dc0f
+--- /dev/null
++++ b/operations/p012/a11_addendum10_reporting.py
+@@ -0,0 +1,142 @@
++"""Render the public Addendum 10 block tables from the dispatcher's verified inputs."""
++from __future__ import annotations
++
++import math
++
++from operations.p012 import a11_addendum10_analysis as analysis
++from operations.p012.a11_addendum10_analysis import require
++
++
++def _table(header, rows):
++    def line(row):
++        return "| " + " | ".join(map(str, row)) + " |"
++
++    return "\n".join([line(header), line(["---"] * len(header)), *map(line, rows)])
++
++
++def _at(mapping, key):
++    """Support both analyze() and its JSON round trip."""
++    return mapping[key] if key in mapping else mapping[str(key)]
++
++
++def _hours(value):
++    require(type(value) in (float, int) and math.isfinite(value) and value >= 0, "Invalid elapsed time")
++    return f"{value:.4f}"
++
++
++def timing(block, ledger, uptime=None):
++    """The GPU budget covers accelerator subprocesses. Uptime includes CPU work and waits."""
++    require(block in ("C1", "note1", "S1", "S2"), "Unknown timing block")
++    if uptime is None:
++        uptime = ledger.get("uptime")
++    require(isinstance(uptime, dict) and {"instance_hours", "block_wall_hours"} <= uptime.keys(),
++            "Block wall time and instance uptime are required")
++    metrics = (ledger["by_block"][block]["hours"], ledger["used_hours"],
++               uptime["block_wall_hours"], uptime["instance_hours"])
++    return _table(("Block", "Block GPU hours", "Cumulative GPU hours", "Block wall hours",
++                   "Instance uptime (hours)"), [(block, *map(_hours, metrics))])
++
++
++def _pct(value):
++    return "—" if value is None else f"{value:.2f}"
++
++
++def _scores(cell):
++    return (f"{cell['correct']}/{cell['questions']}", _pct(cell["accuracy_pct"]),
++            _pct(cell["boxed_pct"]), _pct(cell["accuracy_among_boxed_pct"]))
++
++
++def _interval(stat):
++    if stat["delta_pp"] is None:
++        return "—"
++    return f"{stat['delta_pp']:+.2f} [{_pct(stat['lower95_pp'])}, {_pct(stat['upper95_pp'])}]"
++
++
++def _s1(result, rows):
++    yield ("**† Every two-epoch control was trained before the deterministic settings were introduced.** "
++           "The 12 new 16-epoch runs used those settings. Both 512-question runs per student are archival. "
++           "The comparisons are exploratory, with one seed and one learning rate. "
++           "**Do not interpret individual S1 differences below 3 percentage points in absolute value.**")
++    yield ("N counts training questions. Boxed means that the scorer extracted a final boxed answer. "
++           "Accuracy among boxed answers uses each run's own denominator. A dash indicates an undefined value.")
++    new = {(row["model"], row["n"]): analysis.summary(row) for row in rows}
++    require(len(rows) == len(new) == 12, "Expected twelve S1 fits")
++    for model, name in (("llama_instruct", "Llama Instruct"), ("qwen_instruct", "Qwen Instruct"),
++                        ("llama_base", "Llama base")):
++        model_data = result["models"][model]
++        yield f"### {name} on {analysis.TASKS[model].upper()}"
++        scores, changes = [], []
++        for n in (*analysis.SIZES, 256, 512):
++            level = _at(model_data["levels"], n)
++            scores.append((n, "2†", *_scores(_at(level, 2))))
++            if n == 256:
++                continue
++            repeat = _at(level, 16)
++            if n != 512:
++                require(new[model, n] == repeat, "S1 scores differ from tested rows")
++            scores.append((n, 16, *_scores(repeat)))
++            comparison = _at(model_data["repeat_minus_two"], n)
++            changes.append((f"{n} × 16 − {n} × 2†", comparison))
++            if n <= 64:
++                comparison = _at(model_data["more_questions_minus_repeat"], n)
++                changes.append((f"{8*n} × 2† − {n} × 16", comparison))
++        yield _table(("N", "Epochs", "Correct / tested", "Accuracy (%)", "Boxed (%)",
++                      "Accuracy among boxed (%)"), scores)
++        yield _table(("Contrast (N × epochs)", "Accuracy (pp)", "Boxed (pp)", "Accuracy among boxed (pp)"),
++                     [(label, *(_interval(stats[k]) for k in ("accuracy", "boxed", "accuracy_among_boxed")))
++                      for label, stats in changes])
++
++
++def _s2(result, rows):
++    yield ("Llama Instruct on MATH. The three rate columns show correct answers out of 500 on holdout500. "
++           "Each draw and training schedule used the rate with the most correct answers, "
++           "breaking ties in favor of the lower rate. "
++           "Only the nine selected checkpoints were tested.")
++    selected = {row["run_id"]: row for row in rows if row.get("greedy") is not None}
++    require(len(rows) == 27 and len(selected) == len(result["selection"]) == 9, "Incomplete S2 selection")
++    tests = []
++    for cell in result["selection"]:
++        row = selected.pop(cell["run_id"])
++        require(all(cell[k] == value for k, value in analysis.summary(row).items())
++                and cell["selected_lr"] == row["lr"], "S2 selection differs from tested rows")
++        counts = [_at(cell["val_correct"], lr) for lr in analysis.RATES]
++        tests.append((*cell["coordinates"], *counts, f"{cell['selected_lr']:.0e}", *_scores(cell)))
++    yield _table(("Draw", "N", "Epochs", "1e-06", "3e-06", "1e-05", "Selected rate",
++                  "Correct / tested", "Accuracy (%)", "Boxed (%)", "Accuracy among boxed (%)"), tests)
++    yield _table(("Training schedule (N × epochs)", "Pooled accuracy (%)"),
++                 [(f"{n} × {epochs}", _pct(result["pooled_accuracy_pct"][f"{n}x{epochs}"]))
++                  for n, epochs in analysis.S2_CELLS])
++    comparisons = []
++    for key, label in (("repeat_minus_two", "32 × 16 − 32 × 2"),
++                       ("more_questions_minus_repeat", "256 × 2 − 32 × 16"),
++                       ("more_questions_minus_two", "256 × 2 − 32 × 2")):
++        stats = result[key]
++        pooled = stats["pooled"]
++        comparisons.append((label, *(_interval(_at(stats["by_draw"], d)) for d in analysis.c1.DRAWS),
++                            _interval(pooled), pooled["classification"]))
++    yield ("The pooled comparison averages the three draws within each question before resampling. "
++           "Classifications follow Addendum 9 §2.6.")
++    yield _table(("Accuracy contrast (pp)", *analysis.c1.DRAWS, "Pooled", "Classification"), comparisons)
++
++
++def render(block, report, rows, ledger, uptime=None) -> dict[str, bytes]:
++    """Return a complete in-memory README for one block without publishing or changing any inputs."""
++    require(block in ("S1", "S2") and report["review"] == "pending" and report["scope"] == "exploratory",
++            "Expected pending exploratory S1 or S2 analysis")
++    bootstrap = report["bootstrap"]
++    parts = [f"# Addendum 10 · {block} exploratory results",
++             "**Review pending.** All S1 and S2 analyses await independent review of each run. "
++             "They do not change the main C1 figure or conclusions.",
++             "## Time at block completion", timing(block, ledger, uptime),
++             "GPU hours count accelerator processes including failed attempts. Cumulative GPU hours start "
++             "at C1. Block wall time includes scoring and waiting between block boundaries. "
++             "Instance uptime runs from boot to this block's completion.",
++             "## Greedy test results",
++             f"Paired changes are in percentage points (pp) with 95% bootstrap intervals in brackets. "
++             f"The bootstrap resamples test questions {bootstrap['replicates']:,} times "
++             f"with seed {bootstrap['seed']}."]
++    table = _s1 if block == "S1" else _s2
++    parts.extend(table(report["blocks"][block], [row for row in rows if row["block"] == block]))
++    parts.append("Full precision estimates and registered prediction checks are in [ANALYSIS.json](ANALYSIS.json). "
++                 "Timing records are in [LEDGER.json](LEDGER.json).")
++    return {"README.md": ("\n\n".join(parts) + "\n").encode("utf-8")}
+diff --git a/operations/p012/a11_addendum10_uptime.py b/operations/p012/a11_addendum10_uptime.py
+new file mode 100644
+index 000000000..86fcb9a44
+--- /dev/null
++++ b/operations/p012/a11_addendum10_uptime.py
+@@ -0,0 +1,93 @@
++"""A800 active instance time is distinct from accelerator subprocess time.
++
++Use the instance's init process, never the host kernel's uptime. The predecessor
++boundary includes the entire interval between blocks, including scoring, queue
++start and receipt waits. All elapsed times refer to this running instance.
++"""
++from __future__ import annotations
++import datetime as dt
++import json
++import math
++import os
++from pathlib import Path
++import re
++
++
++def boot_epoch(proc=Path("/proc"), hz=None):
++    ticks = os.sysconf("SC_CLK_TCK") if hz is None else hz
++    # Fields after the final ')' begin with field 3. Field 22 is starttime.
++    parts = (proc/"1/stat").read_bytes().rsplit(b")",1)[1].split()
++    kernel, = [int(x.split()[1]) for x in (proc/"stat").read_text().splitlines()
++               if x.startswith("btime ")]
++    if kernel <= 0 or ticks <= 0 or int(parts[19]) < 0:
++        raise ValueError("Invalid instance clock")
++    return kernel + int(parts[19]) / ticks
++
++
++def deferred(root):
++    """Exclude a delayed measurement only once its verified ACK has been recorded."""
++    folder = root/"note1"
++    names = []
++    for f in sorted((folder/"deferred").glob("*.json")):
++        if f.is_symlink() or not re.fullmatch("[a-z0-9_]+",f.stem):
++            raise ValueError("Invalid deferred record")
++        ack = folder/"acks"/f.name
++        if not ack.is_file() or ack.is_symlink():
++            names.append(f.stem)
++    return names
++
++
++def timestamp(text):
++    value = dt.datetime.fromisoformat(text)
++    if value.tzinfo is None:
++        raise ValueError("Missing UTC offset")
++    return value.timestamp()
++
++
++def observe(root, previous=None, end=None, *, proc=Path("/proc"), hz=None):
++    now = dt.datetime.now(dt.timezone.utc).timestamp()
++    boot = boot_epoch(proc, hz)
++    end = timestamp(end) if end is not None else now
++    start = timestamp(previous) if previous else boot
++    if not (boot <= start <= end <= now+2) or not math.isfinite(end-start):
++        raise ValueError("Timing interval crosses an instance restart or invalid clock")
++    def utc(epoch):
++        return dt.datetime.fromtimestamp(epoch,dt.timezone.utc).isoformat()
++    return dict(instance_hours=(end-boot)/3600, instance_seconds=end-boot, observed_utc=utc(end),
++                instance_started_utc=utc(boot), block_started_utc=utc(start),
++                block_wall_hours=(end-start)/3600, block_wall_seconds=end-start,
++                method="Container PID 1 start, with host boot epoch and process ticks. Includes waits.",
++                deferred=deferred(root))
++
++
++def boundary_clock(root, previous_block):
++    if previous_block == "C1":
++        # C1 and Note 1 are interleaved. Both use this single elapsed interval.
++        event = json.loads((root/"events.jsonl").read_bytes().splitlines()[-1])
++        if event["event"]!="finished":
++            raise ValueError("C1 not complete")
++        return observe(root,end=event["time"])
++    if previous_block not in ("S1","S2"):
++        raise ValueError("Unknown timing boundary")
++    done = root/"a10/dispatch"/(previous_block+"_DONE.json")
++    return json.loads(done.read_bytes())["ledger"]["uptime"]
++
++
++def timed_ledger(root, block, raw):
++    previous = {"S1":"C1", "S2":"S1"}[block]
++    start = boundary_clock(root,previous)
++    return dict(raw,uptime=observe(root,previous=start["observed_utc"]))
++
++
++def summary(clock):
++    if not clock:
++        return ""
++    return ("本块含等待 %.4f 小时，实例自开机累计 %.4f 小时。"
++            % (clock["block_wall_hours"], clock["instance_hours"]))
++
++
++def unresolved(clock):
++    if not clock:
++        return ""
++    names = clock["deferred"]
++    return "附注 1 尚缺 " + "、".join(names) + "。" if names else "附注 1 无待补测量。"
+diff --git a/tests/test_p012_a11_addendum10_dispatch.py b/tests/test_p012_a11_addendum10_dispatch.py
+index f272a3a09..2d7548127 100644
+--- a/tests/test_p012_a11_addendum10_dispatch.py
++++ b/tests/test_p012_a11_addendum10_dispatch.py
+@@ -8 +8 @@ import unittest
+-from unittest.mock import patch
++from unittest.mock import call, patch
+@@ -16,0 +17 @@ def ledger(used=51, s1=0):
++                uptime=dict(instance_hours=used+3, block_wall_hours=1.5, deferred=[]),
+@@ -165,0 +167,7 @@ class Dispatch(unittest.TestCase):
++            self.assertEqual("pending", aggregate["review"])
++            for block in ("S1","S2"):
++                document = (d.BASE / "analysis" / block / "README.md").read_text()
++                self.assertIn("Review pending", document)
++                self.assertIn("Instance uptime", document)
++            self.assertIn("实例自开机累计", alerts[-1])
++            self.assertIn("无待补测量", alerts[-1])
+@@ -171,0 +180,103 @@ class Dispatch(unittest.TestCase):
++    def use_clock(self):
++        self.seconds = 0
++        def advance(duration):
++            self.seconds += duration
++        self.enterContext(patch.object(d.time, "monotonic", side_effect=lambda: self.seconds))
++        self.enterContext(patch.object(d.time, "sleep", side_effect=advance))
++        self.enterContext(patch.object(d.pub, "log"))
++        self.enterContext(patch.object(d, "check", return_value={}))
++        return self.enterContext(patch.object(d, "notify"))
++
++    def test_outage_clears_after_each_success(self):
++        note = self.use_clock()
++        drop = d.sp.CalledProcessError(255, "ssh")
++        events = ([drop] * 359 + [b'{"event":"training"}']) * 4 + [b'{"event":"finished"}']
++        with patch.object(d.pub, "remote", side_effect=events):
++            d.wait_for_c1()
++        self.assertEqual(self.seconds, (359 * 5 + 10) * 4)
++        note.assert_not_called()
++
++    def test_continuous_audit_failure_has_own_clock(self):
++        note = self.use_clock()
++        with patch.object(d.pub, "remote", return_value=b'{"event":"finished"}') as event, \
++                patch.object(d, "rpc", return_value=dict(status="ready", ledger=ledger())) as rpc, \
++                patch.object(d, "audit", side_effect=d.sp.CalledProcessError(128, "git")):
++            with self.assertRaises(d.ConnectionOutage):
++                d.watch()
++        self.assertEqual(self.seconds, 1800)
++        event.assert_called_once()
++        rpc.assert_called_once_with("snapshot", "S1")
++        self.assertEqual(sum("30 分钟" in entry.args[0] for entry in note.call_args_list), 1)
++
++    def test_rpc_drop_after_start_adopts_worker(self):
++        self.use_clock()
++        running = dict(status="running")
++        with patch.object(d, "rpc", side_effect=[TimeoutError(), ConnectionError(), running]) as rpc:
++            self.assertEqual(d.launch("S1", {}), running)
++            self.assertEqual([c.args[0] for c in rpc.call_args_list], ["start", "snapshot", "snapshot"])
++
++    def test_continuous_start_failure_cannot_reset_on_ready_snapshot(self):
++        self.use_clock()
++        def offline(action, arg):
++            if action == "start":
++                raise ConnectionError()
++            return dict(status="ready")
++        with patch.object(d, "rpc", side_effect=offline):
++            with self.assertRaises(d.ConnectionOutage):
++                d.launch("S1", {})
++        self.assertEqual(self.seconds, 1800)
++
++    def test_stopped_then_takeover_or_busy(self):
++        note = self.use_clock()
++        stop = b'{"event":"stopped"}'
++        finish = b'{"event":"finished"}'
++        with patch.object(d.pub, "remote", side_effect=[stop, b'{"event":"note1_deferred"}', finish]) as remote:
++            d.wait_for_c1()
++            self.assertEqual(remote.call_count, 3)
++        for latest in (b'{"event":"scheduler_active"}', b'{"event":"training"}', finish):
++            with patch.object(d.pub, "remote", side_effect=[stop]*61 + [latest, finish]) as remote:
++                d.wait_for_c1()
++                self.assertIn("9<gpu0.lock", remote.call_args_list[61].args[0])
++        note.assert_not_called()
++
++    def test_stopped_clock_resets_on_new_event_and_final_lock_read(self):
++        note = self.use_clock()
++        old = b'{"event":"stopped","time":"old"}'
++        new = b'{"event":"stopped","time":"new"}'
++        with patch.object(d.pub, "remote", side_effect=[old]*59 + [new]*62) as remote:
++            with self.assertRaisesRegex(ValueError, "idle for 10 minutes"):
++                d.watch()
++            self.assertIn("flock", remote.call_args.args[0])
++        self.assertEqual(self.seconds, 590+600)
++        note.assert_called_once()
++
++    def test_publication_retry_only_for_transient_conflicts(self):
++        note = self.use_clock()
++        dest = d.BASE / "row.json"
++        first = d.sp.CalledProcessError(1, ["git", "push"])
++        with patch.object(d.pub, "release", side_effect=[first, ValueError("Unpublished changes"),
++                          ValueError("Unconfirmed release"), "f"*40]) as release:
++            self.assertEqual(d.release([dest], "subject"), "f"*40)
++            self.assertEqual(release.call_args_list, [call([dest], "subject")]*4)
++        self.assertEqual(self.seconds, 75)
++        self.assertEqual(d.pub.log.call_count, 3)
++        with patch.object(d.pub, "release", side_effect=ValueError("Published blob mismatch")) as release:
++            with self.assertRaisesRegex(ValueError, "blob mismatch"):
++                d.release([dest], "subject")
++            release.assert_called_once()
++        note.assert_not_called()
++
++    def test_proc_state_and_completion_race(self):
++        for status, alive in [(b"Z", False), (b"X", False), (b"S", True), (b"R", True)]:
++            with patch.object(Path, "read_bytes", return_value=b"123 (data ) worker) "+status+b" 42 1"):
++                self.assertEqual(d.worker_alive(123), alive)
++        with patch.object(Path, "read_bytes", side_effect=FileNotFoundError):
++            self.assertFalse(d.worker_alive(123))
++        with patch.object(d, "STATE", self.base), patch.object(d.q, "ROOT", self.base), \
++                patch.object(d, "worker_alive", return_value=False):
++            d.pub.store(d.state_file("S1", "START"), b"{}")
++            d.pub.store(d.state_file("S1", "PID"), b"123")
++            self.assertEqual(d.snapshot("S1")["status"], "failed")
++            d.pub.store(d.state_file("S1", "DONE"), d.encode(dict(result=dict(rows=[]))))
++            self.assertEqual(d.snapshot("S1")["status"], "done")
++
+diff --git a/tests/test_p012_a11_addendum10_reporting.py b/tests/test_p012_a11_addendum10_reporting.py
+new file mode 100644
+index 000000000..ecd491a46
+--- /dev/null
++++ b/tests/test_p012_a11_addendum10_reporting.py
+@@ -0,0 +1,108 @@
++"""CPU rehearsal of publication tables on synthetic S1 and S2 outcomes."""
++import json
++import unittest
++from unittest.mock import patch
++
++from experiments.p012 import a11_addendum10_data as data
++from operations.p012 import a11_addendum10_analysis as analysis
++from operations.p012 import a11_addendum10_reporting as reporting
++from operations.p012.a11_addendum9_evidence import SENSITIVE
++
++
++def labels(n, correct, boxed):
++    return dict(greedy={i: int(i < correct) for i in range(n)},
++                boxed={i: int(i < boxed) for i in range(n)})
++
++
++def rehearsal():
++    refs = {(model, n, epochs): labels(analysis.c1.N[analysis.TASKS[model]], 500, 1000)
++            for model, n, epochs in analysis.OLD}
++    rows = []
++    for cell in data.grid_rows():
++        row = data.identity(*cell)
++        if row["block"] == "S1":
++            q = analysis.c1.N[row["task"]]
++            if row["n"] == 16:
++                row.update(labels(q, 0, 0))
++            else:
++                row.update(labels(q, 499 if row["n"] == 128 else 650, 1000))
++        else:
++            row["val_correct"] = {1e-6: 123, 3e-6: 123, 1e-5: 90}[row["lr"]]
++            if row["lr"] == 1e-6:
++                row.update(labels(5000, {(32, 2): 500, (32, 16): 650, (256, 2): 700}
++                                  [row["n"], row["epochs"]], 1000))
++        rows.append(row)
++    with patch.object(analysis.c1, "REPLICATES", 12):
++        return rows, analysis.analyze(rows, refs)
++
++
++class ReportingTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.rows, cls.report = rehearsal()
++        cls.uptime = dict(instance_hours=58.25, instance_seconds=209700.0, block_wall_hours=2.125,
++                          observed_utc="2026-12-25T12:00:00Z", method="private-source", deferred=[])
++        cls.ledger = dict(used_hours=51.125, by_block={"S1": {"hours": 1.375}, "S2": {"hours": 1.625}},
++                          uptime=cls.uptime)
++
++    def readme(self, block):
++        result = reporting.render(block, self.report, self.rows, self.ledger)
++        self.assertEqual(list(result), ["README.md"])
++        self.assertIsInstance(result["README.md"], bytes)
++        self.assertIsNone(SENSITIVE.search(result["README.md"]))
++        text = result["README.md"].decode()
++        self.assertIn("Review pending", text)
++        self.assertIn("independent review of each run", text)
++        self.assertIn("20261217", text)
++        self.assertNotIn("private-source", text)
++        replay = json.loads(json.dumps(self.report))
++        self.assertEqual(result, reporting.render(block, replay, self.rows, self.ledger, self.uptime))
++        return text
++
++    def test_s1_controls_and_caution(self):
++        text = self.readme("S1")
++        self.assertIn("before the deterministic settings", text)
++        self.assertIn("below 3 percentage points in absolute value", text)
++        self.assertEqual(text.count(" | 2† | "), 18)
++        self.assertEqual(text.count(" | 16 | "), 15)
++        self.assertEqual(text.count("× 2† − "), 9)
++        self.assertEqual(text.count("× 2† |"), 15)
++        self.assertNotIn("1024 × 2", text)
++        self.assertIn("| 16 | 16 | 0/5000 | 0.00 | 0.00 | — |", text)
++        self.assertIn("| 128 × 16 − 128 × 2† | -0.02 [", text)
++        self.assertIn("| S1 | 1.3750 | 51.1250 | 2.1250 | 58.2500 |", text)
++        self.assertNotIn("holdout500", text)
++
++    def test_s2_ties_validation_only_and_pooled_statistics(self):
++        text = self.readme("S2")
++        self.assertIn("| S2 | 1.6250 | 51.1250 | 2.1250 | 58.2500 |", text)
++        self.assertEqual(text.count("| 123 | 123 | 90 | 1e-06 |"), 9)
++        self.assertIn("| 32 × 16 | 13.00 |", text)
++        self.assertIn("| 32 × 16 − 32 × 2 | +3.00 [", text)
++        self.assertIn("| clear |", text)
++        self.assertNotIn("2†", text)
++
++    def test_required_timing_and_explicit_source(self):
++        ledger = {k: v for k, v in self.ledger.items() if k != "uptime"}
++        self.assertEqual(reporting.render("S1", self.report, self.rows, ledger, self.uptime),
++                         reporting.render("S1", self.report, self.rows, self.ledger))
++        for uptime in (None, {}, dict(self.uptime, block_wall_hours=-0.5),
++                       dict(self.uptime, instance_hours=float("inf")), dict(self.uptime, instance_hours=True)):
++            with self.subTest(uptime=uptime), self.assertRaises(ValueError):
++                reporting.render("S1", self.report, self.rows, ledger, uptime)
++
++    def test_mismatched_or_incomplete_inputs(self):
++        for block in ("S1", "S2"):
++            with self.assertRaises(ValueError):
++                reporting.render(block, dict(self.report, review="approved"), self.rows, self.ledger)
++            with self.assertRaises(ValueError):
++                reporting.render(block, self.report, [], self.ledger)
++            altered = list(self.rows)
++            i = next(i for i, row in enumerate(altered) if row["block"] == block and row.get("greedy"))
++            altered[i] = dict(altered[i], **labels(5000, 7, 7))
++            with self.assertRaises(ValueError):
++                reporting.render(block, self.report, altered, self.ledger)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_p012_a11_addendum10_uptime.py b/tests/test_p012_a11_addendum10_uptime.py
+new file mode 100644
+index 000000000..9b00303ce
+--- /dev/null
++++ b/tests/test_p012_a11_addendum10_uptime.py
+@@ -0,0 +1,49 @@
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from operations.p012 import a11_addendum10_uptime as u
++
++
++class Uptime(unittest.TestCase):
++    def setUp(self):
++        temp = TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name)
++        self.proc = self.root/"proc"
++        (self.proc/"1").mkdir(parents=True)
++        (self.proc/"stat").write_text("cpu 0 0 0\nbtime 1700000000\n")
++        # 3600 s after host boot. Include spaces and parentheses in the comm field.
++        (self.proc/"1/stat").write_text("1 (init (active)) S "+"0 "*18+"360000 12\n")
++
++    def test_clock_includes_waits_and_excludes_kernel_history(self):
++        when = "2023-11-15T01:13:20+00:00"
++        previous = "2023-11-15T00:13:20+00:00"
++        clock = u.observe(self.root, previous, when, proc=self.proc, hz=100)
++        self.assertEqual(2,clock["instance_hours"])
++        self.assertEqual(1,clock["block_wall_hours"])
++        self.assertIn("2.0000",u.summary(clock))
++        with self.assertRaises(ValueError):
++            u.observe(self.root,when,previous,proc=self.proc,hz=100)
++        with self.assertRaises(ValueError):
++            u.observe(self.root,"2023-11-14T22:13:21+00:00",when,proc=self.proc,hz=100)
++
++    def test_deferred_and_ack(self):
++        for name in ("deferred","acks"):
++            (self.root/"note1"/name).mkdir(parents=True)
++        for name in ("one","two"):
++            (self.root/"note1/deferred"/(name+".json")).write_text("{}")
++        (self.root/"note1/acks/one.json").write_text("{}")
++        self.assertEqual(u.deferred(self.root),["two"])
++        self.assertIn("two",u.unresolved(dict(deferred=["two"])))
++        self.assertIn("无待补",u.unresolved(dict(deferred=[])))
++
++    def test_closed_intervals(self):
++        folder=self.root/"a10/dispatch"
++        folder.mkdir(parents=True)
++        doc={"ledger":{"uptime":{"observed_utc":"2026-12-25T13:00:00+00:00"}}}
++        (folder/"S1_DONE.json").write_text(json.dumps(doc))
++        self.assertEqual(u.boundary_clock(self.root,"S1"),doc["ledger"]["uptime"])
++        (self.root/"events.jsonl").write_text('{"event":"training"}\n')
++        with self.assertRaises(ValueError):
++            u.boundary_clock(self.root,"C1")
