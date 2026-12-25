@@ -5468,3 +5468,7 @@ Codex implemented the R model-export control, validation endpoints, single-devic
 ## Amendment 11 Addendum 9, Tinker request review, 2026-12-25 PST
 
 Codex replayed teacher filtering and rewrite choices, assembled the remaining private prompt bank, and verified Qwen3-8B and Qwen3.5-4B rendering and the conditional student requests on CPU. [Tinker review](reports/p012_20261111/amendment11_addendum9_review_t_v1/README.md)
+
+## Amendment 11 Addendum 9, deterministic control and single-device queue, 2026-12-25 PST
+
+Codex retained the failed original trace and ran the revised paired control. All 128 losses matched after deterministic execution was enabled. Codex added a single-device queue and a separate publication worker, simulated both boundary directions and no expansion, tested interrupted publication with a temporary Git remote, and checked the private backup of 39 LogiQA streams. [Execution records](reports/p012_20261111/amendment11_addendum9_results_v1/README.md)

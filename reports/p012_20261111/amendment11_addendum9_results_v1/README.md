@@ -11,3 +11,11 @@ C1 starts with the 20261203 Qwen Instruct GSM8K R control at 1e-5. The no-save t
 ## First control
 
 [Original control](verification/CONTROL_ORIGINAL.json) failed before the first snapshot could have affected training. The run remains excluded. [Revised controls](../amendment11_addendum9_review_b_v2/README.md) keep the same loss tolerance and bind deterministic execution.
+
+## Revised control and queue
+
+The two [deterministic traces](verification/CONTROL_DETERMINISTIC.json) agree on all 128 logged losses. The maximum absolute difference is 0.0000 with a tolerance of 0.0002. Both match the S1 first loss of 0.5062. The 1,024-update run must complete, its saved state must reproduce this trace, and every snapshot must pass verification before evaluation.
+
+The single-device [queue](../../../operations/p012/a11_addendum9_queue.py) checks the complete control receipt and all native training requests. It submits the four snapshots from the initial R fit before admitting further fits. Every completed evaluation has a [portable evidence archive](../../../operations/p012/a11_addendum9_evidence.py), score row and binding. The [collector](../../../operations/p012/a11_addendum9_publish.py) verifies the pushed objects before acknowledging a checkpoint for shard retirement. Unreleased weights remain on the host. Each deletion generates a separate receipt. The admission cutoff is the end of January 3 Pacific time. No runtime timer truncates a fit.
+
+The first 12 fits and 21 checkpoints determine the time multiplier relative to 3.2 GPU hours. The projection scales the registered 42.9 core hours plus five hours of boundary work. A projection over 60 hours stops the queue. The queue computes extensions from final validation counts only.
