@@ -1,0 +1,21 @@
+{
+ "protocol": "audit/claude/20261217a/P012_AMENDMENT_11_ADDENDUM_9.md @ 29c90cacc67c09bf7a72e7457857d9a206b43e03",
+ "packet": "B",
+ "packet_path": "reports/p012_20261111/amendment11_addendum9_review_b_v3/",
+ "target_commit": "c3e5de696306aa9ddc0a64a247a16afb23a7a6c8",
+ "verdict": "accepted",
+ "scope": "Note 1 measurements M1 to M3, the eight exact replays and the updated queue. C1 training and evaluation stay bound to 045c27ce9eb8794df9bc498198eb8d8eadd26226.",
+ "conditions": [
+  "补做一格：R，qwen_instruct × gsm8k，抽样 20261203，3e-6，不做任何中间存盘。最终分片哈希和 1,024 步 loss 与已记录的相同。在 C1 分析发布之前完成。它取代包 B 第二版结论里的补做一；补做二由八次重建覆盖。",
+  "重建的哈希对不上就停下报告，不使用那份权重，不删除任何文件。",
+  "M1 的数值设置在第一份 M1 之后不再改动。",
+  "C1 与附注 1 的分析在我逐格复核之前标为待审。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 8,
+  "independent_cpu_checks_total": 8,
+  "unit_tests_passed_locally": 51,
+  "unit_tests_skipped_locally": 1
+ },
+ "review": "audit/claude/20261225b/REVIEW_c3e5de69_ADDENDUM9_PACKET_B3.md"
+}
