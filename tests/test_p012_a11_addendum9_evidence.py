@@ -147,6 +147,10 @@ class Evidence(unittest.TestCase):
         self.assertEqual(receipt, json.loads((self.root/"receipts"/(run+".json")).read_text()))
         self.assertFalse(list(work.glob("*.safetensors")))
         self.assertTrue((work/"config.json").is_file())
+        self.assertEqual(len(receipt["tokenizers_kept_by_digest"]), 2)
+        for entry in receipt["tokenizers_kept_by_digest"]:
+            self.assertFalse((work/entry["path"]).exists())
+            self.assertEqual(ev.sha256_file(self.root/"retired_tokenizer_blobs"/entry["sha256"]),entry["sha256"])
 
     def test_final_complete_sampling_and_shard_alias(self):
         out, run = example(self.root, 16)

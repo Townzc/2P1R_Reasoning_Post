@@ -292,7 +292,9 @@ def validate_shards(folder, entries, pending):
     require(shards and len(entries) == len(expected), "No unique model shards")
     actual = {p.name for p in folder.iterdir()}
     absent = set(expected)-actual
-    require(not actual-set(expected) and (not absent or pending and absent <= {e["path"] for e in shards}),
+    acknowledged = {e["path"] for e in shards} | {"tokenizer.json", "tokenizer_config.json", "merges.txt",
+                                                    "vocab.json", "added_tokens.json"}
+    require(not actual-set(expected) and (not absent or pending and absent <= acknowledged),
             "Checkpoint inventory changed")
     identities = {}
     for name in sorted(actual):
@@ -302,6 +304,29 @@ def validate_shards(folder, entries, pending):
                 and sha256_file(path) == expected[name]["sha256"], "Checkpoint file no longer matches")
         identities[name] = (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns)
     return shards, identities
+
+
+def pool_tokenizers(root, work, entries):
+    """After publication only, retain one byte-identical copy per tokenizer digest."""
+    pool = directory(root, "retired_tokenizer_blobs", create=True)
+    folder = directory(work, "checkpoint")
+    selected = [e for e in entries if e["path"] in
+                {"tokenizer.json", "tokenizer_config.json", "merges.txt", "vocab.json", "added_tokens.json"}]
+    for item in selected:
+        digest = item["sha256"]
+        require(re.fullmatch(r"[a-f0-9]{64}",digest), "Unexpected tokenizer hash")
+        source, target = folder/item["path"], pool/digest
+        if source.exists():
+            raw = blob(source)
+            require(sha(raw)==digest and len(raw)==item["bytes"], "Tokenizer changed")
+            if not target.exists():
+                publish(target,raw)
+        require(sha(blob(target))==digest and target.stat().st_size==item["bytes"], "Missing tokenizer backup")
+        if source.exists():
+            require(sha(blob(source))==digest and source.stat().st_nlink==1, "Unexpected tokenizer alias")
+            source.unlink()
+    syncdir(folder)
+    return selected
 
 
 def retire(root, name, commit, zip_sha256, row_sha256):
@@ -347,7 +372,8 @@ def retire(root, name, commit, zip_sha256, row_sha256):
             os.fsync(fd)
         finally:
             os.close(fd)
-        result = dict(plan, retired_utc=datetime.now(timezone.utc).isoformat(),
+        copied = pool_tokenizers(root, work, json.loads(manifest))
+        result = dict(plan, tokenizers_kept_by_digest=copied, retired_utc=datetime.now(timezone.utc).isoformat(),
                       retired_bytes=sum(s["bytes"] for s in shards))
         publish(receipt, encode(result))
         return result
