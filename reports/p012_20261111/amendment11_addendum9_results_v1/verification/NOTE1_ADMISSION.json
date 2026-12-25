@@ -1,0 +1,69 @@
+{
+  "review": {
+    "A": {
+      "commit": "148613f2040b7de4406e80f3795729f692059167",
+      "file": "audit/claude/20261225a/VERDICT_ADDENDUM9_A.json",
+      "verdict_sha256": "dbe298376f868f29d8c20bf7b4fc4e91352a9cfe4e3282f6a297314b0f0672b7",
+      "target_commit": "e9d6b8951ff174a9cf6e069bba00e51a8dc57376",
+      "verdict": "accepted"
+    },
+    "B_v2": {
+      "commit": "148613f2040b7de4406e80f3795729f692059167",
+      "file": "audit/claude/20261225a/VERDICT_ADDENDUM9_B.json",
+      "verdict_sha256": "c3efd9c347fdb88781acc7f3828e8a8a3570db5d7ff25606c50ef7af662496da",
+      "target_commit": "045c27ce9eb8794df9bc498198eb8d8eadd26226",
+      "verdict": "accepted"
+    },
+    "T": {
+      "commit": "36f8c56cfc46acee0d1c3e04748445e2227b0bea",
+      "file": "audit/claude/20261225a/VERDICT_ADDENDUM9_T.json",
+      "verdict_sha256": "51bb68272e8c81ae62567c7113bf2aac7e4cbc0704aa8beab4f5d1a2f32d6a4c",
+      "target_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+      "verdict": "accepted"
+    },
+    "B_v3": {
+      "commit": "aa5d06b8b6c6e0a3ec3a731edaa7ab77c3211591",
+      "file": "audit/claude/20261225b/VERDICT_ADDENDUM9_B.json",
+      "verdict_sha256": "92a3aa75332a200b8343e206eae71020cbd7a4ab64f8bbe7ca14e98e069e886a",
+      "target_commit": "c3e5de696306aa9ddc0a64a247a16afb23a7a6c8",
+      "verdict": "accepted"
+    }
+  },
+  "original_accepted_endpoints": 14,
+  "review_status_of_new_results": "pending",
+  "no_intermediate_export_R": {
+    "source": "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr3em06_s17_v1",
+    "steps": 1024,
+    "expected_losses_sha256": "661c37cdb8afb130001dda6ae93eaf147bf41d7dec558f1067315f2f60ed2500",
+    "checkpoint_steps": [
+      1024
+    ],
+    "evaluate": false
+  },
+  "L_in_exact_replays": {
+    "source": "a11_c1_det_qwen_instruct_gsm8k_20261203_l_lr3em06_s17_v1",
+    "steps": 128,
+    "expected_trace_sha256": "44fe1f15f8deb30546844da32de58fb6232d0c6d106036ca08ea4379f82194fd"
+  },
+  "measurements": {
+    "revision": "c3e5de696306aa9ddc0a64a247a16afb23a7a6c8",
+    "assignment": "descriptive only",
+    "logits": "bfloat16 projection followed by float32 argmax and cross-entropy",
+    "reduction": "float64",
+    "freeze": "before the first M1"
+  },
+  "tests": {
+    "passed": 377,
+    "skipped": 1,
+    "torch_suite_already_checked": 8,
+    "distinct_passing": 378
+  },
+  "source_sha256": {
+    "operations/p012/a11_note1_control.py": "69ce823617b72dd5e860246d1b2d4650a0b1ed5ac61412915ccf852f8f21ce39",
+    "operations/p012/a11_note1_conditions.py": "17fd49d702bf0983b83e500c43e9a8d40b667e94a5e9dd29e79c76c4797ba279",
+    "operations/p012/a11_note1_smoke.py": "68c33e57653953e56369cee1f502f0c73102b4609980e5d2f40bdc4d217f2975",
+    "tests/test_p012_a11_note1_control.py": "2e9c7d1b9cd15da640250c4f1bbed2ac70dc2389521c03d46d6b864236b7b569",
+    "tests/test_p012_a11_note1_conditions.py": "66bc5168fbef8d72ed469c440b181b7b967165693f65b120b8afd7c79d55ea09",
+    "tests/test_p012_a11_note1_smoke.py": "150bdb28e39b705f9f429c0873407e450f0e973589a0759a85260ff2c6b5a7bc"
+  }
+}
