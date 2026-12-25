@@ -1,0 +1,1434 @@
+diff --git a/experiments/p012/a11_addendum9.py b/experiments/p012/a11_addendum9.py
+new file mode 100644
+index 000000000..328530c68
+--- /dev/null
++++ b/experiments/p012/a11_addendum9.py
+@@ -0,0 +1,381 @@
++"""P012 C1 training, model-only R snapshots and the paired 128-step control.
++
++The orchestrator handles review, budget, device locking, evaluation and publication.
++The control replays the first 128 steps of the 1024-step R schedule. No setting
++in the LLaMA-Factory recipe is changed to shorten the control's schedule.
++"""
++from __future__ import annotations
++
++import argparse
++from collections import Counter
++from decimal import Decimal
++from functools import lru_cache
++import hashlib
++import importlib.metadata as metadata
++import json
++import math
++import os
++from pathlib import Path
++import shutil
++import sys
++from zipfile import ZipFile
++
++from .a11_logiqa import VERSIONS, model_spec
++from .evaluation import execution_commit, sha256_file
++from .local_b0 import launch, save, verify_versions
++from .training_config import CELLS, LI_COMMIT, grid_dose, training_config
++
++ROOT = Path("/p012/a9")
++REPORT = Path("reports/p012_20261111")
++DATA = REPORT / "amendment11_addendum9_review_a_v1/DATA.json"
++DATA_SHA = "3fe4971fbaa9e8648e93835a8a7ce6344f5912693e68025babee7d8c82a1088d"
++PROTOCOL = "29c90cacc67c09bf7a72e7457857d9a206b43e03"
++FAMILIES = {"qwen_instruct": "qwen", "llama_instruct": "llama3"}
++DRAWS = (20261203, 20261204, 20261205)
++SHAPES = {k: CELLS[k] for k in ("L", "P", "K8", "R")}
++RATES = {"gsm8k": (1e-6, 3e-6, 1e-5), "math": (3e-7, 1e-6, 3e-6)}
++OUTER = {"gsm8k": (3e-7, 3e-5), "math": (1e-7, 1e-5)}
++FIRST = ("qwen_instruct", "gsm8k", DRAWS[0], "R", 1e-5)
++SNAPSHOTS = (128, 256, 512)
++TOLERANCE = Decimal("0.0002")
++# SHA-256 of the S1 training input, step-1 trainer log, SHA-256 of the public packet.
++S1 = {
++    20261203: ("5fc82310c8a78fec3ef47927b1c69a0e04ff83a570d87d652c029fde63fa0efb",
++               .5062, "825fc74050e910eea433862ed4802e333a96cd6b7c1a317e7db49982f0831693"),
++    20261204: ("baf09b74d05cd0db68c2eca5691ae47e9ac4d19b16ca460f5bd91907bfe57e9e",
++               .4641, "7bf7b691f53ac02207807f94fc42f6083ab89fd3c5a42469ef59b6c650208b48"),
++    20261205: ("3725e5d05f2f6e0e8cd0a01f300b0c16495f7054d5e2a8265f0ba515f2a45ca1",
++               .4528, "a6f41dc730464ba5e71bdc46a9c074416b2887ad6e3e09ca608bdf8d45e1edbe"),
++}
++
++
++def read(path):
++    return json.loads(path.read_bytes())
++
++
++def registered():
++    for model in FAMILIES:
++        for task in RATES:
++            for draw in DRAWS:
++                for cell in SHAPES:
++                    for lr in RATES[task] + OUTER[task]:
++                        yield model, task, draw, cell, lr
++
++
++def run_id(model, task, draw, cell, lr, attempt=1):
++    if (model not in FAMILIES or task not in RATES or cell not in SHAPES or draw not in DRAWS
++            or lr not in RATES[task] + OUTER[task] or attempt not in (1, 2)):
++        raise ValueError("Unregistered C1 training")
++    rate = format(lr, ".0e").replace("-", "m")
++    return f"a11_c1_{model}_{task}_{draw}_{cell.lower()}_lr{rate}_s17_v{attempt}"
++
++
++def extension(task, correct):
++    scores = {float(k): v for k, v in correct.items()}
++    if (len(correct) != 3 or set(scores) != set(RATES[task])
++            or any(type(v) is not int or not 0 <= v <= 500 for v in scores.values())):
++        raise ValueError("Need all three final validation counts out of 500")
++    best = min(scores, key=lambda lr: (-scores[lr], lr))
++    low, _, high = RATES[task]
++    return {low: OUTER[task][0], high: OUTER[task][1]}.get(best)
++
++
++def validate_boundary(spec, decision):
++    if any(decision[k] != spec[k] for k in ("model", "task", "cell")) or decision["draw"] != DRAWS[0]:
++        raise ValueError("Boundary decision belongs to another group")
++    if spec["lr"] != decision["extra_lr"] or spec["lr"] != extension(spec["task"], decision["validation_correct"]):
++        raise ValueError("Untriggered extension")
++
++
++@lru_cache(None)
++def historical(model, task, cell):
++    path = REPORT / f"tier1_{model}_{task}_s17_v1" / f"{cell}_evidence.zip"
++    with ZipFile(path) as z:
++        raw = z.read("training/MANIFEST.json")
++    return json.loads(raw)["config"], hashlib.sha256(raw).hexdigest()
++
++
++@lru_cache(None)
++def inspect_data(root, task, draw, name):
++    if sha256_file(DATA) != DATA_SHA:
++        raise ValueError("Package A manifest changed")
++    spec = read(DATA)["tasks"][task]["draws"][str(draw)]["files"][name]
++    path = root / "data" / task / str(draw) / name
++    blob = path.read_bytes()
++    if len(blob) != spec["bytes"] or hashlib.sha256(blob).hexdigest() != spec["sha256"]:
++        raise ValueError("Package A training hash mismatch")
++    rows = [json.loads(line) for line in blob.splitlines()]
++    if len(rows) != spec["rows"] or any(r["task"] != task for r in rows):
++        raise ValueError("Wrong task or row count")
++    counts = Counter(r["parent_id"] for r in rows)
++    stats = {}
++    for family in FAMILIES.values():
++        sizes = [r["training_tokens"][family] for r in rows]
++        if min(sizes) <= 0 or max(sizes) > 4096:
++            raise ValueError("Training token cutoff")
++        stats[family] = {"maximum_full_tokens": max(sizes), "sum_full_tokens": sum(sizes), "over_cutoff_rows": 0}
++    return {k: spec[k] for k in ("rows", "bytes", "sha256")}, stats, len(counts), set(counts.values())
++
++
++def describe(model, task, draw, cell, lr, root=ROOT, verify_recipes=False):
++    name = run_id(model, task, draw, cell, lr)
++    family = FAMILIES[model]
++    p, k, _ = SHAPES[cell]
++    filename = f"p{p}_k{k}.jsonl"
++    data, lengths, parents, solutions = inspect_data(root, task, draw, filename)
++    if parents != p or solutions != {k} or data["rows"] != p*k:
++        raise ValueError("Parent and solution dose mismatch")
++    if task == "gsm8k" and cell in ("L", "R") and data["sha256"] != S1[draw][0]:
++        raise ValueError("S1 input differs")
++    s1 = S1[draw] if model == "qwen_instruct" and task == "gsm8k" and cell in ("L", "R") and lr == 1e-5 else None
++    weights = model_spec(family)
++    old = training_config(weights["repo"], weights["revision"], family, f"{task}_{cell.lower()}", "inputs",
++                          "checkpoint", 17, cell)
++    receipt = {}
++    if verify_recipes:
++        original, digest = historical(model, task, cell)
++        if original != old:
++            raise ValueError("Frozen training configuration differs")
++        receipt["historical_manifest_sha256"] = digest
++    cfg = dict(old, learning_rate=lr)
++    diff = {k: {"reference": old[k], "requested": v} for k, v in cfg.items() if old[k] != v}
++    return dict(run_id=name, model=model, task=task, draw=draw, cell=cell, lr=lr, seed=17,
++                disposition="conditional" if lr in OUTER[task] else "train",
++                data=dict(data, file=filename, name=cfg["dataset"]), length_report=lengths[family],
++                model_revision=weights["revision"], config=cfg, actual_differences=diff, dose=grid_dose(cell),
++                intermediate_steps=list(SNAPSHOTS) if cell == "R" else [], is_control_pair=(model, task, draw, cell, lr) == FIRST,
++                s1_first_loss=s1[1] if s1 else None, s1_archive_sha256=s1[2] if s1 else None, **receipt)
++
++
++def compare_losses(before, after):
++    if len(before) != 128 or len(after) != 128 or not all(math.isfinite(x) for x in before + after):
++        raise ValueError("Expect two complete finite 128-step loss sequences")
++    errors = [abs(Decimal(str(x)) - Decimal(str(y))) for x, y in zip(before, after)]
++    return {"steps": 128, "reference_losses": before, "saved_losses": after, "max_abs_error": float(max(errors)),
++            "tolerance": float(TOLERANCE), "pass": max(errors) <= TOLERANCE}
++
++
++def losses(state, n):
++    rows = [row for row in state["log_history"] if "loss" in row]
++    if state["global_step"] != n or [r["step"] for r in rows] != list(range(1, n + 1)):
++        raise ValueError("Incomplete loss trajectory")
++    return [r["loss"] for r in rows]
++
++
++def worker(work):
++    # Keep LLaMA-Factory's original run_exp, optimizer and trainer. Only observe
++    # step logs and export model snapshots after completed optimizer updates.
++    from llamafactory.extras.misc import get_device_count, use_ray
++    from llamafactory.train.tuner import run_exp
++    from transformers import TrainerCallback
++
++    manifest = read(work / "MANIFEST.json")
++    spec = manifest["c1"]
++    reference = manifest["control_only"]
++    control_path = manifest.get("control_run")
++    selection = tuple(spec[k] for k in ("model", "task", "draw", "cell", "lr"))
++    if (run_id(*selection) != spec["run_id"] or reference and selection != FIRST
++            or manifest["launcher_sha256"] != sha256_file(Path(__file__))
++            or sha256_file(work / "inputs/examples.jsonl") != spec["data"]["sha256"]):
++        raise ValueError("Manifest or worker inputs changed")
++    if get_device_count() != 1 or use_ray() or manifest["code_commit"] != execution_commit():
++        raise ValueError("C1 requires the pinned one-device training process")
++
++    class ReferenceComplete(Exception):
++        pass
++
++    class Observe(TrainerCallback):
++        def on_train_begin(self, args, state, control, **kwargs):
++            if state.max_steps != spec["dose"]["expected_updates"] or state.global_step != 0:
++                raise ValueError("Incorrect schedule or attempted resume")
++            self.values = []
++
++        def on_log(self, args, state, control, logs=None, **kwargs):
++            if not logs or "loss" not in logs:
++                return
++            step = state.global_step
++            value = logs["loss"]
++            if step != len(self.values) + 1 or not math.isfinite(value):
++                save(work / "SCIENTIFIC_FAILURE.json", {"step": step, "loss": str(value)})
++                raise ValueError("Missing or non-finite training loss")
++            self.values.append(value)
++            if step == 1:
++                expected = spec["s1_first_loss"]
++                ok = expected is None or abs(Decimal(str(expected)) - Decimal(str(value))) <= TOLERANCE
++                save(work / "SMOKE.json", dict(observed=value, s1=expected, tolerance=float(TOLERANCE),
++                                              passed=ok if expected is not None else None))
++                if not ok:
++                    save(work / "SCIENTIFIC_FAILURE.json", {"step": 1, "reason": "S1 loss mismatch"})
++                    raise ValueError("First loss differs from S1")
++            if reference and step == 128:
++                # Exit before run_sft's unconditional final model export.
++                state.save_to_json(str(work / "trainer_state.json"))
++                raise ReferenceComplete
++            if step in spec["intermediate_steps"]:
++                folder = work.parent / f"{work.name}_step{step}" / "checkpoint"
++                folder.mkdir(parents=True, exist_ok=False)
++                kwargs["model"].save_pretrained(str(folder), safe_serialization=True)
++                tokenizer = kwargs.get("processing_class") or kwargs.get("tokenizer")
++                tokenizer.save_pretrained(str(folder))
++                if step == 128 and control_path:
++                    baseline = losses(read(work.parent / control_path / "trainer_state.json"), 128)
++                    result = compare_losses(baseline, self.values)
++                    save(work / "CONTROL_COMPARISON.json", result)
++                    if not result["pass"]:
++                        save(work / "SCIENTIFIC_FAILURE.json", {"step": step, "reason": "Control mismatch"})
++                        raise ValueError("Saving control failed")
++
++    try:
++        run_exp(args=manifest["effective_config"], callbacks=[Observe()])
++    except ReferenceComplete:
++        if not reference:
++            raise
++    else:
++        if reference:
++            raise RuntimeError("Did not observe the reference stopping point")
++
++
++def inventory(folder):
++    files = sorted(folder.iterdir())
++    if (not any(p.suffix == ".safetensors" for p in files) or
++            not {"config.json", "tokenizer_config.json", "tokenizer.json"} <= {p.name for p in files}
++            or any(p.is_symlink() or not p.is_file() or p.name.startswith(("optimizer", "scheduler", "rng_state"))
++                   for p in files)):
++        raise ValueError("Missing weights or tokenizer, or unexpected recovery state")
++    return [{"path": p.name, "bytes": p.stat().st_size, "sha256": sha256_file(p)} for p in files]
++
++
++def start(a, selection):
++    from huggingface_hub import snapshot_download
++    import yaml
++
++    root = a.root
++    reference = a.phase == "reference"
++    paired = selection == FIRST
++    if reference and not paired:
++        raise ValueError("Only the first R has a no-save control")
++    spec = describe(*selection, root)
++    if spec["disposition"] == "conditional":
++        if not a.boundary:
++            raise ValueError("Need a frozen extension decision")
++        validate_boundary(spec, read(a.boundary))
++    commit = execution_commit()
++    if not paired:
++        proof = read(root / "CONTROL_PASS.json")
++        if proof["pass"] is not True or proof["code_commit"] != commit:
++            raise ValueError("A matching passed control is required")
++    elif (root / "CONTROL_PASS.json").exists():
++        raise ValueError("The paired control has already passed")
++    work = root / "training" / (run_id(*selection, attempt=a.attempt) + ("_control" if reference else ""))
++    if a.attempt == 2:
++        prev = work.parent / (run_id(*selection) + ("_control" if reference else ""))
++        if (not prev.exists() or (prev / "SCIENTIFIC_FAILURE.json").exists()
++                or (prev / "STATUS.json").is_file() and read(prev / "STATUS.json")["success"]):
++            raise ValueError("Only a failed infrastructure attempt may be retried")
++    control = None
++    if paired and not reference:
++        choices = [work.parent / (run_id(*selection, attempt=i) + "_control") for i in (1, 2)]
++        control, = [c for c in choices if (c / "STATUS.json").exists() and read(c / "STATUS.json")["success"]]
++        m = read(control / "MANIFEST.json")
++        if (m["c1"] != spec or m["code_commit"] != commit or m["device_index"] != a.device
++                or not m["control_only"]):
++            raise ValueError("Mismatched control")
++    needed = 32 if spec["cell"] == "R" and not reference else 10
++    if shutil.disk_usage(root / "training").free < needed * 2**30:
++        raise RuntimeError(f"Require {needed} GiB free for this training")
++    weights = model_spec(FAMILIES[a.model])
++    verify_versions(VERSIONS)
++    vcs = json.loads(metadata.distribution("llamafactory").read_text("direct_url.json"))
++    if vcs.get("vcs_info", {}).get("commit_id") != LI_COMMIT:
++        raise RuntimeError("Incorrect LLaMA-Factory revision")
++    snapshot = Path(snapshot_download(weights["repo"], revision=weights["revision"],
++                                      cache_dir="/p012/hf", local_files_only=True))
++    for f in weights["files"]:
++        path = snapshot / f["path"]
++        if path.stat().st_size != f["bytes"] or sha256_file(path) != f["sha256"]:
++            raise ValueError("Model asset mismatch: " + f["path"])
++    blob = (root / "data" / a.task / str(a.draw) / spec["data"]["file"]).read_bytes()
++    if hashlib.sha256(blob).hexdigest() != spec["data"]["sha256"]:
++        raise ValueError("Training input bytes changed")
++    work.mkdir(parents=True, exist_ok=False)
++    inputs = work / "inputs"
++    inputs.mkdir()
++    (inputs / "examples.jsonl").write_bytes(blob)
++    save(inputs / "dataset_info.json", {spec["config"]["dataset"]: {
++        "file_name": "examples.jsonl", "columns": {"prompt": "problem", "response": "solution"}}})
++    effective = dict(spec["config"], dataset_dir=str(inputs), output_dir=str(work / "checkpoint"))
++    (work / "config.yaml").write_text(yaml.safe_dump(effective, sort_keys=False))
++    manifest = dict(run_id=work.name, code_commit=commit, protocol=PROTOCOL, c1=spec, model=weights,
++                    package_a_sha256=DATA_SHA,
++                    cell=a.cell, dataset=spec["data"], dose=spec["dose"], length_report=spec["length_report"],
++                    config=spec["config"], effective_config=effective, device_index=a.device, versions=VERSIONS,
++                    llamafactory_commit=LI_COMMIT, launcher_sha256=sha256_file(Path(__file__)), control_only=reference,
++                    control_run=control.name if control else None,
++                    boundary_sha256=sha256_file(a.boundary) if spec["disposition"] == "conditional" else None)
++    save(work / "MANIFEST.json", manifest)
++    success = False
++    try:
++        launch(work, "training", [sys.executable, "-B", "-m", "experiments.p012.a11_addendum9",
++                                  "_worker", str(work)], a.device, f"GPU-{a.device+1}")
++        if reference:
++            state = read(work / "trainer_state.json")
++            losses(state, 128)
++            if state["max_steps"] != 1024 or list(work.rglob("*.safetensors")):
++                raise ValueError("Control must not export a model or use a shorter schedule")
++        else:
++            state = read(work / "checkpoint/trainer_state.json")
++            values = losses(state, spec["dose"]["expected_updates"])
++            save(work / "CHECKPOINT_FILES.json", inventory(work / "checkpoint"))
++            for step in spec["intermediate_steps"]:
++                sub = work.parent / f"{work.name}_step{step}"
++                save(sub / "CHECKPOINT_FILES.json", inventory(sub / "checkpoint"))
++                save(sub / "MANIFEST.json", dict(manifest, run_id=sub.name, source_run=work.name, step=step,
++                                                 epoch=step//64, source_manifest_sha256=sha256_file(work / "MANIFEST.json")))
++                save(sub / "STATUS.json", {"run_id": sub.name, "success": True})
++            if control:
++                baseline = losses(read(control / "trainer_state.json"), 128)
++                comparison = compare_losses(baseline, values[:128])
++                if not comparison["pass"] or read(work / "CONTROL_COMPARISON.json") != comparison:
++                    raise ValueError("Control trajectory disagrees with the persisted trainer state")
++                save(root / "CONTROL_PASS.json", dict(comparison, code_commit=commit, reference=control.name,
++                     saved=work.name, reference_state_sha256=sha256_file(control / "trainer_state.json"),
++                     saved_state_sha256=sha256_file(work / "checkpoint/trainer_state.json"),
++                     data_sha256=spec["data"]["sha256"]))
++        success = True
++    finally:
++        save(work / "STATUS.json", dict(run_id=work.name, success=success))
++    return {"run_id": work.name, "success": success, "control": reference}
++
++
++def main():
++    os.umask(0o077)
++    if len(sys.argv) == 3 and sys.argv[1] == "_worker":
++        worker(Path(sys.argv[2]))
++        return
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("phase", choices=("check", "reference", "train"))
++    p.add_argument("--model", choices=FAMILIES)
++    p.add_argument("--task", choices=RATES)
++    p.add_argument("--draw", type=int, choices=DRAWS)
++    p.add_argument("--cell", choices=SHAPES)
++    p.add_argument("--lr", type=float)
++    p.add_argument("--device", type=int, choices=(0, 1), default=0)
++    p.add_argument("--attempt", type=int, choices=(1, 2), default=1)
++    p.add_argument("--root", type=Path, default=ROOT)
++    p.add_argument("--boundary", type=Path)
++    p.add_argument("--verify-recipes", action="store_true")
++    a = p.parse_args()
++    selection = (a.model, a.task, a.draw, a.cell, a.lr)
++    if a.phase == "check" and not any(x is not None for x in selection):
++        result = [describe(*s, a.root, a.verify_recipes) for s in registered()]
++    elif None in selection:
++        p.error("Specify all of --model --task --draw --cell --lr")
++    elif a.phase == "check":
++        result = describe(*selection, a.root, a.verify_recipes)
++    else:
++        result = start(a, selection)
++    print(json.dumps(result, ensure_ascii=False, allow_nan=False))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/experiments/p012/a11_addendum9_eval.py b/experiments/p012/a11_addendum9_eval.py
+new file mode 100644
+index 000000000..a721f0d55
+--- /dev/null
++++ b/experiments/p012/a11_addendum9_eval.py
+@@ -0,0 +1,210 @@
++"""C1 evaluation. One verified model load per snapshot, frozen OMI-2 and V1 requests."""
++import argparse
++import hashlib
++import json
++from dataclasses import asdict, replace
++from pathlib import Path
++from importlib.metadata import version
++import time
++
++from . import a11_grid as grid, a11_v1 as v1
++from .checkpoints import verify_checkpoint
++from .evaluation import (EvalConfig, execution_commit, render_prompt_tokens, sha256_file,
++                         stop_flags, termination_tokens)
++from .local_b0 import save, verify_versions
++from .scoring import score_generation
++
++ROOT = Path("/p012/a9")
++REVIEW = grid.REPORT / "amendment11_addendum9_review_b_v1"
++DATA = grid.REPORT / "amendment11_addendum9_review_a_v1/DATA.json"
++MODELS = ("qwen_instruct", "llama_instruct")
++COUNTS = {"gsm8k": 1319, "math": 5000}
++
++
++def freeze(data, output):
++    """Recreate all four endpoint specs from the pinned Tier 1 archives."""
++    specs = {}
++    for model in MODELS:
++        for task, count in COUNTS.items():
++            cfg, raw = grid.eval_request(grid.Arm("m2", model, task), None, grid.REPORT)
++            template = Path(cfg["chat_template_file"])
++            cfg["chat_template_file"] = "experiments/p012/templates/" + template.name
++            if (cfg["batch_size"], cfg["seed"], cfg["max_model_len"]) != (count, 17, 8192):
++                raise ValueError("Frozen inference controls changed")
++            test = data / task / "test.jsonl"
++            test.parent.mkdir(parents=True, exist_ok=True)
++            if not test.exists():
++                test.write_bytes(raw)
++            if test.read_bytes() != raw:
++                raise ValueError("Students disagree on test bytes")
++            spec = {"greedy_config": cfg, "template_sha256": sha256_file(template),
++                    "questions": count, "test_sha256": sha256_file(test),
++                    "archive": grid.read(grid.REVIEW / "EVALUATION_SOURCES.json")[model + "_" + task]}
++            if task == "gsm8k":
++                sampled = v1.sampled_config(dict(spec, training_run_id=None, checkpoint_manifest_sha256=None,
++                    draws=8, members_sha256={"evaluation/inputs.jsonl": spec["test_sha256"]}), raw)
++                sampled["chat_template_file"] = cfg["chat_template_file"]
++                spec.update(sampled_config=sampled, seed_rule=v1.SEED_RULE)
++            specs[model + "_" + task] = spec
++    save(output, specs)
++
++
++def inputs(model, task, root):
++    spec = grid.read(REVIEW / "ENDPOINTS.json")[model + "_" + task]
++    config = EvalConfig(**spec["greedy_config"])
++    config.validate()
++    template = Path(config.chat_template_file)
++    if sha256_file(template) != spec["template_sha256"] or config.model != grid.MODEL_IDS[model]:
++        raise ValueError("Template or model drift")
++    hold = grid.read(DATA)["tasks"][task]["holdout500"]
++    cases = {}
++    for name, filename, n, digest in [("validation", "holdout500.jsonl", 500, hold["sha256"]),
++                                     ("greedy", "test.jsonl", COUNTS[task], spec["test_sha256"])]:
++        path = root / "data" / task / filename
++        if sha256_file(path) != digest:
++            raise ValueError("Evaluation bytes changed")
++        rows = [json.loads(line) for line in path.open()]
++        if len(rows) != n or len({r["id"] for r in rows}) != n or config.batch_size < n:
++            raise ValueError("Partial or duplicated endpoint")
++        if any(not r["gold"].strip() or not r["problem"].strip() or
++               set(r) - {"id", "task", "gold", "problem", "math500_id"} for r in rows):
++            raise ValueError("Unexpected evaluation format")
++        cases[name] = (config, path, rows)
++    if task == "gsm8k":
++        sampled = replace(config, temperature=0.7, top_p=1., n=8)
++        if asdict(sampled) != spec["sampled_config"] or spec["seed_rule"] != v1.SEED_RULE:
++            raise ValueError("Sampled config differs from V1")
++        cases["sampled"] = (sampled, *cases["greedy"][1:])
++    return cases
++
++
++def greedy(config, rows, prompts, engine, make_params, termination, output):
++    stop_ids = set(termination["stop_token_ids"])
++    params = make_params(n=1, temperature=config.temperature, top_p=config.top_p,
++                         top_k=config.top_k, max_tokens=config.max_tokens, seed=config.seed,
++                         stop=list(config.stop_strings) or None, stop_token_ids=sorted(stop_ids),
++                         ignore_eos=False, include_stop_str_in_output=False)
++    start = time.monotonic()
++    results = engine.generate(prompts, params, use_tqdm=False)
++    elapsed = time.monotonic() - start
++    tokens = 0
++    with (output / "raw.jsonl").open("x") as raw:
++        for row, prompt, result in zip(rows, prompts, results, strict=True):
++            completion, = result.outputs
++            if (list(result.prompt_token_ids) != prompt["prompt_token_ids"] or completion.index != 0
++                    or completion.finish_reason not in {"stop", "length"}):
++                raise ValueError("Incomplete greedy response")
++            ids = list(completion.token_ids)
++            tokens += len(ids)
++            record = dict(id=row["id"], draw=0, prompt_token_ids=prompt["prompt_token_ids"],
++                          token_ids=ids, text=completion.text, finish_reason=completion.finish_reason,
++                          stop_reason=completion.stop_reason,
++                          **stop_flags(ids, stop_ids, completion.finish_reason, completion.stop_reason, config.max_tokens))
++            raw.write(json.dumps(record, ensure_ascii=False) + "\n")
++    with (output / "timing.jsonl").open("x") as f:
++        print(json.dumps(dict(requests=len(rows), seconds=elapsed, completion_tokens=tokens,
++                              prompt_tokens=sum(len(p["prompt_token_ids"]) for p in prompts))), file=f)
++
++
++def evaluate(request, out):
++    from transformers import GenerationConfig
++    from vllm import LLM, SamplingParams
++    from .a11_addendum9 import run_id
++    model, task = request["model"], request["task"]
++    versions = verify_versions(grid.EVAL_VERSIONS)
++    cases = inputs(model, task, ROOT)
++    config = cases["validation"][0]
++    stage = request["epoch"]
++    if stage == 0:
++        if set(request) != {"task", "model", "epoch"}:
++            raise ValueError("Unexpected untuned request")
++        cases = {"validation": cases["validation"]}
++        weights = Path("/p012/assets") / config.model.replace("/", "__")
++        evidence = grid.model_spec(grid.Arm("m2", model, task))
++        for f in evidence["files"]:
++            if sha256_file(weights / f["path"]) != f["sha256"]:
++                raise ValueError("Base asset drift")
++        run, digest = None, None
++    else:
++        arm = request["arm"]
++        if stage not in ((2, 4, 8, 16) if arm == "R" else (2,)):
++            raise ValueError("Unknown epoch")
++        run = run_id(model, task, request["draw"], arm, request["lr"], request["attempt"])
++        if arm == "R" and stage < 16:
++            run += "_step" + str(stage * 64)
++            cases.pop("sampled", None)
++        work = ROOT / "training" / run
++        weights = work / "checkpoint"
++        digest = sha256_file(work / "CHECKPOINT_FILES.json")
++        evidence = verify_checkpoint(str(weights), run, digest, ROOT / "training")
++        if (evidence["initialization_revision"], evidence["initialization_repo"]) != (config.revision, config.model):
++            raise ValueError("Training source mismatch")
++    started = time.monotonic()
++    engine = LLM(model=str(weights), revision=None, tokenizer_revision=None, dtype=config.dtype,
++                 generation_config="vllm", max_model_len=config.max_model_len, trust_remote_code=False,
++                 gpu_memory_utilization=0.85, seed=config.seed)
++    tokenizer = engine.get_tokenizer()
++    tokenizer.chat_template = Path(config.chat_template_file).read_text()
++    eos = GenerationConfig.from_pretrained(str(weights)).eos_token_id
++    termination = termination_tokens(tokenizer, eos, config.template_family)
++    load_seconds = time.monotonic() - started
++    for name, (cfg, source, rows) in cases.items():
++        if run:
++            cfg = replace(cfg, model=str(weights), training_run_id=run, checkpoint_manifest_sha256=digest)
++        t0 = time.monotonic()
++        endpoint = out / name
++        gen = endpoint / "generation"
++        gen.mkdir(parents=True, exist_ok=False)
++        (endpoint / "inputs.jsonl").write_bytes(source.read_bytes())
++        prompts = [{"prompt_token_ids": render_prompt_tokens(row, tokenizer, cfg)} for row in rows]
++        if any(len(p["prompt_token_ids"]) + cfg.max_tokens > cfg.max_model_len for p in prompts):
++            raise ValueError("Would truncate input or output")
++        save(gen / "MANIFEST.json", dict(config=asdict(cfg), code_commit=execution_commit(),
++             input_sha256=sha256_file(source), input_rows=len(rows), versions=versions,
++             source_sha256=sha256_file(Path(__file__)), checkpoint_verification=evidence,
++             chat_template=tokenizer.chat_template, chat_template_sha256=sha256_file(Path(cfg.chat_template_file)),
++             seed_rule=v1.SEED_RULE if name == "sampled" else None, model_load_seconds=load_seconds, **termination))
++        generate = v1.generate_draws if name == "sampled" else greedy
++        generate(cfg, rows, prompts, engine, SamplingParams, termination, gen)
++        save(gen / "GENERATION_COMPLETE.json", dict(requests=len(rows), draws=len(rows)*cfg.n,
++             elapsed_seconds=time.monotonic()-t0, raw_sha256=sha256_file(gen / "raw.jsonl")))
++        print("Generated", name, len(rows), cfg.n, flush=True)
++
++
++def score(request, out):
++    row = dict(request)
++    names = ["validation"]
++    if row["epoch"]:
++        names.append("greedy")
++        if row["task"] == "gsm8k" and (row["arm"] != "R" or row["epoch"] == 16):
++            names.append("sampled")
++    for name in names:
++        folder = out / name
++        summary = score_generation(folder / "inputs.jsonl", folder / "generation", folder / "scores")
++        ids = [json.loads(line)["id"] for line in (folder / "inputs.jsonl").open()]
++        n = 8 if name == "sampled" else 1
++        with (folder / "scores/labels.jsonl").open() as labels:
++            values = v1.question_scores(ids, map(json.loads, labels), n)
++        correct = {v["id"]: v["correct"] for v in values}
++        if sum(correct.values()) / (n*len(ids)) != summary["accuracy"]:
++            raise ValueError("Inconsistent question-level score")
++        if name == "validation":
++            row["val_correct"] = sum(correct.values())
++        else:
++            row[name] = correct
++    save(out / ("row.json" if row["epoch"] else "baseline.json"), row)
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("action", choices=("generate", "score", "freeze", "check"))
++    parser.add_argument("directory", type=Path)
++    a = parser.parse_args()
++    if a.action == "freeze":
++        freeze(a.directory, REVIEW / "ENDPOINTS.json")
++    elif a.action == "check":
++        for student in MODELS:
++            for benchmark in COUNTS:
++                print(student, benchmark, {k:len(v[2]) for k,v in inputs(student, benchmark, a.directory).items()})
++    else:
++        (evaluate if a.action == "generate" else score)(grid.read(a.directory / "REQUEST.json"), a.directory)
+diff --git a/operations/p012/a11_addendum9_analysis.py b/operations/p012/a11_addendum9_analysis.py
+new file mode 100644
+index 000000000..79b4ec783
+--- /dev/null
++++ b/operations/p012/a11_addendum9_analysis.py
+@@ -0,0 +1,405 @@
++"""P012 Addendum 9 §§2.5–2.7. Use verified compact rows, never raw prompts.
++
++Each <case>/<epoch>/row.json has task, model, draw, arm, lr, epoch, val_correct
++(out of 500), greedy (ID -> 0 or 1), and, for final GSM8K checkpoints only,
++sampled (ID -> number correct out of eight). A <case>/baseline.json has task,
++model and val_correct. Only completed task/model blocks can be analyzed.
++"""
++import argparse
++from collections import defaultdict
++from hashlib import sha256
++import json
++from pathlib import Path
++
++PROTOCOL = "29c90cacc67c09bf7a72e7457857d9a206b43e03"
++REPORTS = Path("reports/p012_20261111")
++DRAWS = (20261203, 20261204, 20261205)
++LI, QI = MODELS = ("llama_instruct", "qwen_instruct")
++GRIDS = {"gsm8k": (1e-6, 3e-6, 1e-5), "math": (3e-7, 1e-6, 3e-6)}
++OUTER = {"gsm8k": (3e-7, 3e-5), "math": (1e-7, 1e-5)}
++N = {"gsm8k": 1319, "math": 5000}
++ARMS = ("L", "P", "K8", "R")
++EPOCHS = {a: (2, 4, 8, 16) if a == "R" else (2,) for a in ARMS}
++PAIRS = (("P", "R"), ("P", "L"), ("L", "R"), ("K8", "R"), ("P", "K8"),
++         ("L", "R*"), ("P", "R*"), ("L", "R@2"))
++SEED = 20261217
++REPLICATES = 10000
++
++
++def checked_count(n):
++    if type(n) is not int or not 0 <= n <= 500:
++        raise ValueError("Holdout count must be an integer from 0 to 500")
++    return n
++
++
++def best(counts):
++    return min(counts, key=lambda lr: (-counts[lr], lr))
++
++
++def outer_rate(task, counts):
++    """First draw, original grid and final epoch only. Never expand twice."""
++    if task not in GRIDS or len(counts) != 3:
++        raise ValueError("Need exactly the original three validation counts")
++    counts = {float(r): v for r, v in counts.items()}
++    if set(counts) != set(GRIDS[task]):
++        raise ValueError("Need exactly the original three validation counts")
++    lo, _, hi = GRIDS[task]
++    rate = best({r: checked_count(n) for r, n in counts.items()})
++    return dict(zip((lo, hi), OUTER[task])).get(rate)
++
++
++def selections(task, validation):
++    """Only counts keyed by (draw, arm, rate, epoch) can enter selection."""
++    primary, shared, decisions, expected = {}, {}, {}, set()
++    for arm in ARMS:
++        final = EPOCHS[arm][-1]
++        initial = {r: validation[DRAWS[0], arm, r, final] for r in GRIDS[task]
++                   if (DRAWS[0], arm, r, final) in validation}
++        extra = outer_rate(task, initial)
++        rates = sorted((*initial, extra)) if extra else sorted(initial)
++        expected.update((d, arm, r, e) for d in DRAWS for r in rates for e in EPOCHS[arm])
++        decisions[arm] = {"draw": DRAWS[0], "initial_val_correct": initial,
++                          "added_rate": extra, "rates": rates, "epoch": final}
++    if set(validation) != expected:
++        raise ValueError(f"Incomplete or unregistered grid: {len(expected-validation.keys())} missing, "
++                         f"{len(validation.keys()-expected)} extra")
++    for n in validation.values():
++        checked_count(n)
++    for arm in ARMS:
++        final = EPOCHS[arm][-1]
++        rates = decisions[arm]["rates"]
++        totals = {r: sum(validation[d, arm, r, final] for d in DRAWS) for r in rates}
++        common_rate = best(totals)
++        for d in DRAWS:
++            selected = best({r: validation[d, arm, r, final] for r in rates})
++            primary[d, arm] = (d, arm, selected, final)
++            shared[d, arm] = (d, arm, common_rate, final)
++            if arm == "R":
++                primary[d, "R@2"] = (d, arm, selected, 2)
++                primary[d, "R*"] = min(((d, arm, r, e) for r in rates for e in EPOCHS[arm]),
++                                       key=lambda key: (-validation[key], key[3], key[2]))
++    return decisions, primary, shared
++
++
++def bootstrap(delta, denominator=1, *, seed=SEED):
++    """Question-paired bootstrap on integer differences, including sums over draws.
++
++    Scaling the sums after resampling implements per-question averaging exactly,
++    even at a zero or 3-point cutoff. S1 uses the historical seed and unit divisor.
++    """
++    import numpy as np
++    delta = np.asarray(delta, dtype=np.float64)
++    if seed != SEED and denominator != 1:
++        raise ValueError("Historical S1 uses one greedy label per question")
++    if (delta.ndim != 1 or not len(delta) or denominator not in (1, 3, 8, 24)
++            or not np.isfinite(delta).all() or np.abs(delta).max() > denominator
++            or not np.equal(delta, np.trunc(delta)).all()):
++        raise ValueError("Expected integer paired differences")
++    rng = np.random.Generator(np.random.PCG64(seed))
++    n = len(delta)
++    stats = np.empty(REPLICATES, dtype=np.float64)
++    for i in range(0, REPLICATES, 128):
++        chunk = stats[i:i+128]
++        idx = rng.integers(0, n, size=(len(chunk), n))
++        totals = delta[idx].sum(axis=1)
++        chunk[:] = totals / n * 100 if seed != SEED else totals * 100 / (n * denominator)
++    lo, hi = np.quantile(stats, [.025, .975], method="linear")
++    point = float(delta.mean()*100 if seed != SEED else delta.sum()*100 / (n*denominator))
++    return {"n_questions": n, "delta_pp": point, "lower95_pp": float(lo), "upper95_pp": float(hi),
++            "abs_delta_at_least_3pp": abs(point) >= 3, "ci_excludes_zero": bool(lo > 0 or hi < 0),
++            "draws_sha256": sha256(stats.astype("<f8").tobytes()).hexdigest()}
++
++
++def classify(stats, deltas):
++    same = all(x > 0 for x in deltas) or all(x < 0 for x in deltas)
++    if same and stats["abs_delta_at_least_3pp"] and stats["ci_excludes_zero"]:
++        return "clear"
++    if -3 < stats["lower95_pp"] and stats["upper95_pp"] < 3:
++        return "equivalent"
++    return "indeterminate"
++
++
++def contrast(differences, scale):
++    by_draw = {d: bootstrap(differences[d], scale) for d in DRAWS}
++    totals = [sum(group) for group in zip(*(differences[d] for d in DRAWS), strict=True)]
++    pooled = bootstrap(totals, scale*len(DRAWS))
++    verdict = classify(pooled, [row["delta_pp"] for row in by_draw.values()])
++    return {"by_draw": by_draw, "pooled": {**pooled, "classification": verdict}}
++
++
++def metric_view(rows, choices, ids, metric):
++    scale = 8 if metric == "sampled" else 1
++    scores, missing, contrasts = {}, {}, {}
++    for arm in (*ARMS, "R*", "R@2"):
++        if (DRAWS[0], arm) not in choices:
++            continue
++        valid = {d: rows[choices[d, arm]][metric] for d in DRAWS if metric in rows[choices[d, arm]]}
++        counts = {d: sum(labels.values()) for d, labels in valid.items()}
++        scores[arm] = {"accuracy_pct": {d: 100*n/(len(ids)*scale) for d, n in counts.items()}}
++        if len(valid) == 3:
++            lo, hi = min(counts.values()), max(counts.values())
++            scores[arm].update(mean_pct=100*sum(counts.values())/(3*len(ids)*scale),
++                               min_pct=100*lo/(len(ids)*scale), max_pct=100*hi/(len(ids)*scale),
++                               range_pp=100*(hi-lo)/(len(ids)*scale))
++    for high, low in PAIRS:
++        key = f"{high}_minus_{low}"
++        if low not in scores:
++            continue
++        available = {}
++        for d in DRAWS:
++            a, b = rows[choices[d, high]], rows[choices[d, low]]
++            if metric in a and metric in b:
++                available[d] = [int(a[metric][q])-int(b[metric][q]) for q in ids]
++        if len(available) == 3:
++            contrasts[key] = contrast(available, scale)
++        else:
++            # No sampled intermediate R endpoints are authorized by §2.4.
++            missing[key] = sorted(set(DRAWS) - available.keys())
++            contrasts[key] = {"by_draw": {d: bootstrap(v, scale) for d, v in available.items()},
++                              "pooled": None}
++    return {"arms": scores, "contrasts": contrasts, "unavailable_intermediate_sampling": missing}
++
++
++def bound(path, expected):
++    data = path.read_bytes()
++    if sha256(data).hexdigest() != expected:
++        raise ValueError("Changed historical evidence: " + path.name)
++    return json.loads(data)
++
++
++def historical(reports, task, model):
++    """Original sample, two training seeds, reported separately as requested in §2.6.6."""
++    if task == "math":
++        source = "amendment11_addendum8_results_v1/m2/ANALYSIS.json"
++        digest = "de8f5916432e8a9e268e7d4240af1a4b6d6ff7ba0075b09b6d6c2cab0fc7909a"
++        tables = {"greedy": bound(reports/source, digest)["models"][model]}
++    elif model == LI:
++        source = "amendment11_addendum6_results_v1/ANALYSIS.json"
++        digest = "157e49825320b94be125c0b60db08411d159cc6657525ff52cf944a975ccc117"
++        tables = {k: v["h3_pooled"] for k, v in bound(reports/source, digest)["metrics"].items()}
++    else:
++        source = "amendment11_addendum7_results_v1/h5/ANALYSIS.json"
++        digest = "ecce4841c0607f497e3f45bc454d40e3b1390529dfb6eea0545c9427c2478daf"
++        tables = bound(reports/source, digest)["models"][model]
++    results = {}
++    for metric in ("greedy", "sampled"):
++        if metric in tables:
++            seeds = [29] if model == QI and metric == "sampled" else [17, 29]
++            arms = tables[metric]["arms"]
++            results[metric] = {"training_seeds": seeds,
++                               "crossfit_accuracy_pct": {a: arms[a]["crossfit_accuracy_pct"] for a in ARMS}}
++    return {"reference": source, "sha256": digest, "pooled_with_new_draws": False, **results}
++
++
++def check_rows(task, rows):
++    ids = sorted(next(iter(rows.values()))["greedy"])
++    if len(ids) != N[task]:
++        raise ValueError("Wrong test question count")
++    wanted = set(ids)
++    for (_, a, _, e), row in rows.items():
++        sample = task == "gsm8k" and e == EPOCHS[a][-1]
++        if sample != ("sampled" in row):
++            raise ValueError("Sampling required only on GSM8K final checkpoints")
++        if row["greedy"].keys() != wanted or any(
++                type(x) not in (bool, int) or x not in (0, 1) for x in row["greedy"].values()):
++            raise ValueError("Invalid or unpaired greedy labels")
++        if sample and (row["sampled"].keys() != wanted or any(
++                type(x) is not int or not 0 <= x <= 8 for x in row["sampled"].values())):
++            raise ValueError("Invalid or unpaired sample counts")
++    return ids
++
++
++def block(task, model, rows, baseline, reports):
++    baseline = checked_count(baseline)
++    counts = {key: row["val_correct"] for key, row in rows.items()}
++    decisions, main, shared = selections(task, counts)
++    ids = check_rows(task, rows)
++    metrics = ("greedy", "sampled") if task == "gsm8k" else ("greedy",)
++
++    def view(choices):
++        rates = {}
++        for (d, label), key in choices.items():
++            _, arm, lr, epoch = key
++            pool = decisions[arm]["rates"]
++            rates.setdefault(label, {})[d] = dict(lr=lr, epoch=epoch, val_correct=counts[key],
++                                                   is_lowest=lr == pool[0], at_boundary=lr in (pool[0], pool[-1]))
++        return {"selection": rates, **{metric: metric_view(rows, choices, ids, metric) for metric in metrics}}
++
++    result = {"expansion": decisions, "primary": view(main), "shared_rate": view(shared),
++              "untuned_val_correct": baseline, "no_net_gain": baseline >= max(counts[k] for k in main.values()),
++              "original_draw": historical(reports, task, model)}
++    # Compute descriptive test optima only after both validation-based selections are fixed.
++    compared = {}
++    for arm in ARMS:
++        by_draw = {}
++        for d in DRAWS:
++            final = EPOCHS[arm][-1]
++            correct = {r: sum(rows[d, arm, r, final]["greedy"].values()) for r in decisions[arm]["rates"]}
++            rate = main[d, arm][2]
++            by_draw[d] = {"test_best_lr": best(correct), "agrees": best(correct) == rate,
++                          "test_tied_best": sorted(k for k, v in correct.items() if v == max(correct.values()))}
++        compared[arm] = by_draw
++    matches = sum(row["agrees"] for v in compared.values() for row in v.values())
++    result["test_comparison_descriptive"] = {"arms": compared, "matches": matches, "total": 12,
++                                             "fraction": matches / 12}
++    result["all_endpoints"] = [{"draw": d, "arm": a, "lr": lr, "epoch": e, "val_correct": counts[d, a, lr, e],
++                                **{m+"_pct": 100*sum(row[m].values())/(len(ids)*(8 if m == "sampled" else 1))
++                                   for m in metrics if m in row}} for (d, a, lr, e), row in sorted(rows.items())]
++    if (task, model) == ("gsm8k", QI):
++        result["s1_fixed_L_abs_diff_pp"] = {
++            d: abs(100*sum(rows[d, "L", 1e-5, 2]["greedy"].values())/len(ids)-ref)
++            for d, ref in zip(DRAWS, (70.05, 67.70, 67.85))}
++    return result
++
++
++def predictions(blocks):
++    """Null means a required student/task block is still pending."""
++    out = dict.fromkeys(("C1-"+c for c in "abcdefghijklmno"), None)
++
++    def pooled(b, pair, metric="greedy"):
++        return b["primary"][metric]["contrasts"][pair]["pooled"]
++
++    def positive(b, pair):
++        stat = pooled(b, pair)
++        return stat["classification"] == "clear" and stat["delta_pp"] > 0
++
++    def ranges(group):
++        return [b["primary"]["greedy"]["arms"][a]["range_pp"] for b in group.values() for a in ARMS]
++
++    gsm, math = (blocks.get(t, {}) for t in ("gsm8k", "math"))
++    if len(gsm) == 2:
++        for c, pair in zip("abc", ("P_minus_R", "K8_minus_R", "P_minus_L")):
++            out["C1-"+c] = all(positive(b, pair) for b in gsm.values())
++        out["C1-d"] = all(pooled(b, "L_minus_R")["classification"] != "clear" for b in gsm.values())
++        out["C1-e"] = all(pooled(b, pair)["classification"] == pooled(b, pair, "sampled")["classification"]
++                          for b in gsm.values() for pair in ("P_minus_R", "P_minus_L"))
++        out["C1-m"] = max(ranges(gsm)) >= 3
++    if LI in math:
++        b = math[LI]
++        out["C1-f"] = positive(b, "P_minus_R") and positive(b, "L_minus_R")
++        out["C1-g"] = pooled(b, "P_minus_L")["classification"] == "equivalent"
++        out["C1-h"] = pooled(b, "L_minus_R*")["delta_pp"] < 3
++    if QI in math:
++        b = math[QI]
++        lowest = b["primary"]["selection"]
++        out["C1-i"] = sum(sum(row["is_lowest"] for row in lowest[a].values()) >= 2 for a in ARMS) >= 3
++        out["C1-j"] = all(b["primary"]["greedy"]["arms"][a]["max_pct"] < 51.92 for a in ARMS)
++        out["C1-k"] = positive(b, "L_minus_R")
++        pr = pooled(b, "P_minus_R")
++        out["C1-l"] = pr["delta_pp"] >= 3 and pr["ci_excludes_zero"]
++    if len(math) == 2:
++        out["C1-n"] = max(ranges(math)) < 2
++    if QI in gsm:
++        out["C1-o"] = max(gsm[QI]["s1_fixed_L_abs_diff_pp"].values()) <= 1.5
++    return out
++
++
++def analyze(rows, baselines, reports=REPORTS):
++    groups = defaultdict(dict)
++    for row in rows:
++        t, m = row["task"], row["model"]
++        key = row["draw"], row["arm"], row["lr"], row["epoch"]
++        if t not in GRIDS or m not in MODELS or key in groups[t, m] or row.get("seed", 17) != 17:
++            raise ValueError("Unknown, duplicate or non-seed-17 endpoint")
++        groups[t, m][key] = row
++    if not groups:
++        raise ValueError("No completed checkpoints to analyze")
++    blocks = {}
++    for (task, model), entries in sorted(groups.items()):
++        b = block(task, model, entries, baselines[task][model], Path(reports))
++        blocks.setdefault(task, {})[model] = b
++    matches = sum(b["test_comparison_descriptive"]["matches"] for g in blocks.values() for b in g.values())
++    return {"protocol": PROTOCOL, "training_seed": 17, "redraws": DRAWS,
++            "bootstrap": {"seed": SEED, "replicates": REPLICATES, "generator": "PCG64",
++                          "unit": "question", "ordering": "sorted question ID", "quantile": "linear"},
++            "limitations": ["The 4096-problem draws overlap substantially, reducing variation across draws.",
++                            "Intervals measure test-question uncertainty conditional on the three draws.",
++                            "Intermediate R checkpoints have no sampled evaluation."],
++            "blocks": blocks, "predictions": predictions(blocks),
++            "descriptive_match_fraction": matches/(12*len(groups))}
++
++
++def s1_replay(reports=REPORTS):
++    """Rebuild the historical result from verified labels with its original seed."""
++    from operations.p012.a11_gsm8k_analysis import packet, parents, outcomes
++    from analysis.p012_registered import POLICY
++    import numpy as np
++    if np.__version__ != POLICY["numpy_version"]:
++        raise ValueError("Replay requires the registered NumPy version")
++    digest = "17f4211bde58d9c56b5fb3652fa872aa1e0a2b6dbb4fb91b88baf316c25cc2bb"
++    reference = bound(reports/"amendment11_s1_s17_v1/S1_ANALYSIS.json", digest)
++    sources = {}
++
++    def labels(path):
++        sources[str(path.relative_to(reports))] = sha256(path.read_bytes()).hexdigest()
++        values = outcomes(path)
++        if len(values) != 1319:
++            raise ValueError("Incomplete S1 endpoint")
++        return values
++
++    def compare(a, b):
++        if a.keys() != b.keys():
++            raise ValueError("Unpaired S1 IDs")
++        return bootstrap([a[q]-b[q] for q in sorted(a)], seed=POLICY["seed"])
++
++    results, additional = {}, {}
++    for model in ("llama_base", QI):
++        root = reports / f"tier1_{model}_gsm8k_s17_v1"
++        original = root/"L_evidence.zip"
++        orig_parents = parents(original)
++        base = labels(original)
++        if model == QI:
++            p = labels(root/"P_evidence.zip")
++        samples = {}
++        for d in ("original", *DRAWS):
++            if d == "original":
++                data = base
++            else:
++                path = packet(reports, "s1", model, f"p512_k1_e2_draw{d}")
++                data = labels(path)
++            correct = sum(data.values())
++            sample = samples[str(d)] = {"correct": correct, "total": len(data), "accuracy_pct": 100*correct/len(data)}
++            if d != "original":
++                sample.update(overlap_with_original=len(orig_parents & parents(path)),
++                              contrast_vs_original=compare(data, base))
++            if model == QI:
++                additional[str(d)] = compare(p, data)
++        values = [s["accuracy_pct"] for s in samples.values()]
++        spread = max(values)-min(values)
++        results[model] = {"samples": samples, "range_pp": spread, "within_4pp": spread <= 4}
++    result = {"group": "s1", "seed": 17, "results": results,
++              "additional_paired_contrasts": {"qwen_instruct_main_P_minus_subset_L": additional}}
++    if result != reference or sha256((json.dumps(result, indent=2)+"\n").encode()).hexdigest() != digest:
++        raise ValueError("S1 replay differs from the immutable analysis")
++    return {"matched": True, "byte_identical": True, "reference_sha256": digest, "sources": sources,
++            "numpy": np.__version__, "replicates": REPLICATES, "s1_bootstrap_seed": POLICY["seed"],
++            "c1_bootstrap_seed": SEED, "recomputed": result}
++
++
++def directory(path, task=None, model=None):
++    def read(pattern):
++        for file in sorted(path.glob(pattern)):
++            row = json.loads(file.read_text())
++            if (task is None or task == row["task"]) and (model is None or model == row["model"]):
++                yield row
++    baselines = {}
++    for row in read("*/baseline.json"):
++        group = baselines.setdefault(row["task"], {})
++        if row["model"] in group:
++            raise ValueError("Duplicate untuned endpoint")
++        group[row["model"]] = row["val_correct"]
++    return analyze(read("*/*/row.json"), baselines)
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--s1-replay", action="store_true")
++    mode.add_argument("--directory", type=Path)
++    parser.add_argument("--task", choices=GRIDS)
++    parser.add_argument("--model", choices=MODELS)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    data = s1_replay() if args.s1_replay else directory(args.directory, args.task, args.model)
++    with args.output.open("x") as dest:
++        dest.write(json.dumps(data, indent=2, allow_nan=False)+"\n")
+diff --git a/operations/p012/a11_addendum9_gate.py b/operations/p012/a11_addendum9_gate.py
+new file mode 100644
+index 000000000..adc4332ce
+--- /dev/null
++++ b/operations/p012/a11_addendum9_gate.py
+@@ -0,0 +1,103 @@
++"""Preflight and launch the one-card Addendum 9 control on isolated storage."""
++from pathlib import Path
++import datetime as dt
++import fcntl
++import json
++import os
++import shutil
++import subprocess
++import sys
++from zoneinfo import ZoneInfo
++
++from experiments.p012 import a11_addendum9 as tr, a11_addendum9_eval as ev
++from experiments.p012.evaluation import execution_commit, sha256_file
++from operations.p012.a11_gpu_exec import device_uuid
++
++ROOT = tr.ROOT
++PY = {phase: f"/root/p012-a11-envs/{phase}/bin/python" for phase in ("train", "eval")}
++DEADLINE = dt.datetime(2027, 1, 4, tzinfo=ZoneInfo("America/Los_Angeles"))
++TRAIN_VOLUME = Path("/root/autodl-fs/.p012-a11-c1-20261225/training")
++
++
++def lock():
++    f = (ROOT / "gpu0.lock").open("a+")
++    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
++    return f
++
++
++def admit(required):
++    if dt.datetime.now(dt.timezone.utc) >= DEADLINE or (ROOT / "HOLD").exists():
++        raise RuntimeError("C1 admission closed")
++    if (ROOT / "training").resolve() != TRAIN_VOLUME.resolve() or TRAIN_VOLUME.is_symlink():
++        raise ValueError("Unexpected training mount")
++    if shutil.disk_usage(ROOT / "training").free < required * 2**30 or shutil.disk_usage(ROOT).free < 4 * 2**30:
++        raise RuntimeError("Insufficient storage")
++    if (ROOT / "device").read_text().strip() != device_uuid(0):
++        raise ValueError("Wrong physical device")
++
++
++def environment(phase):
++    tmp = ROOT / "tmp"
++    return dict(HOME="/root", USER="root", LANG="C.UTF-8",
++                PATH=str(Path(PY[phase]).parent)+":/usr/local/cuda/bin:/usr/local/bin:/usr/bin:/bin",
++                LD_LIBRARY_PATH=os.environ.get("LD_LIBRARY_PATH", ""), TMPDIR=str(tmp),
++                XDG_CACHE_HOME=str(ROOT / "cache"), HF_HOME=str(ROOT / "cache/hf"), HF_HUB_CACHE="/p012/hf",
++                PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
++                HF_HUB_DISABLE_TELEMETRY="1", P012_CODE_COMMIT=execution_commit(), VLLM_NO_USAGE_STATS="1")
++
++
++def command(item, attempt=1, reference=False, boundary=None):
++    model, task, draw, arm, lr = item
++    cmd = [PY["train"], "-B", "-m", "experiments.p012.a11_addendum9", "reference" if reference else "train",
++           "--model", model, "--task", task, "--draw", str(draw), "--cell", arm, "--lr", str(lr),
++           "--device", "0", "--attempt", str(attempt)]
++    if boundary:
++        cmd.extend(["--boundary", str(boundary)])
++    return cmd
++
++
++def check(only_first=False):
++    if Path.cwd().resolve() != (ROOT / "code").resolve():
++        raise ValueError("Run from the deployed commit")
++    proof = tr.read(ev.REVIEW / "BINDINGS.json")
++    for name, digest in proof["source_sha256"].items():
++        if sha256_file(Path(name)) != digest:
++            raise ValueError("Source drift: " + name)
++    for key, digest in proof["input_sha256"].items():
++        if sha256_file(Path(key)) != digest:
++            raise ValueError("Input manifest drift")
++    cases = tr.read(ev.REVIEW / "CHECKS.json")
++    if len(cases) != 240 or sum(s["disposition"] == "train" for s in cases) != 144:
++        raise ValueError("Incomplete grid")
++    verified = []
++    for item, spec in zip(tr.registered(), cases, strict=True):
++        if only_first and item != tr.FIRST:
++            continue
++        spec.pop("historical_manifest_sha256")
++        if tr.describe(*item) != spec:
++            raise ValueError("Native check differs from reviewed training request")
++        verified.append(spec["run_id"])
++    if not verified:
++        raise ValueError("Control absent")
++    for model in ev.MODELS:
++        for task in ev.COUNTS:
++            ev.inputs(model, task, ROOT)
++    print("Verified native requests", len(verified), execution_commit(), flush=True)
++
++
++if __name__ == "__main__":
++    os.umask(0o077)
++    if sys.argv[1:] == ["check"]:
++        check()
++    elif sys.argv[1:] == ["control"]:
++        with lock():
++            check(only_first=True)
++            admit(32)
++            if subprocess.check_output(["nvidia-smi","--query-compute-apps=pid","--format=csv,noheader"]).strip():
++                raise ValueError("GPU busy")
++            for ref in (True, False):
++                print(dt.datetime.now(dt.timezone.utc).isoformat(), "reference" if ref else "train", flush=True)
++                subprocess.run(command(tr.FIRST, reference=ref), check=True, env=environment("train"))
++            print("Control passed", flush=True)
++    else:
++        raise SystemExit("Choose check or control")
+diff --git a/tests/test_a11_addendum9_train.py b/tests/test_a11_addendum9_train.py
+new file mode 100644
+index 000000000..085537d01
+--- /dev/null
++++ b/tests/test_a11_addendum9_train.py
+@@ -0,0 +1,120 @@
++"""C1 registration, frozen S1 losses and CPU-only trainer callback tests."""
++import json
++from pathlib import Path
++import sys
++import tempfile
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++from zipfile import ZipFile
++
++from experiments.p012 import a11_addendum9 as train
++
++
++class Registration(unittest.TestCase):
++    def test_explicit_grid(self):
++        runs = list(train.registered())
++        self.assertEqual(len(runs), 240)
++        self.assertEqual(sum(lr in train.RATES[task] for _, task, _, _, lr in runs), 144)
++        self.assertEqual(len({train.run_id(*s) for s in runs}), 240)
++        for s in runs:
++            self.assertRegex(train.run_id(*s), "^[a-z0-9_]+$")
++            self.assertEqual(train.grid_dose(s[3])["expected_updates"], 128 if s[3] == "L" else 1024)
++        for i, invalid in enumerate(("llama_base", "logiqa", 17, "K4", 1e-4)):
++            x = list(train.FIRST)
++            x[i] = invalid
++            with self.assertRaises(ValueError):
++                train.run_id(*x)
++        with self.assertRaises(ValueError):
++            train.run_id(*train.FIRST, attempt=3)
++
++    def test_s1_first_losses(self):
++        for draw, (inputs, expected, sha) in train.S1.items():
++            path, = (train.REPORT / "amendment11_s1_s17_v1").glob(f"*qwen_instruct*draw{draw}*.zip")
++            self.assertEqual(train.sha256_file(path), sha)
++            with ZipFile(path) as z:
++                m = json.loads(z.read("training/MANIFEST.json"))
++                state = json.loads(z.read("training/checkpoint/trainer_state.json"))
++            self.assertEqual(m["dataset"]["sha256"], inputs)
++            self.assertEqual(train.losses(state, 128)[0], expected)
++            self.assertEqual(m["config"]["seed"], 17)
++
++    def test_one_extension_inclusive_tie(self):
++        for task, rates in train.RATES.items():
++            for counts, expected in [([2, 2, 2], train.OUTER[task][0]), ([1, 2, 2], None),
++                                     ([1, 2, 3], train.OUTER[task][1])]:
++                decision = dict(task=task, model="qwen_instruct", cell="R", draw=train.DRAWS[0],
++                                validation_correct={str(r): v for r, v in zip(rates, counts)}, extra_lr=expected)
++                self.assertEqual(train.extension(task, decision["validation_correct"]), expected)
++                if expected:
++                    spec = dict(decision, lr=expected, draw=train.DRAWS[-1])
++                    train.validate_boundary(spec, decision)
++                    with self.assertRaises(ValueError):
++                        train.validate_boundary(spec, dict(decision, draw=train.DRAWS[1]))
++                    with self.assertRaises(ValueError):
++                        train.validate_boundary(spec, dict(decision, cell="P"))
++            with self.assertRaises(ValueError):
++                train.extension(task, dict(zip(rates, (0, 2, 501))))
++            with self.assertRaises(ValueError):
++                train.extension(task, dict(zip(rates, (0, 2))))
++
++    def test_tolerance_and_missing_steps(self):
++        before = [1.] * 128
++        for x, passed in [(1.0002, True), (.9998, True), (.9997, False)]:
++            self.assertEqual(train.compare_losses(before, before[:127] + [x])["pass"], passed)
++        with self.assertRaises(ValueError):
++            train.compare_losses(before, before[:-1])
++        with self.assertRaises(ValueError):
++            train.compare_losses(before, before[:127] + [float("nan")])
++        with self.assertRaises(ValueError):
++            train.losses({"global_step": 2, "log_history": [{"step": 2, "loss": .3}] * 2}, 2)
++
++
++class Callback(unittest.TestCase):
++    def test_reference_and_saved_trajectory(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp)
++
++            def simulate(args, callbacks):
++                self.assertEqual(args, {"num_train_epochs": 16})
++                handler, = callbacks
++                rows = []
++                state = SimpleNamespace(global_step=0, max_steps=1024)
++                state.save_to_json = lambda path: train.save(Path(path), {"global_step": state.global_step,
++                                                                        "log_history": rows, "max_steps": 1024})
++                handler.on_train_begin(None, state, None)
++                model = SimpleNamespace(save_pretrained=lambda folder, **kw: (Path(folder) / "model.safetensors").touch())
++                tok = SimpleNamespace(save_pretrained=lambda folder: (Path(folder) / "tokenizer.json").touch())
++                for step in range(1, 1025):
++                    state.global_step = step
++                    logs = {"loss": .5062, "step": step}
++                    rows.append(logs)
++                    handler.on_log(None, state, None, logs=logs, model=model, processing_class=tok)
++                self.assertEqual(state.global_step, 1024)
++
++            mocks = {"transformers": SimpleNamespace(TrainerCallback=object),
++                     "llamafactory.train.tuner": SimpleNamespace(run_exp=simulate),
++                     "llamafactory.extras.misc": SimpleNamespace(get_device_count=lambda: 1, use_ray=lambda: False)}
++            selection = dict(zip(("model", "task", "draw", "cell", "lr"), train.FIRST))
++            spec = dict(selection, run_id=train.run_id(*train.FIRST), dose=train.grid_dose("R"),
++                        s1_first_loss=.5062, intermediate_steps=train.SNAPSHOTS,
++                        data={"sha256": train.hashlib.sha256(b"mock").hexdigest()})
++            for name in ("ref", "actual"):
++                work = root / name
++                (work / "inputs").mkdir(parents=True)
++                (work / "inputs/examples.jsonl").write_bytes(b"mock")
++                train.save(work / "MANIFEST.json", dict(
++                    code_commit=train.PROTOCOL, launcher_sha256=train.sha256_file(Path(train.__file__)), c1=spec,
++                    control_only=name=="ref", effective_config={"num_train_epochs": 16},
++                    control_run="ref" if name=="actual" else None))
++                with patch.dict(sys.modules, mocks), patch.object(train, "execution_commit", return_value=train.PROTOCOL):
++                    train.worker(work)
++            self.assertFalse(list(root.glob("ref_step*")))
++            self.assertEqual(train.read(root / "ref/trainer_state.json")["global_step"], 128)
++            self.assertEqual(sorted(p.name for p in root.glob("actual_step*")),
++                             ["actual_step128", "actual_step256", "actual_step512"])
++            self.assertTrue(train.read(root / "actual/CONTROL_COMPARISON.json")["pass"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_p012_a11_addendum9_analysis.py b/tests/test_p012_a11_addendum9_analysis.py
+new file mode 100644
+index 000000000..a818f61b1
+--- /dev/null
++++ b/tests/test_p012_a11_addendum9_analysis.py
+@@ -0,0 +1,179 @@
++"""CPU checks of the Addendum 9 validation, inference and prediction rules."""
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++
++from operations.p012 import a11_addendum9_analysis as a
++
++
++def sample(task, model, n=100):
++    """Synthetic data with a test optimum at a validation loser, and tied early stops."""
++    low, mid, high = a.GRIDS[task]
++    base = {"L": 40, "P": 50, "K8": 48, "R": 36}
++    rows = []
++    for i, d in enumerate(a.DRAWS):
++        for arm in a.ARMS:
++            for lr in (low, mid, high):
++                for epoch in a.EPOCHS[arm]:
++                    final = epoch == a.EPOCHS[arm][-1]
++                    count = base[arm] + (5 if arm == "R" and not final else 0)
++                    if task == "gsm8k" and arm == "L":
++                        count += 2*i
++                    if lr == high and final:
++                        count += 2
++                    val = 200 if lr == mid else 190
++                    if arm == "R" and ((epoch, lr) in {(4, low), (2, mid), (2, high)}):
++                        val = 210
++                    row = dict(task=task, model=model, draw=d, arm=arm, lr=lr, epoch=epoch, val_correct=val,
++                               greedy={str(q): int(q < count) for q in range(n)})
++                    if task == "gsm8k" and final:
++                        row["sampled"] = {q: x*8 for q, x in row["greedy"].items()}
++                    rows.append(row)
++    return rows
++
++
++def counts_of(rows):
++    return {(r["draw"], r["arm"], r["lr"], r["epoch"]): r["val_correct"] for r in rows}
++
++
++class SelectionTests(unittest.TestCase):
++    def test_expansion(self):
++        for task, rates in a.GRIDS.items():
++            lo, hi = a.OUTER[task]
++            for counts, expected in (((0, 0, 0), lo), ((0, 1, 1), None), ((0, 0, 1), hi)):
++                self.assertEqual(a.outer_rate(task, dict(zip(rates, counts))), expected)
++                self.assertEqual(a.outer_rate(task, dict(zip(map(str, rates), counts))), expected)
++            for invalid in (-1, 501, True, 2.2):
++                with self.assertRaises(ValueError):
++                    a.outer_rate(task, dict(zip(rates, (1, invalid, 3))))
++            with self.assertRaises(ValueError):
++                a.outer_rate(task, {rates[0]: 1, rates[1]: 2})
++            with self.assertRaises(ValueError):
++                a.outer_rate(task, {rates[0]: 1, rates[1]: 2, lo: 3})
++
++    def test_early_stop_and_shared_rate(self):
++        counts = counts_of(sample("math", a.LI))
++        d, e, f = a.DRAWS
++        counts[e, "R", 3e-7, 16] = 205
++        counts[f, "R", 3e-7, 16] = 205
++        decision, main, shared = a.selections("math", counts)
++        self.assertIsNone(decision["R"]["added_rate"])
++        self.assertEqual(main[d, "R*"], (d, "R", 1e-6, 2))
++        self.assertEqual(main[e, "R@2"], (e, "R", 3e-7, 2))
++        self.assertEqual(main[d, "R"], (d, "R", 1e-6, 16))
++        self.assertEqual(shared[d, "R"], (d, "R", 3e-7, 16))
++
++    def test_required_grid(self):
++        counts = counts_of(sample("math", a.LI))
++        d = a.DRAWS[0]
++        counts[d, "R", 3e-7, 16] = 201
++        with self.assertRaises(ValueError):
++            a.selections("math", counts)
++        for draw in a.DRAWS:
++            for epoch in a.EPOCHS["R"]:
++                counts[draw, "R", 1e-7, epoch] = 499
++        decisions, main, _ = a.selections("math", counts)
++        self.assertEqual(decisions["R"]["added_rate"], 1e-7)
++        self.assertEqual(main[d, "R*"], (d, "R", 1e-7, 2))
++        counts[d, "R", 1e-5, 16] = 498
++        with self.assertRaises(ValueError):
++            a.selections("math", counts)
++
++    def test_incomplete_or_leaking(self):
++        rows = sample("gsm8k", a.QI)
++        with patch.dict(a.N, gsm8k=100):
++            for bad in (rows[:-1], rows + [rows[0]], [dict(rows[0], seed=29)] + rows[1:]):
++                with self.assertRaises(ValueError):
++                    a.analyze(bad, {"gsm8k": {a.QI: 200}})
++            for bad in (dict(rows[0], sampled={"bad": 0}), dict(rows[0], greedy={"bad": 0})):
++                with self.assertRaises(ValueError):
++                    a.analyze([bad]+rows[1:], {"gsm8k": {a.QI: 200}})
++            row = next(r for r in rows if r["arm"] == "R" and r["epoch"] == 2)
++            row["sampled"] = rows[0]["sampled"]
++            with self.assertRaises(ValueError):
++                a.analyze(rows, {"gsm8k": {a.QI: 200}})
++
++
++class StatisticTests(unittest.TestCase):
++    def test_question_paired_bootstrap(self):
++        diff = np.array([[1, 0, 1, -1], [0, 0, -1, 1], [-1, 1, 0, 0]])
++        result = a.contrast(dict(zip(a.DRAWS, diff)), 1)
++        rng = np.random.Generator(np.random.PCG64(20261217))
++        idx = rng.integers(0, 4, size=(10000, 4))
++        for vector, stats in zip([*diff, diff.mean(axis=0)], [*result["by_draw"].values(), result["pooled"]]):
++            self.assertAlmostEqual(stats["delta_pp"], vector.mean()*100)
++            lo, hi = np.quantile(vector[idx].mean(axis=1)*100, [.025, .975], method="linear")
++            self.assertAlmostEqual(stats["lower95_pp"], lo)
++            self.assertAlmostEqual(stats["upper95_pp"], hi)
++        self.assertAlmostEqual(a.bootstrap([1, 1, 0, 0], 8)["delta_pp"], 6.25)
++
++    def test_direction_and_strict_interval(self):
++        stats = a.bootstrap([1]*3 + [0]*97)
++        self.assertEqual(stats["delta_pp"], 3)
++        self.assertTrue(stats["abs_delta_at_least_3pp"])
++        stats.update(lower95_pp=0.1, upper95_pp=5, ci_excludes_zero=True)
++        self.assertEqual(a.classify(stats, [3, 3, 3]), "clear")
++        self.assertEqual(a.classify(stats, [3, 0, 6]), "indeterminate")
++        self.assertEqual(a.classify(stats, [3, -1, 7]), "indeterminate")
++        stats.update(lower95_pp=-3, upper95_pp=2.99, ci_excludes_zero=False)
++        self.assertEqual(a.classify(stats, [0, 0, 0]), "indeterminate")
++        stats["lower95_pp"] = -2.99
++        self.assertEqual(a.classify(stats, [0, 0, 0]), "equivalent")
++
++    def test_predictions_and_validation_only(self):
++        rows = [row for t in a.GRIDS for m in a.MODELS for row in sample(t, m)]
++        baselines = {t: {a.LI: 209, a.QI: 210} for t in a.GRIDS}
++        with patch.dict(a.N, math=100, gsm8k=100), patch.object(a, "REPLICATES", 1000):
++            result = a.analyze(rows, baselines)
++        json.dumps(result, allow_nan=False)
++        blocks = result["blocks"]
++        self.assertEqual(result["descriptive_match_fraction"], 0)
++        self.assertEqual(result["predictions"], {"C1-"+k: k in "abcefhjklmn" for k in "abcdefghijklmno"})
++        self.assertTrue(blocks["math"][a.QI]["no_net_gain"])
++        self.assertFalse(blocks["gsm8k"][a.LI]["no_net_gain"])
++        selected = blocks["gsm8k"][a.QI]["primary"]
++        self.assertEqual(selected["greedy"]["arms"]["L"]["range_pp"], 4.)
++        self.assertIsNone(selected["sampled"]["contrasts"]["P_minus_R*"]["pooled"])
++        self.assertEqual(selected["sampled"]["contrasts"]["L_minus_R@2"]["by_draw"], {})
++        self.assertEqual(selected["selection"]["R*"][a.DRAWS[0]]["epoch"], 2)
++        q = blocks["math"][a.QI]["primary"]
++        for arm in ("L", "R", "K8"):
++            for d in a.DRAWS[:2]:
++                q["selection"][arm][d]["is_lowest"] = True
++        q["greedy"]["arms"]["R"]["max_pct"] = 51.92
++        q["greedy"]["arms"]["K8"]["range_pp"] = 2
++        pr = q["greedy"]["contrasts"]["P_minus_R"]["pooled"]
++        pr.update(classification="indeterminate", delta_pp=3, ci_excludes_zero=True)
++        blocks["gsm8k"][a.QI]["s1_fixed_L_abs_diff_pp"] = {d: 1.5 for d in a.DRAWS}
++        pred = a.predictions(blocks)
++        self.assertTrue(pred["C1-i"] and pred["C1-l"] and pred["C1-o"])
++        self.assertFalse(pred["C1-j"] or pred["C1-n"])
++
++    def test_compact_directory(self):
++        with TemporaryDirectory() as root:
++            path = Path(root)
++            (path/"untuned").mkdir()
++            (path/"untuned"/"baseline.json").write_text(json.dumps(
++                dict(task="math", model=a.LI, val_correct=200)))
++            for i, row in enumerate(sample("math", a.LI)):
++                folder = path/str(i)/str(row["epoch"])
++                folder.mkdir(parents=True)
++                (folder/"row.json").write_text(json.dumps(row))
++            with patch.dict(a.N, math=100), patch.object(a, "REPLICATES", 1000):
++                result = a.directory(path, "math", a.LI)
++            self.assertEqual(set(k for k, v in result["predictions"].items() if v is not None),
++                             {"C1-f", "C1-g", "C1-h"})
++
++    def test_s1_replay(self):
++        replay = a.s1_replay()
++        self.assertTrue(replay["byte_identical"])
++        self.assertEqual(len(replay["sources"]), 9)
++        self.assertEqual(replay["recomputed"]["results"][a.QI]["samples"]["20261203"]["correct"], 924)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -5460,3 +5460,7 @@ Codex ran 64 new fits and 2 untuned evaluations on two A800s. Each endpoint has 
 ## Amendment 11 Addendum 9, C1 draw construction, 2026-12-25 PST
 
 Codex generated the three paired redraws for each task, verified the frozen S1 bytes, reconstructed C6 selection and independently checked training lengths with both tokenizers. [Data review](reports/p012_20261111/amendment11_addendum9_review_a_v1/README.md)
+
+## Amendment 11 Addendum 9, C1 control and scoring, 2026-12-25 PST
+
+Codex implemented the R model-export control, validation endpoints, single-device checks, learning-rate expansion and analysis. The CPU replay matches the published S1 analysis. [Training and evaluation review](reports/p012_20261111/amendment11_addendum9_review_b_v1/README.md)
