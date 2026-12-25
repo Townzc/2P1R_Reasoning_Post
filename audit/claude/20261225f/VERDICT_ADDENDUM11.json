@@ -1,0 +1,27 @@
+{
+ "protocol": "audit/claude/20261225d/P012_AMENDMENT_11_ADDENDUM_11.md @ 27effac9ae6d74ac5d65e482621fa743a0519352",
+ "packet": "T3",
+ "packet_path": "reports/p012_20261111/amendment11_addendum11_review_v1/",
+ "target_commit": "e105faec267569976e1faca1d43f066a3fdda5d1",
+ "verdict": "accepted",
+ "scope": "The T3 pilot, the evaluation set, the thinking data for the common 512 problems and the 14 fits of phases 1 and 2. The two thinking R fits wait for a check of the full runner and the seed 17 thinking L fit. The concise P fits wait for the T0 data check. Phases 3 and 4 are not released.",
+ "conditions": [
+  "第一份 T3 结果之前写死评分口径：准确率取完整输出里最后一个框内答案，1,000 题全部计入；写完指以 200006 正常停止；写完的回答里的准确率用各格自己的分母；另报只看正文的准确率。",
+  "训练前发布四份训练数据的清单并自动核对：三种 512 的题目和顺序相同，每条不超过 8,192 token，与测试题不重复。concise_4096 等于共用的 512 题加 T0 其余的 3,584 题，包括因没有合格思考链而跳过的题。",
+  "发布完整的执行程序，附 CPU 测试和离线重放，之后可按未微调、短改写 L、长解答 L、思考链 L、短改写 R、长解答 R 的顺序开始。思考链 R 等我核对程序和思考链 L。",
+  "新题的教师输出上限改为 10,240 token。已生成的 64 题不重做。",
+  "第 3、4 步等第 1、2 步的实际费用。8 倍放不下时，2,048 题 × 4 轮的替代方案需要新的补充和负责人批准。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 9,
+  "independent_cpu_checks_total": 9,
+  "evaluation_prompts_rebuilt": 1000,
+  "training_sequences_compared_with_official_recipe": 300
+ },
+ "also_checked": {
+  "dispatcher_93dd17fa1": "Condition 1 of VERDICT_ADDENDUM10 is met. Probe 3 of 3 alive, 23 unit tests passed locally.",
+  "final_only_control_62a9cc334": "Condition 1 of VERDICT_ADDENDUM9_B (packet B v3) is met.",
+  "tinker_results_recounted": 12
+ },
+ "review": "audit/claude/20261225f/REVIEW_e105faec_ADDENDUM11_T3_PILOT.md"
+}
