@@ -1,0 +1,455 @@
+diff --git a/operations/p012/a11_addendum10_e.py b/operations/p012/a11_addendum10_e.py
+new file mode 100644
+index 000000000..dd80a524b
+--- /dev/null
++++ b/operations/p012/a11_addendum10_e.py
+@@ -0,0 +1,220 @@
++"""Addendum 10 rule E. Scope all changes to the controller and offline replay.
++
++No training or generation module, original score, or B2/B3 binding is modified.
++The two single-threaded controllers enter these scopes before doing any work.
++"""
++from __future__ import annotations
++from contextlib import contextmanager, ExitStack
++import json
++from pathlib import Path
++
++from operations.p012 import a11_addendum9_analysis as a, a11_addendum9_queue as q
++
++PROTOCOL = "2148643bb16ea609d878d9f5c991c7838e053ecb"
++FIRST = a.DRAWS[0]
++LOW = 1e-7
++require = q.ev.require
++ORIGINAL = a.outer_rate
++
++
++def initial(task, model, rows):
++    """Validate precisely twelve first-draw finals. R intermediate and test labels have no role."""
++    require(task == "math" and model in a.MODELS, "Invalid E group")
++    counts = {}
++    for row in rows:
++        if (row["task"],row["model"],row["draw"]) != (task,model,FIRST):
++            continue
++        arm, rate = row["arm"], row["lr"]
++        if rate not in a.GRIDS[task] or row["epoch"] != a.EPOCHS[arm][-1]:
++            continue
++        require((arm,rate) not in counts, "Duplicate E row")
++        counts[arm,rate] = a.checked_count(row["val_correct"])
++    require(set(counts)=={(arm,r) for arm in a.ARMS for r in a.GRIDS[task]}, "Need all 12 E rows")
++    return counts
++
++
++def rule(counts, baseline):
++    maximum = max(counts.values())
++    return dict(protocol=PROTOCOL, untuned_val_correct=a.checked_count(baseline),
++                max_final_val_correct=maximum, final_count=len(counts), applies=baseline>=maximum)
++
++
++def amend(decision, info):
++    proposed = decision["extra_lr"]
++    suppress = info["applies"] and proposed==LOW
++    return dict(decision, extra_lr=None if suppress else proposed,
++                rule_e=dict(info, original_extra_lr=proposed, suppressed=suppress,
++                            outcome="no_lower_extension_by_rule_E" if suppress else "original_rule"))
++
++
++@contextmanager
++def replace(module, name, replacement):
++    original = getattr(module, name)
++    setattr(module, name, replacement)
++    try:
++        yield
++    finally:
++        setattr(module, name, original)
++
++
++@contextmanager
++def scheduler():
++    """Run the reviewed untuned validation once before the first MATH boundary call."""
++    boundary, evaluate = q.boundary, q.evaluate
++    cache = {}
++    def once(req, run=None, retry_used=False):
++        if run or req["task"]!="math" or req.get("epoch")!=0:
++            return evaluate(req, run, retry_used)
++        key=req["model"]
++        if key not in cache:
++            cached=evaluate(req, run, retry_used)
++            require(all(cached[0][k]==v for k,v in req.items()),"Wrong E baseline")
++            cache[key]=cached
++        return cache[key]
++    def decide(task,model,arm,rows):
++        if task!="math":
++            return boundary(task,model,arm,rows)
++        counts=initial(task,model,rows)
++        baseline=once(dict(task=task,model=model,epoch=0))[0]["val_correct"]
++        return amend(boundary(task,model,arm,rows), rule(counts,baseline))
++    with replace(q,"boundary",decide), replace(q,"evaluate",once):
++        yield
++
++
++def _baseline(base, model):
++    rows = [json.loads(p.read_bytes()) for p in (base/"rows").glob("*/baseline.json")]
++    candidates=[r for r in rows if r["task"]=="math" and r["model"]==model and r["epoch"]==0]
++    require(len(candidates)==1, "Need one verified MATH baseline")
++    return a.checked_count(candidates[0]["val_correct"])
++
++
++def verify_decision(base, name, info):
++    """Reconstruct E from public original validation rows and the original untuned prompt."""
++    task, model, arm = info["task"], info["model"], info["cell"]
++    require(name==f"{task}_{model}_{arm}.json" and info["draw"]==FIRST, "Decision identity mismatch")
++    if task!="math":
++        require("rule_e" not in info and q.tr.extension(task,info["validation_correct"])==info["extra_lr"],
++                "GSM8K rule changed")
++        return
++    rows=[json.loads(p.read_bytes()) for p in (base/"rows").glob(f"*_{model}_math_{FIRST}_*/*/row.json")]
++    counts=initial(task,model,rows)
++    expected=amend(q.boundary(task,model,arm,rows),rule(counts,_baseline(base,model)))
++    require(expected==info, "E decision not bound to the first twelve validation results")
++
++
++def publish_decisions(pub):
++    """Use identical publication paths. File content records any suppressed lower edge explicitly."""
++    files=[]
++    names={f"{task}_{model}_{arm}.json" for task in a.GRIDS for model in a.MODELS for arm in a.ARMS}
++    for name in pub.remote("ls -1 decisions").decode().splitlines():
++        require(name in names|{"FIRST_FORECAST.json"}, "Unexpected decision name")
++        out=pub.BASE/"decisions"/name
++        if out.exists() and (pub.HERE/"reported"/name).exists():
++            continue
++        info=pub.json_remote("decisions/"+name)
++        if name!="FIRST_FORECAST.json":
++            verify_decision(pub.BASE,name,info)
++        files.append(pub.store(out,q.ev.encode(info)))
++    if files:
++        pub.release(files,"Publish C1 validation decisions and measured forecasts")
++        for p in files:
++            pub.store(pub.HERE/"reported"/p.name,p.read_bytes())
++
++
++@contextmanager
++def lower_edge(applies):
++    def edge(task, counts):
++        candidate=ORIGINAL(task,counts)
++        return None if task=="math" and applies and candidate==LOW else candidate
++    with replace(a,"outer_rate",edge):
++        yield
++
++
++def counts_for(model, entries):
++    return initial("math",model,(dict(model=model,task="math",draw=d,arm=arm,lr=lr,epoch=epoch,
++                                      val_correct=row["val_correct"])
++                                 for (d,arm,lr,epoch),row in entries.items()))
++
++
++@contextmanager
++def analysis():
++    """Only the lower edge changes. Reuse all reviewed endpoint and prediction calculations."""
++    from operations.p012 import a11_note1_analysis as notes
++    original_block, original_l = a.block, notes.primary_l
++    def block(task,model,rows,baseline,reports):
++        if task!="math":
++            return original_block(task,model,rows,baseline,reports)
++        counts=counts_for(model,rows)
++        info=rule(counts,baseline)
++        with lower_edge(info["applies"]):
++            result=original_block(task,model,rows,baseline,reports)
++        for arm,d in result["expansion"].items():
++            prior=ORIGINAL(task,d["initial_val_correct"])
++            d["rule_e"]=amend(dict(extra_lr=prior),info)["rule_e"]
++        result["rule_e"]=info
++        return result
++    def primary_l(task,model,index):
++        if task!="math":
++            return original_l(task,model,index)
++        rows={key[2:]:row for key,row in index.items() if key[:2]==(task,model)}
++        info=rule(counts_for(model,rows),untuned[task,model])
++        with lower_edge(info["applies"]):
++            return original_l(task,model,index)
++    untuned={}
++    prompts=notes.prompts
++    def compare_prompts(rows,index):
++        rows=list(rows)
++        untuned.clear()
++        # Only omi2 is the original validation. The winner of M2 is never used in E.
++        untuned.update({(r["task"],r["model"]):r["validation"]["omi2"] for r in rows})
++        return prompts(rows,index)
++    with replace(a,"block",block), replace(notes,"primary_l",primary_l), replace(notes,"prompts",compare_prompts):
++        yield
++
++
++def expected_grid(base, observed):
++    """Independent closeout checks all 16 decisions, all rates, and their evidence digests."""
++    from operations.p012 import a11_addendum9_closeout as co
++    expected,files=set(),set()
++    for task,rates in co.RATES.items():
++        for model in co.MODELS:
++            prefix=task,model,co.DRAWS[0]
++            original={arm:{r:co_val(observed,(*prefix,arm,r,epochs[-1])) for r in rates}
++                      for arm,epochs in co.EPOCHS.items()}
++            skip=task=="math" and _baseline(base,model)>=max(max(x.values()) for x in original.values())
++            for arm,epochs in co.EPOCHS.items():
++                best=min(rates,key=lambda r:(-original[arm][r],r))
++                extension=co.EXTEND[task].get(best)
++                if skip and extension==1e-7:
++                    extension=None
++                name=f"{task}_{model}_{arm}.json"
++                files.add(name)
++                raw=co.read(base/"decisions"/name)
++                info=json.loads(raw)
++                verify_decision(base,name,info)
++                require(info["extra_lr"]==extension and
++                        {float(k):v for k,v in info["validation_correct"].items()}==original[arm],
++                        "E replay mismatch")
++                for draw in co.DRAWS:
++                    for rate in rates+((extension,) if extension else ()):
++                        for epoch in epochs:
++                            key=task,model,draw,arm,rate,epoch
++                            expected.add(key)
++                            require(key in observed and observed[key]["boundary_sha256"]==(
++                                co.digest(raw) if rate==extension else None), "Missing or unbound endpoint")
++    require(set(observed)==expected, "Unadmitted or missing C1 outputs")
++    require({p.name for p in (base/"decisions").glob("*.json")}-{"FIRST_FORECAST.json"}==files,
++            "Unregistered C1 decision")
++    return expected
++
++
++def co_val(observed,key):
++    require(key in observed,"Missing registered first-draw endpoint")
++    return a.checked_count(observed[key]["val_correct"])
++
++
++@contextmanager
++def collector(pub):
++    from operations.p012 import a11_addendum9_closeout as co
++    with analysis(), replace(pub,"decisions",lambda: publish_decisions(pub)), replace(co,"expected_grid",expected_grid):
++        yield
+diff --git a/operations/p012/a11_addendum10_handover.py b/operations/p012/a11_addendum10_handover.py
+new file mode 100644
+index 000000000..ed4b783c6
+--- /dev/null
++++ b/operations/p012/a11_addendum10_handover.py
+@@ -0,0 +1,85 @@
++"""Adopt a running B3 queue for E at the next completed C1 GPU job boundary."""
++import fcntl
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import traceback
++
++from operations.p012 import a11_addendum10_e as e, a11_note1_standby as s
++
++q = e.q
++root = q.ROOT
++module = "operations.p012.a11_addendum10_handover"
++
++
++def events():
++    return [json.loads(x) for x in (root/"events.jsonl").read_bytes().splitlines() if x]
++
++
++def check():
++    s.check(root)
++    q.gate.check()
++    q.note.check()
++    e.require(not any((root/"decisions").glob("math_*.json")), "Too late for E")
++    e.require(not any((root/"completed").glob("*_math*.json")), "Check the E activation window")
++
++
++def takeover(previous, endpoint):
++    check()
++    pid=root/"queue.pid"
++    e.require(int(pid.read_text())==previous and endpoint.startswith("a11_c1_det_qwen_instruct_gsm8k_"),
++              "Unexpected C1 owner or phase")
++    with (root/"gpu0.lock").open("a+") as lock:
++        try:
++            fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            pass
++        else:
++            raise RuntimeError("Expected an active C1 scheduler")
++        latest=events()[-1]
++        e.require(latest["event"]=="generating" and latest["endpoint"]==endpoint,"Wrong handover boundary")
++        path=root/"HOLD"
++        tag="handover to E at a measurement boundary "+str(os.getpid())+"\n"
++        with path.open("x") as out:
++            out.write(tag)
++        timestamp=path.stat().st_mtime_ns
++        print("E ready. Existing generation and scoring will finish first.",flush=True)
++        fcntl.flock(lock,fcntl.LOCK_EX)
++        history=events()
++        e.require(history[-1]["event"]=="stopped" and "C1 admission closed" in history[-1]["detail"]
++                  and history[-2]["event"]=="evidence_ready" and history[-2]["endpoint"]==endpoint
++                  and (root/"completed"/(endpoint+".json")).is_file(), "Unexpected prior worker exit")
++        e.require(path.read_text()==tag and path.stat().st_mtime_ns==timestamp and int(pid.read_text())==previous
++                  and not (root/"REVIEW_HOLD").exists(), "New hold or new owner")
++        path.unlink()
++        check()
++        new=root/("queue.pid."+str(os.getpid()))
++        q.ev.publish(new,(str(os.getpid())+"\n").encode())
++        new.replace(pid)
++        q.announce("rule_e_active",endpoint=endpoint,protocol=e.PROTOCOL,
++                   training_commit=s.B2,measurement_commit=s.B3,math_completed=0)
++        try:
++            with (root/"logs/standby_e.log").open("x") as log:
++                standby=subprocess.Popen([sys.executable,"-uB","-m",module,"standby",str(os.getpid())],
++                    stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
++            (root/"note1/standby.pid").write_text(str(standby.pid)+"\n")
++            with e.scheduler():
++                s.conditions.run_queue()
++        except BaseException:
++            q.announce("stopped",detail=traceback.format_exc()[-1700:])
++            raise
++
++
++if __name__ == "__main__":
++    os.umask(0o077)
++    if sys.argv[1:] == ["check"]:
++        check()
++    elif sys.argv[1]=="standby":
++        with e.scheduler():
++            s.standby(int(sys.argv[2]))
++    elif sys.argv[1]=="adopt":
++        takeover(int(sys.argv[2]),q.ev.safe_name(sys.argv[3]))
++    else:
++        raise SystemExit("Expected check, adopt or standby")
+diff --git a/tests/test_p012_a11_addendum10_e.py b/tests/test_p012_a11_addendum10_e.py
+new file mode 100644
+index 000000000..cbfc5a133
+--- /dev/null
++++ b/tests/test_p012_a11_addendum10_e.py
+@@ -0,0 +1,132 @@
++"""Pure CPU scheduling, publisher, analysis, and end-of-grid checks for E."""
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++from operations.p012 import a11_addendum10_e as e, a11_note1_analysis as notes
++
++a, q = e.a, e.q
++
++
++def fixture(task="math", model=a.LI):
++    return [dict(task=task,model=model,draw=e.FIRST,arm=arm,epoch=a.EPOCHS[arm][-1],lr=lr,
++                 val_correct=n,greedy={"unused":1}) for arm,values in
++            zip(a.ARMS,((90,89,88),(70,70,70),(85,90,88),(75,80,90)),strict=True)
++            for lr,n in zip(a.GRIDS[task],values,strict=True)]
++
++
++def decide(task="math", model=a.LI, baseline=90):
++    rows=fixture(task,model)
++    calls=[]
++    def baseline_job(req,*args):
++        calls.append("eval")
++        return dict(req,val_correct=baseline),0,False
++    prior=q.boundary
++    def observed(*args):
++        calls.append("boundary")
++        return prior(*args)
++    with patch.object(q,"evaluate",baseline_job), patch.object(q,"boundary",observed), e.scheduler():
++        decisions={arm:q.boundary(task,model,arm,rows) for arm in a.ARMS}
++        q.evaluate(dict(task=task,model=model,epoch=0))
++    assert calls==(["eval"]+["boundary"]*4 if task=="math" else ["boundary"]*4+["eval"])
++    return decisions
++
++
++class TestE(unittest.TestCase):
++    def test_equal_suppresses_low_only(self):
++        for m in a.MODELS:
++            d=decide(model=m)
++            self.assertEqual([x["extra_lr"] for x in d.values()],[None,None,None,1e-5])
++            self.assertTrue(d["P"]["rule_e"]["suppressed"])
++            self.assertFalse(d["K8"]["rule_e"]["suppressed"])
++            self.assertEqual(d["L"]["rule_e"]["original_extra_lr"],1e-7)
++            q.tr.validate_boundary(dict(model=m,task="math",cell="R",lr=1e-5),d["R"])
++
++    def test_one_improvement_restores_lower_edge_for_every_arm(self):
++        self.assertEqual([v["extra_lr"] for v in decide(baseline=89).values()],[1e-7,1e-7,None,1e-5])
++
++    def test_gsm8k_original(self):
++        for m in a.MODELS:
++            for arm,x in decide("gsm8k",m,500).items():
++                self.assertEqual(x,q.boundary("gsm8k",m,arm,fixture("gsm8k",m)))
++
++    def test_exclusions(self):
++        rows=fixture()
++        expected=e.initial("math",a.LI,rows)
++        for row in rows: row["greedy"]=None
++        r=rows[-1]
++        for tweak in (dict(epoch=8),dict(lr=1e-7),dict(draw=20261204),dict(model=a.QI)):
++            rows.append(dict(r,**tweak,val_correct=500))
++        self.assertEqual(expected,e.initial("math",a.LI,rows))
++
++    def test_fail_closed(self):
++        rows=fixture()
++        for invalid in [rows[:11],rows+[rows[0]],rows[:11]+[dict(rows[-1],val_correct=True)]]:
++            with self.assertRaises(ValueError):
++                e.initial("math",a.LI,invalid)
++        for invalid in [True,-1,501,0.2]:
++            with self.assertRaises(ValueError):
++                decide(baseline=invalid)
++
++    def test_untuned_original_used_in_note_analysis(self):
++        ids={str(i):0 for i in range(5000)}
++        settings={("math",a.LI,d,r["arm"],r["lr"],r["epoch"]):dict(r,draw=d,greedy=ids)
++                  for d in a.DRAWS for r in fixture()}
++        prompt=dict(task="math", model=a.LI,validation=dict(omi2=90,li_release_math=95,custom=80),
++                    selected="li_release_math", test_correct=0)
++        with e.analysis():
++            self.assertIsNotNone(notes.prompts([prompt],settings)[0]["settings"][0]["primary_L"])
++            prompt["validation"]["omi2"]=89
++            self.assertIsNone(notes.prompts([prompt],settings)[0]["settings"][0]["primary_L"])
++        self.assertIs(a.outer_rate,e.ORIGINAL)
++
++    def test_full_closeout_with_two_distinct_math_outcomes(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base=Path(tmp)
++            (base/"decisions").mkdir()
++            observed={}
++            for t in a.GRIDS:
++                for m in a.MODELS:
++                    val=89 if m==a.QI else 90
++                    rows=fixture(t,m)
++                    decisions=decide(t,m,val)
++                    p=base/"rows"/f"base_{m}_{t}"
++                    p.mkdir(parents=True)
++                    (p/"baseline.json").write_text(json.dumps(dict(task=t,model=m,epoch=0,val_correct=val)))
++                    for row in rows:
++                        p=base/"rows"/q.tr.run_id(m,t,e.FIRST,row["arm"],row["lr"])/str(row["epoch"])
++                        p.mkdir(parents=True)
++                        (p/"row.json").write_text(json.dumps(row))
++                    for arm,d in decisions.items():
++                        raw=q.ev.encode(d)
++                        (base/"decisions"/f"{t}_{m}_{arm}.json").write_bytes(raw)
++                        for draw in a.DRAWS:
++                            for rate in a.GRIDS[t]+((d["extra_lr"],) if d["extra_lr"] else ()):
++                                for ep in a.EPOCHS[arm]:
++                                    observed[t,m,draw,arm,rate,ep]=dict(
++                                      val_correct=d["validation_correct"].get(str(rate),1),
++                                      boundary_sha256=q.ev.sha(raw) if rate==d["extra_lr"] else None)
++            self.assertEqual(e.expected_grid(base,observed),set(observed))
++            file=base/"decisions"/"math_llama_instruct_L.json"
++            info=json.loads(file.read_bytes())
++            info["rule_e"]["suppressed"]=False
++            file.write_text(json.dumps(info))
++            with self.assertRaises(ValueError):
++                e.expected_grid(base,observed)
++
++    def test_block_marks_e_as_intentional(self):
++        d=decide()
++        entries={(draw,arm,rate,epoch):dict(val_correct=info["validation_correct"].get(str(rate),70),
++                                              greedy={"id":False})
++                 for draw in a.DRAWS for arm,info in d.items()
++                 for rate in a.GRIDS["math"]+((info["extra_lr"],) if info["extra_lr"] else ())
++                 for epoch in a.EPOCHS[arm]}
++        with e.analysis(), patch.object(a,"historical",return_value={}), patch.object(a,"check_rows",return_value=["id"]), \
++                patch.object(a,"metric_view",return_value={}):
++            result=a.block("math",a.LI,entries,90,Path("."))
++            self.assertEqual(result["expansion"]["L"]["rule_e"]["outcome"],"no_lower_extension_by_rule_E")
++            self.assertTrue(result["primary"]["selection"]["L"][e.FIRST]["at_boundary"])
++            with self.assertRaises(ValueError):
++                a.block("math",a.LI,entries,89,Path("."))

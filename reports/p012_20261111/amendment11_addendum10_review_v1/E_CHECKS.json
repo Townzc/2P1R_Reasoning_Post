@@ -1,0 +1,474 @@
+{
+  "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+  "fixtures_only": true,
+  "tests_passed": 8,
+  "cpu_check_native_requests": 240,
+  "rows": [
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "L",
+      "epoch": 2,
+      "lr": 3e-07,
+      "val_correct": 90,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "L",
+      "epoch": 2,
+      "lr": 1e-06,
+      "val_correct": 89,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "L",
+      "epoch": 2,
+      "lr": 3e-06,
+      "val_correct": 88,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "P",
+      "epoch": 2,
+      "lr": 3e-07,
+      "val_correct": 70,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "P",
+      "epoch": 2,
+      "lr": 1e-06,
+      "val_correct": 70,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "P",
+      "epoch": 2,
+      "lr": 3e-06,
+      "val_correct": 70,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "K8",
+      "epoch": 2,
+      "lr": 3e-07,
+      "val_correct": 85,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "K8",
+      "epoch": 2,
+      "lr": 1e-06,
+      "val_correct": 90,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "K8",
+      "epoch": 2,
+      "lr": 3e-06,
+      "val_correct": 88,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "R",
+      "epoch": 16,
+      "lr": 3e-07,
+      "val_correct": 75,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "R",
+      "epoch": 16,
+      "lr": 1e-06,
+      "val_correct": 80,
+      "greedy": {
+        "unused": 1
+      }
+    },
+    {
+      "task": "math",
+      "model": "llama_instruct",
+      "draw": 20261203,
+      "arm": "R",
+      "epoch": 16,
+      "lr": 3e-06,
+      "val_correct": 90,
+      "greedy": {
+        "unused": 1
+      }
+    }
+  ],
+  "examples": {
+    "math_tied": {
+      "L": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "L",
+        "extra_lr": null,
+        "validation_correct": {
+          "3e-07": 90,
+          "1e-06": 89,
+          "3e-06": 88
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 90,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": 1e-07,
+          "suppressed": true,
+          "outcome": "no_lower_extension_by_rule_E"
+        }
+      },
+      "P": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "P",
+        "extra_lr": null,
+        "validation_correct": {
+          "3e-07": 70,
+          "1e-06": 70,
+          "3e-06": 70
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 90,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": 1e-07,
+          "suppressed": true,
+          "outcome": "no_lower_extension_by_rule_E"
+        }
+      },
+      "K8": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "K8",
+        "extra_lr": null,
+        "validation_correct": {
+          "3e-07": 85,
+          "1e-06": 90,
+          "3e-06": 88
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 90,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": null,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      },
+      "R": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "R",
+        "extra_lr": 1e-05,
+        "validation_correct": {
+          "3e-07": 75,
+          "1e-06": 80,
+          "3e-06": 90
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 90,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": 1e-05,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      }
+    },
+    "math_higher": {
+      "L": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "L",
+        "extra_lr": null,
+        "validation_correct": {
+          "3e-07": 90,
+          "1e-06": 89,
+          "3e-06": 88
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 91,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": 1e-07,
+          "suppressed": true,
+          "outcome": "no_lower_extension_by_rule_E"
+        }
+      },
+      "P": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "P",
+        "extra_lr": null,
+        "validation_correct": {
+          "3e-07": 70,
+          "1e-06": 70,
+          "3e-06": 70
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 91,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": 1e-07,
+          "suppressed": true,
+          "outcome": "no_lower_extension_by_rule_E"
+        }
+      },
+      "K8": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "K8",
+        "extra_lr": null,
+        "validation_correct": {
+          "3e-07": 85,
+          "1e-06": 90,
+          "3e-06": 88
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 91,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": null,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      },
+      "R": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "R",
+        "extra_lr": 1e-05,
+        "validation_correct": {
+          "3e-07": 75,
+          "1e-06": 80,
+          "3e-06": 90
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 91,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": true,
+          "original_extra_lr": 1e-05,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      }
+    },
+    "math_one_score_higher_than_baseline": {
+      "L": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "L",
+        "extra_lr": 1e-07,
+        "validation_correct": {
+          "3e-07": 90,
+          "1e-06": 89,
+          "3e-06": 88
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 89,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": false,
+          "original_extra_lr": 1e-07,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      },
+      "P": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "P",
+        "extra_lr": 1e-07,
+        "validation_correct": {
+          "3e-07": 70,
+          "1e-06": 70,
+          "3e-06": 70
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 89,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": false,
+          "original_extra_lr": 1e-07,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      },
+      "K8": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "K8",
+        "extra_lr": null,
+        "validation_correct": {
+          "3e-07": 85,
+          "1e-06": 90,
+          "3e-06": 88
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 89,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": false,
+          "original_extra_lr": null,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      },
+      "R": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "math",
+        "cell": "R",
+        "extra_lr": 1e-05,
+        "validation_correct": {
+          "3e-07": 75,
+          "1e-06": 80,
+          "3e-06": 90
+        },
+        "rule_e": {
+          "protocol": "2148643bb16ea609d878d9f5c991c7838e053ecb",
+          "untuned_val_correct": 89,
+          "max_final_val_correct": 90,
+          "final_count": 12,
+          "applies": false,
+          "original_extra_lr": 1e-05,
+          "suppressed": false,
+          "outcome": "original_rule"
+        }
+      }
+    },
+    "gsm8k_unchanged": {
+      "L": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "gsm8k",
+        "cell": "L",
+        "extra_lr": 3e-07,
+        "validation_correct": {
+          "1e-06": 90,
+          "3e-06": 89,
+          "1e-05": 88
+        }
+      },
+      "P": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "gsm8k",
+        "cell": "P",
+        "extra_lr": 3e-07,
+        "validation_correct": {
+          "1e-06": 70,
+          "3e-06": 70,
+          "1e-05": 70
+        }
+      },
+      "K8": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "gsm8k",
+        "cell": "K8",
+        "extra_lr": null,
+        "validation_correct": {
+          "1e-06": 85,
+          "3e-06": 90,
+          "1e-05": 88
+        }
+      },
+      "R": {
+        "draw": 20261203,
+        "model": "llama_instruct",
+        "task": "gsm8k",
+        "cell": "R",
+        "extra_lr": 3e-05,
+        "validation_correct": {
+          "1e-06": 75,
+          "3e-06": 80,
+          "1e-05": 90
+        }
+      }
+    }
+  }
+}
