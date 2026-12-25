@@ -1,0 +1,281 @@
+{
+  "protocol": "29c90cacc67c09bf7a72e7457857d9a206b43e03",
+  "reviewed_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+  "verdict_sha256": "51bb68272e8c81ae62567c7113bf2aac7e4cbc0704aa8beab4f5d1a2f32d6a4c",
+  "request_checks_sha256": "2a8879803efdfaee615aaf1708e8fc8ae09c369edb8b73922a86f8f5be2ada4a",
+  "teacher": "Qwen/Qwen3.5-9B",
+  "rows": 4096,
+  "reused": 512,
+  "files_sha256": {
+    "long": "5b6c76850ca73e6e12390445507ae11a2f891bb732b41103e34c6cc9011a434d",
+    "concise": "a0bd8b998ad27932dfab8ff7809bb8061a0a0a8ee07743c387307273740dc16e"
+  },
+  "complete_long": {
+    "processed": 4548,
+    "eligible_rate": 0.9006156552330695,
+    "attempts_eligible_rate": 0.6520216491563197,
+    "T0-a": true,
+    "new_usage": {
+      "responses": 5496,
+      "uncached_prefill": 676614,
+      "sampled": 9417290,
+      "uncached_upper_usd": "7.802737230",
+      "prompt_cache_hit_tokens": 210816
+    },
+    "long_sha256": "5b6c76850ca73e6e12390445507ae11a2f891bb732b41103e34c6cc9011a434d",
+    "requests_sha256": "f24f1f203572c3fe6f6fd5b52003a9634a3b11d1d93d87e81a1c100de70f941c",
+    "tokens": {
+      "full_tokens": {
+        "n": 4096,
+        "sum": 3629011,
+        "mean": 885.989013671875,
+        "min": 158,
+        "max": 2298,
+        "p10": 376,
+        "median": 740,
+        "p90": 1667
+      },
+      "supervised_tokens": {
+        "n": 4096,
+        "sum": 3236336,
+        "mean": 790.12109375,
+        "min": 103,
+        "max": 2208,
+        "p10": 311,
+        "median": 647,
+        "p90": 1544
+      }
+    },
+    "new_raw_sha256": "9514da297de99d30905755e6ffefd4e43aa8727c011e03dc608cf2480b154972"
+  },
+  "complete_concise": {
+    "concise_sha256": "a0bd8b998ad27932dfab8ff7809bb8061a0a0a8ee07743c387307273740dc16e",
+    "fallback_rows": 0,
+    "tokens": {
+      "full_tokens": {
+        "n": 4096,
+        "sum": 1622693,
+        "mean": 396.165283203125,
+        "min": 99,
+        "max": 1542,
+        "p10": 177,
+        "median": 332,
+        "p90": 712
+      },
+      "supervised_tokens": {
+        "n": 4096,
+        "sum": 1230018,
+        "mean": 300.29736328125,
+        "min": 33,
+        "max": 1438,
+        "p10": 109,
+        "median": 241,
+        "p90": 580
+      }
+    },
+    "new_usage": {
+      "responses": 3588,
+      "uncached_prefill": 3323123,
+      "sampled": 1093668,
+      "uncached_upper_usd": "1.879526976",
+      "prompt_cache_hit_tokens": 471040
+    },
+    "new_raw_sha256": "1166b1ac9250e9f31dcf1f70b6b1ab8c1ffa473fe52213bcd2271945215da336",
+    "fallback_positions": [],
+    "eligible_rate": 1.0,
+    "attempts_eligible_rate": 0.9987807851743478
+  },
+  "student_tokens": {
+    "Qwen/Qwen3.5-4B": {
+      "stop_sequences": [
+        248046
+      ],
+      "training": {
+        "long": {
+          "target_tokens": {
+            "count": 4096,
+            "total": 3236336,
+            "mean": 790.12109375,
+            "min": 103,
+            "p50": 646,
+            "p95": 1816,
+            "max": 2208
+          },
+          "sequence_tokens": {
+            "count": 4096,
+            "total": 3629011,
+            "mean": 885.989013671875,
+            "min": 158,
+            "p50": 739,
+            "p95": 1948,
+            "max": 2298
+          },
+          "tokens_and_masks_sha256": "91f2623eb59a6eb62669aab0e145678f5c203f910f0fc5d99cd4adafc826db79",
+          "all_generation_and_training_parity": true
+        },
+        "concise": {
+          "target_tokens": {
+            "count": 4096,
+            "total": 1230018,
+            "mean": 300.29736328125,
+            "min": 33,
+            "p50": 241,
+            "p95": 715,
+            "max": 1438
+          },
+          "sequence_tokens": {
+            "count": 4096,
+            "total": 1622693,
+            "mean": 396.165283203125,
+            "min": 99,
+            "p50": 332,
+            "p95": 843,
+            "max": 1542
+          },
+          "tokens_and_masks_sha256": "1996be3d860080ad27715c9abac281d2f063ac22c130af8f2e9d8310a4c9382d",
+          "all_generation_and_training_parity": true
+        }
+      },
+      "evaluation": {
+        "5000": {
+          "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+          "prompt_tokens": {
+            "count": 5000,
+            "total": 525003,
+            "mean": 105.0006,
+            "min": 42,
+            "p50": 82,
+            "p95": 250,
+            "max": 1423
+          },
+          "prompt_and_gold_sha256": "d015e9f30e982a5704413bb55f88d77afc77fbf1dea09bd2bce66028040297d5",
+          "hf_parity": true
+        },
+        "500": {
+          "input_sha256": "1f9808fcfa5c96e8c2f5bf91c662cd872b41437f2b2879e02e70ddabb772db3d",
+          "prompt_tokens": {
+            "count": 500,
+            "total": 53652,
+            "mean": 107.304,
+            "min": 43,
+            "p50": 85,
+            "p95": 250,
+            "max": 866
+          },
+          "prompt_and_gold_sha256": "04e8fa070c9bdb3b9bd96a297771f7b9e910708401638bc300623d94ce764aa8",
+          "hf_parity": true
+        }
+      }
+    },
+    "Qwen/Qwen3-8B": {
+      "stop_sequences": [
+        151645
+      ],
+      "training": {
+        "long": {
+          "target_tokens": {
+            "count": 4096,
+            "total": 3161896,
+            "mean": 771.947265625,
+            "min": 100,
+            "p50": 631,
+            "p95": 1766,
+            "max": 2156
+          },
+          "sequence_tokens": {
+            "count": 4096,
+            "total": 3551327,
+            "mean": 867.023193359375,
+            "min": 155,
+            "p50": 725,
+            "p95": 1907,
+            "max": 2261
+          },
+          "tokens_and_masks_sha256": "2cc88b9b8767038660ca66e50d2a23c2b32c4b92669626b83d801fb21baad863",
+          "all_generation_and_training_parity": true
+        },
+        "concise": {
+          "target_tokens": {
+            "count": 4096,
+            "total": 1217611,
+            "mean": 297.268310546875,
+            "min": 32,
+            "p50": 240,
+            "p95": 705,
+            "max": 1386
+          },
+          "sequence_tokens": {
+            "count": 4096,
+            "total": 1607042,
+            "mean": 392.34423828125,
+            "min": 99,
+            "p50": 330,
+            "p95": 830,
+            "max": 1506
+          },
+          "tokens_and_masks_sha256": "2867b30ccb491621c2d8d7010860dce2027b73026cd6eb349fb2c19de8fec87e",
+          "all_generation_and_training_parity": true
+        }
+      },
+      "evaluation": {
+        "5000": {
+          "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+          "prompt_tokens": {
+            "count": 5000,
+            "total": 518665,
+            "mean": 103.733,
+            "min": 42,
+            "p50": 82,
+            "p95": 242,
+            "max": 1371
+          },
+          "prompt_and_gold_sha256": "55e76d998a5f3d594837d398c24ed928080abcc90a09077593ae93ad6de02709",
+          "hf_parity": true
+        },
+        "500": {
+          "input_sha256": "1f9808fcfa5c96e8c2f5bf91c662cd872b41437f2b2879e02e70ddabb772db3d",
+          "prompt_tokens": {
+            "count": 500,
+            "total": 52970,
+            "mean": 105.94,
+            "min": 43,
+            "p50": 85,
+            "p95": 236,
+            "max": 826
+          },
+          "prompt_and_gold_sha256": "faf1d690c7cee25c8a8a6249a617be0de3788c784598270dcf7269492c55572e",
+          "hf_parity": true
+        }
+      }
+    }
+  },
+  "sessions": [
+    {
+      "run": 1,
+      "utc": "2026-12-25T13:23:26.597629+00:00",
+      "admission": {
+        "verified_at_utc": "2026-12-25T13:22:29.488798+00:00",
+        "teacher": "Qwen/Qwen3.5-9B",
+        "prices_per_million": {
+          "prefill": "0.30",
+          "sample": "0.807"
+        },
+        "charged_usd": "0",
+        "reserved_usd": "0",
+        "price_source_sha256": "1c308b3b3d833d69e3cc8aa8cdb75eedf68a1a17a23e5133dcd1da2eae7cb36a",
+        "ledger_source_sha256": "3966d287e3e7f2f0f712436a715ab3f4be8eeeb838c647df04a3cd28e5f5cdcd"
+      },
+      "code_sha256": "dc5481619e0e2ea70c6cd949254f43f743f7fe4f6b5f6cea20ca83c9beea2e9a",
+      "forecast": {
+        "projected_remaining_usd": "9.429238350",
+        "ledger_plus_forecast_x1_5_usd": "14.1438575250",
+        "t0_uncached_upper_usd": "0",
+        "shared_cap_usd": 240
+      }
+    }
+  ],
+  "waves": 1132,
+  "t0_uncached_upper_usd": "9.682264206",
+  "shared_cap_usd": 240,
+  "review_status": "Await independent T0 data review before T1 or T2 training"
+}
