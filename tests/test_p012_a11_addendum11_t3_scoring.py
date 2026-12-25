@@ -1,5 +1,5 @@
 import unittest
-from operations.p012 import a11_addendum11_t3_scoring as scoring
+from operations.p012 import a11_addendum11_t3_analysis as scoring
 from operations.p012.a11_addendum11_pilot_data import Stop
 
 
@@ -53,5 +53,19 @@ class Scoring(unittest.TestCase):
                 for arm,d in (("r",delta),("l",0)):
                     table[f"t3_{k}_{arm}_s{seed}"] = dict(questions=1000,correct=500+d,body_correct=500)
         out=scoring.sensitivity(table)
-        self.assertEqual(out["full"]["decisions"],{"T3-a":True,"T3-c":False,"T3-d":True})
+        self.assertEqual(out["full"]["decisions"],{"T3-a":True,"T3-c":True,"T3-d":True})
+        self.assertFalse(out["body"]["decisions"]["T3-c"])
         self.assertEqual(out["changed"],["T3-a","T3-c","T3-d"])
+
+    def test_concise_at_minus_three_and_adjacent_counts(self):
+        table = {f"t3_{kind}_{arm}_s{seed}":dict(questions=1000,correct=500,body_correct=500)
+                 for kind in ("concise","thinking") for arm in ("l","r") for seed in (17,29)}
+        table["t3_concise_r_s17"].update(correct=475,body_correct=475)
+        for successes,expected in ((464,True),(465,True),(466,False)):
+            table["t3_concise_r_s29"].update(correct=successes,body_correct=successes)
+            output = scoring.sensitivity(table)
+            for mode in ("full","body"):
+                self.assertIs(output[mode]["decisions"]["T3-c"],expected)
+                if successes==465:
+                    self.assertEqual(output[mode]["concise_pp"],-3)
+            self.assertEqual(output["changed"],[])

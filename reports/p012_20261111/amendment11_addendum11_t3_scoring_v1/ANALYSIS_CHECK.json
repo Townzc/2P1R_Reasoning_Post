@@ -1,0 +1,67 @@
+{
+  "review": "dc6f3f26ca1beb8cd76fb0ade8c5113e144b88b3",
+  "checker_path": "audit/claude/20261225h/check_a11_t3_scoring.py",
+  "checker_sha256": "aa450bd9364321e6ce20966512f8b20fb4c0b37648ea611ca78dd3fc74e6a026",
+  "source_sha256": {
+    "a11_addendum11_t3_analysis.py": "c1c4d19ee265825f33dfbf90396f72d84d52f364516591285bffbb8c912069f7",
+    "a11_addendum11_t3_io.py": "d1bbdfb7ef0c50be28da2ed3a4fd6bdd837ed1f40b0995232d5934d40041fb77",
+    "a11_addendum11_t3_scoring.py": "5068490b38cc35a70e242e23fee96ae74ccee129084403d69e07be6b9daf3de0",
+    "a11_addendum11_t3_teacher.py": "95d391cc66dee1740b6d4176204afc8cdb5934423cb5a37d5664c47326610b39"
+  },
+  "active_module": "operations.p012.a11_addendum11_t3_analysis",
+  "binding": "The original checker imports the frozen score module. Its module reference s was set to the analysis module before calling main. The label and aggregate functions are identical objects. The original checker and teacher files are unchanged.",
+  "exact_concise_pp_cases": [
+    [
+      -5,
+      true
+    ],
+    [
+      -3.05,
+      true
+    ],
+    [
+      -3,
+      true
+    ],
+    [
+      -2.95,
+      false
+    ],
+    [
+      0,
+      false
+    ]
+  ],
+  "original_checker_output": {
+    "target_commit": "9ad01e8f29dfc6da88ffcb411cab90e1fb0199d7",
+    "answer_scoring_passed": true,
+    "decisions_passed": true,
+    "sequences": 3000,
+    "counts": {
+      "correct": 1321,
+      "body_correct": 982,
+      "differ": 607,
+      "finished": 878
+    },
+    "decisions_compared": 8000,
+    "decisions_wrong": {
+      "T3-a": 0,
+      "T3-c": 0,
+      "T3-d": 0
+    },
+    "frozen_text": {
+      "T3-a": {
+        "confidence_pct": 60,
+        "statement": "Thinking gain is at least 3 pp."
+      },
+      "T3-c": {
+        "confidence_pct": 70,
+        "statement": "Concise gain is at most minus 3 pp."
+      },
+      "T3-d": {
+        "confidence_pct": 65,
+        "statement": "Thinking gain exceeds concise gain by at least 8 pp."
+      }
+    }
+  }
+}
