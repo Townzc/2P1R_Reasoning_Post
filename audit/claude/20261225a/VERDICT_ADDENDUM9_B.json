@@ -1,0 +1,27 @@
+{
+ "protocol": "audit/claude/20261217a/P012_AMENDMENT_11_ADDENDUM_9.md @ 29c90cacc67c09bf7a72e7457857d9a206b43e03",
+ "packet": "B",
+ "packet_path": "reports/p012_20261111/amendment11_addendum9_review_b_v2/",
+ "target_commit": "045c27ce9eb8794df9bc498198eb8d8eadd26226",
+ "verdict": "accepted",
+ "scope": "All 144 registered C1 fits, the boundary extension, validation, greedy and sampled evaluation, and the analysis. The 14 endpoints published up to a7b4ce8e2 are accepted without a rerun.",
+ "conditions": [
+  "其余的格继续用 target_commit。M1 到 M3 用单独的入口和单独的提交，只读取权重，不改训练和主评测的代码。如果必须改训练代码，先重做确定性对照，128 步 loss 与 CONTROL_DETERMINISTIC 相同，且抽样 20261203 的 L 在 1e-5 上的最终分片与已记录的哈希相同，再放行。",
+  "补做一：R，qwen_instruct × gsm8k，抽样 20261203，3e-6，只在第 512 步存盘。第 512 步和最后一步的分片哈希与已记录的相同，1,024 步 loss 逐步相同。这是存盘对照的后半段：原对照只覆盖第一次存盘之前的 128 步，是协议的疏漏。在 C1 分析发布之前完成，不必停当前队列。",
+  "补做二：L，同一设定，3e-6，最终分片哈希与已记录的相同。两项对上之后用重建的权重补 M1，并标注为重建。哈希对不上就停下补做并报告，不删除任何文件。",
+  "从第 9 格起，先完成 M1（MATH 的 3e-6 最终检查点另加 M3），再回收权重。",
+  "同一抽样的 L 和 R、同一文件在不同学习率下，第一步 loss 应当相同；不同就停下这一块并报告。",
+  "删除检查点的规则不变：证据公开并与主机文件核对一致之后才删，留回执和分片哈希。",
+  "C1 的分析在我逐格复核之前标为待审。"
+ ],
+ "checks": {
+  "independent_cpu_checks_passed": 14,
+  "independent_cpu_checks_total": 14,
+  "independent_analysis_contrasts_compared": 55,
+  "independent_analysis_disagreements": 0,
+  "unit_tests_passed_locally": 34,
+  "rescored_responses": 102882,
+  "rescored_label_differences": 6
+ },
+ "review": "audit/claude/20261225a/REVIEW_e9d6b895_045c27ce_ADDENDUM9_PACKETS_A_B.md"
+}

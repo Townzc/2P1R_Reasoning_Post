@@ -1,0 +1,101 @@
+{
+ "passed": 14,
+ "total": 14,
+ "checks": {
+  "A: three GSM8K short files equal the S1 bytes": true,
+  "A: first solutions equal the main grid on shared questions": true,
+  "A: all 18 files report no validation overlap, L inside P, L first in K8, at most 4,096 tokens": true,
+  "A: eligible questions match the protocol": true,
+  "B: 144 registered fits equal the protocol": true,
+  "B: only the learning rate differs from the original recipe": true,
+  "B: updates, epochs, seeds and snapshots": true,
+  "B: original control fails from step 2, before any snapshot": true,
+  "B: deterministic control identical at 128 logged losses": true,
+  "C1: 14 endpoints, every archive, configuration, hash and score": true,
+  "C1: validation and training questions are disjoint (GSM8K public rows)": true,
+  "C1: snapshots carry the trajectory of their own fit": true,
+  "C1: the published fit reproduces the control": true,
+  "C1: same file, same first loss": true
+ },
+ "info": {
+  "A: questions shared with the main 4,096": {
+   "20261203": 319,
+   "20261204": 319,
+   "20261205": 314
+  },
+  "B: loss differences, root mean square": {
+   "original pair": 0.00198,
+   "deterministic minus original no-save": 0.00267,
+   "deterministic minus original save": 0.00226
+  },
+  "C1: failures": [],
+  "C1: rescored test responses": 102882,
+  "C1: labels that differ from the simpler rescoring": 6,
+  "C1: accuracy": {
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_k8_lr1em05_s17_v1": {
+    "validation": 76.8,
+    "greedy": 69.37,
+    "sampled": 65.16
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_k8_lr3em06_s17_v1": {
+    "validation": 85.2,
+    "greedy": 73.16,
+    "sampled": 70.21
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_l_lr1em05_s17_v1": {
+    "validation": 81.0,
+    "greedy": 69.83,
+    "sampled": 65.12
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_l_lr3em06_s17_v1": {
+    "validation": 79.4,
+    "greedy": 67.85,
+    "sampled": 63.42
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_p_lr1em05_s17_v1": {
+    "validation": 83.2,
+    "greedy": 71.34,
+    "sampled": 67.91
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_p_lr3em06_s17_v1": {
+    "validation": 86.8,
+    "greedy": 71.49,
+    "sampled": 69.39
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr1em05_s17_v1": {
+    "validation": 67.8,
+    "greedy": 62.32,
+    "sampled": 59.93
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr1em05_s17_v1_step128": {
+    "validation": 70.6,
+    "greedy": 63.61
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr1em05_s17_v1_step256": {
+    "validation": 68.4,
+    "greedy": 61.26
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr1em05_s17_v1_step512": {
+    "validation": 67.4,
+    "greedy": 57.16
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr3em06_s17_v1": {
+    "validation": 78.2,
+    "greedy": 67.4,
+    "sampled": 66.73
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr3em06_s17_v1_step128": {
+    "validation": 84.4,
+    "greedy": 70.28
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr3em06_s17_v1_step256": {
+    "validation": 80.6,
+    "greedy": 67.02
+   },
+   "a11_c1_det_qwen_instruct_gsm8k_20261203_r_lr3em06_s17_v1_step512": {
+    "validation": 81.2,
+    "greedy": 68.84
+   }
+  }
+ }
+}
