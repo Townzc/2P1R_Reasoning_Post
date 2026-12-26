@@ -39,6 +39,12 @@ The intervals describe variation over questions for these two training seeds. Fo
 
 [Thinking L](../amendment11_addendum11_t3_results_v1/t3_thinking_l_s17/RESULT.json) · [Thinking R](../amendment11_addendum11_t3_results_v1/t3_thinking_r_s17/RESULT.json) · [Short L](../amendment11_addendum11_t3_results_v1/t3_concise_l_s17/RESULT.json) · [Short R](../amendment11_addendum11_t3_results_v1/t3_concise_r_s17/RESULT.json) · [Eligibility code](../../../operations/p012/a11_addendum12_plan.py)
 
+## Completed comparisons
+
+The [joint T3 and T6 analysis](analysis/README.md) covers the untuned baseline, 14 default-rate fits and four lower-rate fits. The [T3 analysis](t3_analysis/README.md) reports both stop definitions and the body-only sensitivity check. The [comparison by solution type](../amendment11_addendum11_t3_results_v1/README.md#long-solutions-and-the-larger-short-rewrite-set) reports the paired intervals. Positions 18–20 passed independent review at 10847bf74. Position 21 and the joint analysis are pending independent review.
+
+Positions 18–21 used USD 13.4960103 at uncached rates. All 19 formal cells together used USD 122.3044168 on that basis. These figures include any interrupted work recorded in the cell receipts and exclude data preparation, the pilot and the separate recovery check.
+
 ## Execution order
 
 [Order](../amendment11_addendum12_review_v2/ORDER.json) · [Requests](../amendment11_addendum12_review_v2/REQUESTS.json) · [Recovery and spending rules](../amendment11_addendum12_review_v2/README.md)

@@ -75,6 +75,32 @@ Conditional on each cell’s own registered finishes, the mean R − L change wa
 
 At the default rate, the difference in repetition gains between thinking traces and short rewrites was positive for each seed (+4.9 and +6.6 points). The pooled interval for thinking traces alone reaches zero, so these results leave the direction of the thinking-trace effect unresolved. The [lower learning rate](../amendment11_addendum12_results_v1/README.md#repetition-at-both-learning-rates) also reduced the loss on short rewrites.
 
+## Long solutions and the larger short-rewrite set
+
+Positions 18–20 and T3-g passed independent review at 10847bf74. The seed 29 long-solution R result and the [complete T3 analysis](../amendment11_addendum12_results_v1/t3_analysis/README.md) are pending independent review. Each row uses the same 1,000 test questions.
+
+| Allocation | Last box | Body only | First box | Registered finish | Natural stop |
+|---|---:|---:|---:|---:|---:|
+| [Short rewrite P, seed 17](t3_concise_p_s17/README.md) | 67.9% | 67.9% | 67.9% | 98.7% | 98.7% |
+| [Short rewrite P, seed 29](t3_concise_p_s29/README.md) | 69.1% | 69.1% | 69.1% | 98.0% | 98.0% |
+| [Long solution L, seed 29](t3_long_l_s29/README.md) | 81.8% | 81.8% | 81.8% | 90.2% | 90.4% |
+| [Long solution R, seed 29](t3_long_r_s29/README.md) | 75.2% | 75.2% | 75.2% | 89.7% | 89.7% |
+
+| Contrast at 4.725e-4 | Seed 17 | Seed 29 | Mean, percentage points [95% interval] |
+|---|---:|---:|---:|
+| Short rewrite, R − L | −4.50 | −2.90 | −3.70 [−5.85, −1.55] |
+| Long solution, R − L | −7.90 | −6.60 | −7.25 [−9.10, −5.45] |
+| Thinking trace, R − L | +0.40 | +3.70 | +2.05 [0.00, +4.10] |
+| Short rewrite, P − R | +2.90 | +5.50 | +4.20 [+2.00, +6.35] |
+
+**Long solutions.** L averaged 81.90% and R averaged 74.65%. Their R − L change of −7.25 points fell outside the inclusive range from −3.70 to +2.05 points defined by the short-rewrite and thinking-trace changes (T3-e).
+
+**More distinct short rewrites.** P averaged 68.50% across seeds, compared with 64.30% for R. The P − R difference of +4.20 percentage points met the three-point threshold (T3-g). In an additional descriptive comparison, P − L was +0.50 points [−1.70, +2.65]. This interval includes zero. Most of the P − R gap at the default rate came from R’s 3.70-point drop relative to L. The [lower-rate runs](../amendment11_addendum12_results_v1/README.md#repetition-at-both-learning-rates) compared L and R only.
+
+P and R each used 1,024 updates and 8,192 example presentations. P used 4,096 questions twice and R used 512 questions sixteen times. P included the 187 questions omitted from the common set. Its training sequences contained 3,416,686 tokens per run, 28.4% more than R’s 2,660,560. The comparison matches updates and example counts. It also changes the question mix and token count.
+
+The intervals resample questions after averaging the two paired correctness differences for each question. Each contrast uses 10,000 draws of 1,000 indices with replacement in evaluation order, NumPy PCG64 seed 20261217 and the 2.5th and 97.5th percentiles. They describe question variation for these two training seeds. The registered decisions use the observed means. T3-h was cancelled.
+
 ## Execution checks
 
 The [step-64 study](../amendment11_addendum11_t3_recovery_v1/service_check/README.md) passed its prespecified tolerance, confirmed at 924f9aec6. Identical batches and training seeds produced different losses from the second update. The [continuation packet](../amendment11_addendum12_review_v2/README.md) was accepted at a5c95fdd2.
