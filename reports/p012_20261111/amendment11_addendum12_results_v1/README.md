@@ -8,9 +8,9 @@ The four new L runs passed independent review at 0a6792a13. Earlier decisions co
 
 | Solution | Initial learning rate | Seed 17 | Seed 29 | Mean accuracy |
 |---|---:|---:|---:|---:|
-| Short rewrite | 4.725e-4 | [695/1,000](../amendment11_addendum11_t3_results_v1/t3_concise_l_s17/README.md) | [665/1,000](../amendment11_addendum11_t3_results_v1/t3_concise_l_s29/README.md) | 68.0% |
-| Short rewrite | 1.575e-4 | [694/1,000](t6_concise_l_s17/README.md) | [684/1,000](t6_concise_l_s29/README.md) | 68.9% |
-| Thinking trace | 4.725e-4 | [691/1,000](../amendment11_addendum11_t3_results_v1/t3_thinking_l_s17/README.md) | [686/1,000](../amendment11_addendum11_t3_results_v1/t3_thinking_l_s29/README.md) | 68.8% |
+| Short rewrite | 4.725e-4 | [695/1,000](../amendment11_addendum11_t3_results_v1/t3_concise_l_s17/README.md) | [665/1,000](../amendment11_addendum11_t3_results_v1/t3_concise_l_s29/README.md) | 68.00% |
+| Short rewrite | 1.575e-4 | [694/1,000](t6_concise_l_s17/README.md) | [684/1,000](t6_concise_l_s29/README.md) | 68.90% |
+| Thinking trace | 4.725e-4 | [691/1,000](../amendment11_addendum11_t3_results_v1/t3_thinking_l_s17/README.md) | [686/1,000](../amendment11_addendum11_t3_results_v1/t3_thinking_l_s29/README.md) | 68.85% |
 
 The two short-rewrite means differ by 0.9 percentage points. These scores describe the two-epoch reference for the registered **R − L** comparisons. Both learning rates remain in the analysis. The [predictions](../amendment11_addendum12_review_v3/PREDICTIONS.json) specify which comparisons require both seeds.
 
