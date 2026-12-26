@@ -56,6 +56,23 @@ The [short-rewrite learning-rate comparison](../amendment11_addendum12_results_v
 
 **T3-c held.** At the default learning rate, L averaged 68.0% and R averaged 64.3%. The R − L differences were −4.5 points at seed 17 and −2.9 at [seed 29](t3_concise_r_s29/README.md). Their mean was −3.70 points [−5.85, −1.55], meeting the registered criterion of at most −3 points. The interval resamples questions after averaging the two changes within each question. This comparison passed review at c0ce9a5db.
 
+## Thinking traces and repetition
+
+The two R runs are pending independent review. All columns below use the same 1,000 questions per row. The last box in the full answer determines the registered score.
+
+| Allocation | Last box | Body only | First box | Registered finish | Natural stop |
+|---|---:|---:|---:|---:|---:|
+| [L, seed 17](t3_thinking_l_s17/README.md) | 69.1% | 64.3% | 5.4% | 65.6% | 65.7% |
+| [R, seed 17](t3_thinking_r_s17/README.md) | 69.5% | 65.6% | 12.1% | 68.2% | 69.0% |
+| [L, seed 29](t3_thinking_l_s29/README.md) | 68.6% | 65.5% | 6.6% | 66.8% | 66.9% |
+| [R, seed 29](t3_thinking_r_s29/README.md) | 72.3% | 69.7% | 10.3% | 71.8% | 71.9% |
+
+The thinking-trace R − L changes were +0.4 and +3.7 percentage points at seeds 17 and 29. Their mean was **+2.05 points** [0.00, +4.10]. The two-seed mean for short rewrites was −3.70 points. The difference between these changes was +5.75 points [+2.75, +8.80]. The intervals use the same paired question resampling as the two-seed short-rewrite comparison.
+
+Neither the +3 point threshold for the thinking-trace change (T3-a) nor the +8 point threshold for its difference from the short-rewrite change (T3-d) was reached. Body-only scoring yielded +2.75 and +6.45 points respectively, leaving these decisions and T3-c unchanged.
+
+Conditional on each cell’s own registered finishes, the mean R − L change was −1.27 points. Counting every natural stop gave −1.39 points. Both met T3-f (at most +3 points). These conditional means compare different subsets of questions. The [T6 execution condition](../amendment11_addendum12_results_v1/README.md#conditional-thinking-runs) uses seed 17 alone.
+
 ## Execution checks
 
 The [step-64 study](../amendment11_addendum11_t3_recovery_v1/service_check/README.md) passed its prespecified tolerance, confirmed at 924f9aec6. Identical batches and training seeds produced different losses from the second update. The [continuation packet](../amendment11_addendum12_review_v2/README.md) was accepted at a5c95fdd2.
