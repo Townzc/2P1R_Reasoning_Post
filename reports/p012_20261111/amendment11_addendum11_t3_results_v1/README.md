@@ -21,9 +21,21 @@ The full-output last box is primary. The [descriptive checks](../amendment11_add
 | [Concise L](t3_concise_l_s17/README.md) | 69.5% | 69.5% | 96.2% | 96.2% | 69.5% | 924f9aec6 |
 | [Concise R](t3_concise_r_s17/README.md) | 65.0% | 65.0% | 97.0% | 97.0% | 65.0% | 1fd128390 |
 | [Long L](t3_long_l_s17/README.md) | 82.0% | 82.0% | 90.3% | 90.4% | 82.1% | a5c95fdd2 |
+| [Long R](t3_long_r_s17/README.md) | 74.1% | 74.1% | 86.8% | 86.8% | 74.0% | 6b7bbf8a4 |
 | [Thinking L](t3_thinking_l_s17/README.md) | 69.1% | 64.3% | 65.6% | 65.7% | 5.4% | 568a37c94 |
 
-With short rewrites at seed 17, extending training from two epochs (L) to sixteen (R) reduced accuracy by **4.5 percentage points**. The number of registered finishes rose from 962 to 970. Among those finishes, L answered 695/962 correctly (72.2%) and R answered 650/970 correctly (67.0%). The two denominators cover different subsets of questions. The registered T3-c comparison averages the two training seeds.
+### What changed with repetition at seed 17
+
+The first six results passed review at 6b7bbf8a4. The L and R students trained on the same 512 questions for two and sixteen epochs, respectively. The comparison below uses the same 1,000 test questions for every cell.
+
+| Solution | Correct only with L | Correct only with R | R − L, percentage points [95% interval] | Correct among registered finishes, L → R |
+|---|---:|---:|---:|---:|
+| Short rewrite | 133 | 88 | −4.5 [−7.5, −1.6] | 695/962 → 650/970 |
+| Long solution | 125 | 46 | −7.9 [−10.4, −5.5] | 820/903 → 741/868 |
+
+**Both solution types lost accuracy with repetition.** The long-solution change minus the short-rewrite change was −3.4 points [−7.2, +0.5]. This interval includes zero. The seed 17 results on Inkling give no clear ordering of the two losses. The [Qwen3.5-4B comparison](../amendment11_addendum11_results_v1/analysis/T1/README.md) used a different student and evaluation protocol.
+
+The intervals are descriptive. For each question, subtract the L correctness flag from the R flag. For the difference between solution types, subtract the short-rewrite change from the long-solution change on that question. Resample 1,000 question indices with replacement 10,000 times in evaluation order using NumPy PCG64 seeded with 20261217. The interval uses the 2.5th and 97.5th percentiles of the resampled means. These intervals measure question variation at one training seed. Conditional accuracies use each cell’s own set of registered finishes. Registered two-seed decisions remain pending.
 
 For the untuned student, a 0% registered finish rate means no response ended with token 200006. All 312 natural stops ended with token 199999. The response format yielded no scored body-only answers.
 
