@@ -52,6 +52,10 @@ The [short-rewrite learning-rate comparison](../amendment11_addendum12_results_v
 
 **T3-b held under both stopping definitions.** Thinking L had 66.2% registered finishes across the two seeds (656 and 668 out of 1,000). Counting every SDK stop gives 66.3% (657 and 669). Both means fall below the registered 70% threshold. The [paired stopping analysis](../amendment11_addendum11_t3_descriptive_v1/README.md) also requires the corresponding R outputs for T3-f.
 
+### Short rewrites across both seeds
+
+**T3-c held.** At the default learning rate, L averaged 68.0% and R averaged 64.3%. The R − L differences were −4.5 points at seed 17 and −2.9 at [seed 29](t3_concise_r_s29/README.md). Their mean was −3.70 points [−5.85, −1.55], meeting the registered criterion of at most −3 points. The interval resamples questions after averaging the two changes within each question. This comparison passed review at c0ce9a5db.
+
 ## Execution checks
 
 The [step-64 study](../amendment11_addendum11_t3_recovery_v1/service_check/README.md) passed its prespecified tolerance, confirmed at 924f9aec6. Identical batches and training seeds produced different losses from the second update. The [continuation packet](../amendment11_addendum12_review_v2/README.md) was accepted at a5c95fdd2.

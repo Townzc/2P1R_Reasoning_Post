@@ -14,6 +14,10 @@ The four new L runs passed independent review at 0a6792a13. Earlier decisions co
 
 The two short-rewrite means differ by 0.9 percentage points. These scores describe the two-epoch reference for the registered **R − L** comparisons. Both learning rates remain in the analysis. The [predictions](../amendment11_addendum12_review_v3/PREDICTIONS.json) specify which comparisons require both seeds.
 
+## Reviewed short-rewrite R results
+
+At the lower rate and seed 17, [R](t6_concise_r_s17/README.md) answered 672/1,000 correctly, compared with 694/1,000 for L. The change was −2.2 points [−5.0, +0.6]. This run passed review at c0ce9a5db. The two-seed comparison requires the corresponding seed 29 run.
+
 ## Execution order
 
 [Order](../amendment11_addendum12_review_v3/ORDER.json) · [Requests](../amendment11_addendum12_review_v3/REQUESTS.json) · [Recovery and spending rules](../amendment11_addendum12_review_v3/README.md)
