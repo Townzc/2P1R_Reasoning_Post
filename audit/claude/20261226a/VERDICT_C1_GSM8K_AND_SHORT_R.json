@@ -1,0 +1,35 @@
+{
+ "protocol": "Addendum 9, section 2 @ 29c90cacc67c09bf7a72e7457857d9a206b43e03; Addendum 11 @ 27effac9ae6d74ac5d65e482621fa743a0519352; Addendum 12 @ 7c9ea42d38f122ce983a5537e3288509001504c1; Note 1 @ 924f9aec6f6e5dd2f6e23315c2129279dfeac8f0",
+ "packet": "C1 analysis for Llama Instruct on GSM8K, and two short-rewrite R runs",
+ "verdict": "accepted",
+ "target_commit": "efd218fea515046d0222f3d707a1ecf642839110",
+ "targets": {
+  "c1_gsm8k_llama_instruct": "efd218fea515046d0222f3d707a1ecf642839110",
+  "t3_concise_r_s29": "559fe6bc4c66a62bb812ca0689a27cf258bcd2ea",
+  "t6_concise_r_s17": "a4f6c5e9e52d1fd538215bf9e61361e2d0833fdb"
+ },
+ "scope": "The GSM8K half of C1 (both students) and the two R runs.",
+ "conditions": [
+  "正文写明 Qwen 在 GSM8K 上没有一种分配超过未微调的最好提示词。"
+ ],
+ "checks": {
+  "checkpoints": {
+   "qwen_instruct": 69,
+   "llama_instruct": 66
+  },
+  "pooled_contrasts_compared": 46,
+  "largest_difference_pp": 1.7763568394002505e-15,
+  "predictions": {
+   "C1-a": true,
+   "C1-b": true,
+   "C1-c": true,
+   "C1-d": false,
+   "C1-e": false,
+   "C1-m": true,
+   "C1-o": true,
+   "T3-c": true
+  },
+  "settled_usd": "158.24"
+ },
+ "review": "audit/claude/20261226a/REVIEW_C1_GSM8K_AND_SHORT_R.md"
+}
