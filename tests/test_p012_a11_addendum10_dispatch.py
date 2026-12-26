@@ -284,6 +284,28 @@ class Dispatch(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.release([d.HERE / "tmp"], "blocked")
 
+    def test_one_notice_for_continuous_publication_failure_and_recovery(self):
+        note = self.use_clock()
+        dest = d.BASE / "row.json"
+        warning = ValueError("Unconfirmed release")
+        push = d.sp.CalledProcessError(1,["git","push"])
+        failures = [push,warning,ValueError("Unpublished changes")]
+        with patch.object(d.pub,"release",side_effect=failures*24+["one"]+failures*52+["two"]+[warning]*73+["three"]):
+            self.assertEqual(d.release([dest],"first"),"one")
+            note.assert_not_called()
+            self.assertEqual(d.release([dest],"second"),"two")
+            note.assert_called_once()
+            self.assertIn("30 分钟",note.call_args.args[0])
+            self.assertNotIn("关机",note.call_args.args[0])
+            self.assertEqual(d.release([dest],"third"),"three")
+            self.assertEqual(note.call_count,2)
+
+    def test_failed_local_notification_does_not_stop_publication(self):
+        note = self.use_clock()
+        note.side_effect = OSError()
+        with patch.object(d.pub,"release",side_effect=[ValueError("Unconfirmed release")]*75+["done"]):
+            self.assertEqual(d.release([d.BASE/"row.json"],"subject"),"done")
+        note.assert_called_once()
 
 if __name__ == "__main__":
     unittest.main()

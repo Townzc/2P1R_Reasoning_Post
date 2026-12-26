@@ -45,28 +45,59 @@ def timestamp(text):
 
 
 def observe(root, previous=None, end=None, *, proc=Path("/proc"), hz=None):
+    return _interval(root, previous, end, proc, hz, strict=True)
+
+
+def _interval(root, previous=None, end=None, proc=Path("/proc"), hz=None, *, strict=False,
+              first_event=None):
+    """Only the wall clock is optional. Validate deferred measurements separately."""
+    pending = deferred(root)
     now = dt.datetime.now(dt.timezone.utc).timestamp()
-    boot = boot_epoch(proc, hz)
-    end = timestamp(end) if end is not None else now
-    start = timestamp(previous) if previous else boot
-    if not (boot <= start <= end <= now+2) or not math.isfinite(end-start):
-        raise ValueError("Timing interval crosses an instance restart or invalid clock")
+
     def utc(epoch):
-        return dt.datetime.fromtimestamp(epoch,dt.timezone.utc).isoformat()
-    return dict(instance_hours=(end-boot)/3600, instance_seconds=end-boot, observed_utc=utc(end),
-                instance_started_utc=utc(boot), block_started_utc=utc(start),
-                block_wall_hours=(end-start)/3600, block_wall_seconds=end-start,
-                method="Container PID 1 start, with host boot epoch and process ticks. Includes waits.",
-                deferred=deferred(root))
+        return dt.datetime.fromtimestamp(epoch,dt.timezone.utc).isoformat() if epoch is not None else None
+
+    finish = boot = start = None
+    missing = None
+    try:
+        stamp = timestamp(end) if end is not None else now
+        if not math.isfinite(stamp) or stamp > now+2:
+            raise ValueError("Invalid end time")
+        finish = stamp
+        epoch = boot_epoch(proc, hz)
+        if not math.isfinite(epoch) or epoch > finish:
+            raise ValueError("Instance boot is later than the recorded boundary")
+        boot = epoch
+        beginning = timestamp(previous) if previous is not None else boot
+        if first_event is not None and timestamp(first_event)<boot:
+            raise ValueError("Block spans a restart")
+        if not boot <= beginning <= finish:
+            raise ValueError("Timing interval crosses an instance restart or invalid clock")
+        start = beginning
+    except (OSError, IndexError, ValueError, TypeError, OverflowError, ZeroDivisionError):
+        if strict:
+            raise
+        missing = "restart_or_unavailable_clock"
+    elapsed = None if boot is None else finish-boot
+    wall = None if start is None else finish-start
+    out = dict(instance_hours=None if elapsed is None else elapsed/3600, instance_seconds=elapsed,
+               observed_utc=utc(finish), instance_started_utc=utc(boot), block_started_utc=utc(start),
+               block_wall_hours=None if wall is None else wall/3600, block_wall_seconds=wall,
+               method="Container PID 1 start, with host boot epoch and process ticks. Includes waits.",
+               deferred=pending)
+    if missing:
+        out["timing_missing"] = missing
+    return out
 
 
 def boundary_clock(root, previous_block):
     if previous_block == "C1":
         # C1 and Note 1 are interleaved. Both use this single elapsed interval.
-        event = json.loads((root/"events.jsonl").read_bytes().splitlines()[-1])
+        events = (root/"events.jsonl").read_bytes().splitlines()
+        event = json.loads(events[-1])
         if event["event"]!="finished":
             raise ValueError("C1 not complete")
-        return observe(root,end=event["time"])
+        return _interval(root,end=event.get("time", ""),first_event=json.loads(events[0]).get("time"))
     if previous_block not in ("S1","S2"):
         raise ValueError("Unknown timing boundary")
     done = root/"a10/dispatch"/(previous_block+"_DONE.json")
@@ -76,14 +107,16 @@ def boundary_clock(root, previous_block):
 def timed_ledger(root, block, raw):
     previous = {"S1":"C1", "S2":"S1"}[block]
     start = boundary_clock(root,previous)
-    return dict(raw,uptime=observe(root,previous=start["observed_utc"]))
+    return dict(raw,uptime=_interval(root,previous=start.get("observed_utc") or ""))
 
 
 def summary(clock):
     if not clock:
         return ""
-    return ("本块含等待 %.4f 小时，实例自开机累计 %.4f 小时。"
-            % (clock["block_wall_hours"], clock["instance_hours"]))
+    def hours(key):
+        return "缺失" if clock[key] is None else f"{clock[key]:.4f} 小时"
+    detail = "实例重启或计时不可用，卡时另计。" if clock.get("timing_missing") else ""
+    return f"本块含等待 {hours('block_wall_hours')}，实例自开机累计 {hours('instance_hours')}。" + detail
 
 
 def unresolved(clock):

@@ -213,7 +213,8 @@ class ConnectionOutage(RuntimeError):
 
 def retry(operation, *args, publishing=False):
     """Retry in place. Unrelated successful polls never restart this clock."""
-    since = None
+    since = conflict_since = None
+    warned = False
     while True:
         try:
             return operation(*args)
@@ -221,24 +222,32 @@ def retry(operation, *args, publishing=False):
             if not publishing or str(error) not in {"Unpublished changes", "Unconfirmed release"}:
                 raise
             pub.log("publication pending", type(error).__name__, str(error))
-            since = None
-            time.sleep(25)
         except (sp.CalledProcessError, sp.TimeoutExpired, ConnectionError, TimeoutError) as error:
-            # Another publisher can move the branch between ls-remote and push.
-            if (publishing and isinstance(error, sp.CalledProcessError) and error.returncode == 1
-                    and isinstance(error.cmd, (list, tuple)) and list(error.cmd[:2]) == ["git", "push"]):
-                pub.log("publication pending", "git push rejected")
-                since = None
-                time.sleep(25)
+            rejected = (publishing and isinstance(error, sp.CalledProcessError) and error.returncode == 1
+                        and isinstance(error.cmd, (list, tuple)) and list(error.cmd[:2]) == ["git", "push"])
+            if not rejected:
+                now = time.monotonic()
+                if since is None:
+                    since = now
+                    pub.log("connection pending", getattr(operation, "__name__", "RPC"),
+                            type(error).__name__)
+                if now - since >= 1800:
+                    raise ConnectionOutage from None
+                time.sleep(min(5, 1800 - (now - since)))
                 continue
-            now = time.monotonic()
-            if since is None:
-                since = now
-                pub.log("connection pending", getattr(operation, "__name__", "RPC"),
-                        type(error).__name__)
-            if now - since >= 1800:
-                raise ConnectionOutage from None
-            time.sleep(min(5, 1800 - (now - since)))
+            pub.log("publication pending", "git push rejected")
+        # The server answered but the same publication is still outstanding.
+        since = None
+        now = time.monotonic()
+        if conflict_since is None:
+            conflict_since = now
+        if not warned and now - conflict_since >= 1800:
+            warned = True
+            try:
+                notify("发布冲突已持续 30 分钟，仍在重试。请检查分支和回执，保留未核验的权重。")
+            except (OSError, sp.SubprocessError) as error:
+                pub.log("notification unavailable", type(error).__name__)
+        time.sleep(25)
 
 
 def wait_for_c1():

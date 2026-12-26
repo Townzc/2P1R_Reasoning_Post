@@ -31,10 +31,18 @@ def timing(block, ledger, uptime=None):
         uptime = ledger.get("uptime")
     require(isinstance(uptime, dict) and {"instance_hours", "block_wall_hours"} <= uptime.keys(),
             "Block wall time and instance uptime are required")
-    metrics = (ledger["by_block"][block]["hours"], ledger["used_hours"],
-               uptime["block_wall_hours"], uptime["instance_hours"])
-    return _table(("Block", "Block GPU hours", "Cumulative GPU hours", "Block wall hours",
-                   "Instance uptime (hours)"), [(block, *map(_hours, metrics))])
+    gpu = [_hours(ledger["by_block"][block]["hours"]), _hours(ledger["used_hours"])]
+    values = [uptime["block_wall_hours"],uptime["instance_hours"]]
+    absent = None in values
+    require((not absent and "timing_missing" not in uptime) or
+            (absent and uptime.get("timing_missing")=="restart_or_unavailable_clock"),
+            "Missing clock without an explicit reason")
+    wall = ["missing" if value is None else _hours(value) for value in values]
+    table = _table(("Block", "Block GPU hours", "Cumulative GPU hours", "Block wall hours",
+                    "Instance uptime (hours)"), [(block, *gpu, *wall)])
+    if absent:
+        table += "\n\nAn instance restart or unavailable clock prevented the indicated measurement. GPU hours remain recorded."
+    return table
 
 
 def _pct(value):

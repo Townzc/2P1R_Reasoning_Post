@@ -103,6 +103,18 @@ class ReportingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reporting.render(block, self.report, altered, self.ledger)
 
+    def test_restart_marker_only_relaxes_wall_measurements(self):
+        import copy
+        uptime = dict(instance_hours=0.75,block_wall_hours=None,timing_missing="restart_or_unavailable_clock")
+        text = reporting.timing("S1",self.ledger,uptime)
+        self.assertIn("missing | 0.7500",text)
+        self.assertIn("GPU hours remain recorded",text)
+        with self.assertRaises(ValueError):
+            reporting.timing("S1",self.ledger,dict(instance_hours=None,block_wall_hours=None))
+        bad = copy.deepcopy(self.ledger)
+        bad["by_block"]["S1"]["hours"] = None
+        with self.assertRaises(ValueError):
+            reporting.timing("S1",bad,uptime)
 
 if __name__ == "__main__":
     unittest.main()
