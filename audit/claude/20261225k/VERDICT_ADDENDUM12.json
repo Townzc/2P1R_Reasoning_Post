@@ -1,0 +1,23 @@
+{
+ "protocol": "audit/claude/20261225i/P012_AMENDMENT_11_ADDENDUM_12.md @ 7c9ea42d38f122ce983a5537e3288509001504c1",
+ "packet": "Addendum 12 queue, recovery v2 and T6 requests",
+ "packet_path": "reports/p012_20261111/amendment11_addendum12_review_v1/",
+ "target_commit": "8185c5213759389c658db7b9d4d524e584ad32d8",
+ "verdict": "changes_required",
+ "scope": "No cell after the first six may start from this packet. The first six continue in order. Confirmed separately: the step-64 service check at 0d68e1b86 passed, t3_concise_l_s17 at b1154402b, and the descriptive definitions at f19373e7b.",
+ "conditions": [
+  "恢复过的格，最新一份日志里每个请求都有回答时，允许直接接着跑：不另存、不扣费、不占恢复次数。加四种情形的 CPU 测试。",
+  "顺序和预留按附注 1（P012_AMENDMENT_11_ADDENDUM_12_NOTE_1.md），负责人批准后生效。",
+  "最终分析能处理没有执行的格：相关预测标没有执行，其余照常输出。",
+  "审批只认 JSON 结论；公开校验的学习率按相对误差 1e-12 比较。"
+ ],
+ "checks": {
+  "cpu_tests_passed": 60,
+  "decision_tables": 20000,
+  "decision_mismatches": 0,
+  "repeated_interruptions_recovered": 5,
+  "repeated_interruptions_blocked_that_should_continue": 4,
+  "t3_cells_recounted": 2
+ },
+ "review": "audit/claude/20261225k/REVIEW_8185c521_ADDENDUM12.md"
+}
