@@ -1,0 +1,25 @@
+{
+ "protocol": "audit/claude/20261225n/P012_AMENDMENT_11_ADDENDUM_12_NOTE_2.md @ 0f7dac4fbd0c04f1b6424769ba9cf744970ee411",
+ "packet": "Addendum 12, Note 2, revision 3",
+ "packet_path": "reports/p012_20261111/amendment11_addendum12_review_v3/",
+ "target_commit": "3e0408fb02b8de6847eef407d5b198bbf4b2c22b",
+ "verdict": "accepted",
+ "scope": "New admissions from the next open position on, after the one billing reconciliation has been published, and no later than position 16. Until then d17cb6e6f stays in use. Also confirmed: t3_concise_r_s17 at ec11a24324ffaba7e3a1edc042eba0291473f444 (65.0%).",
+ "conditions": [
+  "不为对账停下队列；条件不满足时继续用 d17cb6e6f 跑第 7 到 15 格。",
+  "账单里有未定价的行时不启用；到 2026-12-26 16:00 PST 仍未定价就告诉 Claude。",
+  "最后四格如停在评测中途等额度，先停下告诉 Claude。"
+ ],
+ "checks": {
+  "cpu_tests_passed": 65,
+  "requests_with_changed_hold": 4,
+  "cost_grids_equal_to_note2_simulation": 30,
+  "random_queues_within_cap": 200,
+  "highest_settled_plus_held": 287.8893417,
+  "hard_kill_cases_recovered": 8,
+  "random_bills": 300,
+  "identical_analyses": 800,
+  "t3_cells_recounted": 5
+ },
+ "review": "audit/claude/20261225o/REVIEW_NOTE2_PACKET_AND_T3_CONCISE_R.md"
+}
