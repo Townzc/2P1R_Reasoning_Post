@@ -5472,3 +5472,8 @@ Codex replayed teacher filtering and rewrite choices, assembled the remaining pr
 ## Amendment 11 Addendum 9, deterministic control and single-device queue, 2026-12-25 PST
 
 Codex retained the failed original trace and ran the revised paired control. All 128 losses matched after deterministic execution was enabled. Codex added a single-device queue and a separate publication worker, simulated both boundary directions and no expansion, tested interrupted publication with a temporary Git remote, and checked the private backup of 39 LogiQA streams. [Execution records](reports/p012_20261111/amendment11_addendum9_results_v1/README.md)
+
+
+## Literature audit: epochs, learning rates and data repetition, 2026-12-26 PST
+
+At the user's request, ChatGPT and delegated research agents checked original papers, appendices and official technical documentation concerning four preliminary reasoning-SFT claims. The audit distinguishes cumulative-learning-rate precedents, per-example memorization thresholds, fresh-versus-reused data comparisons, and per-horizon learning-rate selection. Complete notes 75–77 were committed to Townzc/Obsidian-Vault; this repository receives a concise handoff with immutable note links at [audit/gpt_pro/20261226/README.md](audit/gpt_pro/20261226/README.md). Relevant numeric tables and source locations were cross-checked, and the note numbering and links were verified. This was documentation work only; no training, model evaluation, or recomputation of the user's preliminary results was performed.
