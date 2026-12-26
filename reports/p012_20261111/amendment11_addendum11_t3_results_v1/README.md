@@ -58,7 +58,7 @@ The [short-rewrite learning-rate comparison](../amendment11_addendum12_results_v
 
 ## Thinking traces and repetition
 
-The two R runs are pending independent review. All columns below use the same 1,000 questions per row. The last box in the full answer determines the registered score.
+The two R runs and the two-seed decisions passed independent review at db4974c63. All columns below use the same 1,000 questions per row. The last box in the full answer determines the registered score.
 
 | Allocation | Last box | Body only | First box | Registered finish | Natural stop |
 |---|---:|---:|---:|---:|---:|
@@ -71,7 +71,9 @@ The thinking-trace R − L changes were +0.4 and +3.7 percentage points at seeds
 
 Neither the +3 point threshold for the thinking-trace change (T3-a) nor the +8 point threshold for its difference from the short-rewrite change (T3-d) was reached. Body-only scoring yielded +2.75 and +6.45 points respectively, leaving these decisions and T3-c unchanged.
 
-Conditional on each cell’s own registered finishes, the mean R − L change was −1.27 points. Counting every natural stop gave −1.39 points. Both met T3-f (at most +3 points). These conditional means compare different subsets of questions. The [T6 execution condition](../amendment11_addendum12_results_v1/README.md#conditional-thinking-runs) uses seed 17 alone.
+Conditional on each cell’s own registered finishes, the mean R − L change was −1.27 points. Counting every natural stop gave −1.39 points. Both met T3-f (at most +3 points). Repetition increased the registered finish rate by 3.80 points [1.60, 6.00] and the natural stop rate by 4.15 points [1.95, 6.35]. These conditional means compare different subsets of questions. The [T6 execution condition](../amendment11_addendum12_results_v1/README.md#conditional-thinking-runs) uses seed 17 alone.
+
+At the default rate, the difference in repetition gains between thinking traces and short rewrites was positive for each seed (+4.9 and +6.6 points). The pooled interval for thinking traces alone reaches zero, so these results leave the direction of the thinking-trace effect unresolved. The [lower learning rate](../amendment11_addendum12_results_v1/README.md#repetition-at-both-learning-rates) also reduced the loss on short rewrites.
 
 ## Execution checks
 

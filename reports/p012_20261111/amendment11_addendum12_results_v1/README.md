@@ -16,7 +16,7 @@ The two short-rewrite means differ by 0.9 percentage points. These scores descri
 
 ## Repetition at both learning rates
 
-The lower-rate R run at seed 17 passed review at c0ce9a5db. Its seed 29 counterpart and this comparison are pending independent review. Counts in each pair follow seed order 17 / 29. Each run covers 1,000 questions.
+The lower-rate R run at seed 17 passed review at c0ce9a5db. The seed 29 run, T6-a through T6-c and the decision on the conditional pair passed review at db4974c63. Counts in each pair follow seed order 17 / 29. Each run covers 1,000 questions.
 
 | Initial rate | L correct | R correct | Mean L | Mean R | R − L by seed (pp) | Mean R − L (pp) [95% interval] |
 |---|---:|---:|---:|---:|---:|---:|
