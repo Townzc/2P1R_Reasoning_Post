@@ -1,0 +1,45 @@
+--- a/probe_a12_hardkill.py
++++ b/probe_a12_hardkill.py
+@@ -23,8 +23,8 @@
+ from operations.p012 import a11_addendum11_t3_fit as base
+ from operations.p012 import a11_addendum11_t3_io as io
+ from operations.p012 import a11_addendum12_fit as fit
+-from operations.p012 import a11_addendum12_io as backend
+-from operations.p012 import a11_addendum12_runtime as rt
++from operations.p012 import a11_addendum12_note2_io as backend
++from operations.p012 import a11_addendum12_note2_runtime as rt
+
+ NEW, NAME = "a"*40, "t6_concise_r_s17"
+ done = lambda f: NS(result=f)
+@@ -110,7 +110,7 @@
+     quote = dict(day="20261226", sha256="0"*64, rates={k: {m: str(c) for m, c in v.items()} for k, v in rates.items()})
+     for module, key, value in ((io, "WORK", folder/"jobs"), (io, "BASE", folder), (L, "ROOT", folder)):
+         s.enter_context(patch.object(module, key, value))
+-    for module, key, value in ((L, "now", now), (io.pilot, "now", now), (L, "t0", (D(150), D(0))), (L, "price_record", quote)):
++    for module, key, value in ((L, "now", now), (io.pilot, "now", now), (L, "t0", (D(279), D(0))), (L, "price_record", quote)):
+         s.enter_context(patch.object(module, key, return_value=value))
+     return s
+
+@@ -129,16 +129,16 @@
+             s.enter_context(patch.object(rt.fit, "train", side_effect=lambda *a, **k: die()))
+
+         def admit():
+-            if key not in {k for k, _, _ in io.ledger.snapshot()["jobs"]}:
+-                rt.account.reserve(req)
+-        with backend.journal(NAME, plan, bundle, live=live, recover=mode == "recover", admit=admit if live else None) as j:
+-            result, trace, rows, info = rt.compute(j, req, bundle, NEW, NEW, engine=rt.lower_compute)
++            if key not in {k for k, _, _ in rt.account.snapshot(D(288))["jobs"]}:
++                rt.account.reserve(*rt.plan.bounds(req),D(288),d.fingerprint(req))
++        with backend.journal(NAME, plan, bundle, cap=D(288), live=live, recover=mode == "recover", admit=admit if live else None) as j:
++            result, trace, rows, info = rt.compute(j, req, bundle, NEW, NEW, cap=D(288), engine=rt.lower_compute)
+         if kill == "before settlement":
+             service.save(); die()
+-        result["admission"] = rt.account.charge(req, D(result["uncached_upper_usd"]), live)
++        result["admission"] = rt.account.settle(req, D(result["uncached_upper_usd"]), live,D(288))
+         if live:
+             service.save()
+-        jobs = io.ledger.snapshot()
++        jobs = rt.account.snapshot(D(288))
+         print(json.dumps(dict(result=d.fingerprint(result), trace=d.fingerprint(trace), rows=d.fingerprint(rows), count=info["count"],
+                               resumed=[x["details"].get("resume_step") for x in info["interruptions"]],
+                               lost=[len(x["details"]["missing_samples"]) for x in info["interruptions"]],
