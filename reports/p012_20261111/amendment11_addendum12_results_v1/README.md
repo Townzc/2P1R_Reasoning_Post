@@ -1,0 +1,21 @@
+# Addendum 12 · Inkling learning-rate comparison
+
+The [default-rate runs](../amendment11_addendum11_t3_results_v1/README.md) and the lower-rate T6 runs use the same 512 training questions within each solution type. Each fit uses seed 17 or 29. L trains for two epochs and R for sixteen. Every evaluation samples one answer per test question. The primary score uses the last boxed answer in the full output.
+
+## Reviewed two-epoch results
+
+The four new L runs passed independent review at 0a6792a13. Earlier decisions cover the seed 17 defaults. Each cell keeps its original submission label.
+
+| Solution | Initial learning rate | Seed 17 | Seed 29 | Mean accuracy |
+|---|---:|---:|---:|---:|
+| Short rewrite | 4.725e-4 | [695/1,000](../amendment11_addendum11_t3_results_v1/t3_concise_l_s17/README.md) | [665/1,000](../amendment11_addendum11_t3_results_v1/t3_concise_l_s29/README.md) | 68.0% |
+| Short rewrite | 1.575e-4 | [694/1,000](t6_concise_l_s17/README.md) | [684/1,000](t6_concise_l_s29/README.md) | 68.9% |
+| Thinking trace | 4.725e-4 | [691/1,000](../amendment11_addendum11_t3_results_v1/t3_thinking_l_s17/README.md) | [686/1,000](../amendment11_addendum11_t3_results_v1/t3_thinking_l_s29/README.md) | 68.8% |
+
+The two short-rewrite means differ by 0.9 percentage points. These scores describe the two-epoch reference for the registered **R − L** comparisons. Both learning rates remain in the analysis. The [predictions](../amendment11_addendum12_review_v3/PREDICTIONS.json) specify which comparisons require both seeds.
+
+## Execution order
+
+[Order](../amendment11_addendum12_review_v3/ORDER.json) · [Requests](../amendment11_addendum12_review_v3/REQUESTS.json) · [Recovery and spending rules](../amendment11_addendum12_review_v3/README.md)
+
+The owner approved Note 3 at 22:53 Pacific on December 25 (protocol revision 0a6792a13). It moves the latest switch to the reconciled limit to **before position 18**. At positions 16 and 17, the default-rate seed 17 difference in repetition gains must still reach five percentage points in absolute value. If triggered, the lower-rate thinking R run precedes L. Both may use revision d17cb6e6f while the sum of settled use and all reservations stays within USD 280. A shortfall before reconciliation leaves a request pending. Only the last four positions use the revised initial hold of training plus USD 3 for sampling. Each result records its execution revision.

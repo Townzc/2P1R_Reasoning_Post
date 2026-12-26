@@ -35,11 +35,24 @@ The first six results passed review at 6b7bbf8a4. The L and R students trained o
 
 **Both solution types lost accuracy with repetition.** The long-solution change minus the short-rewrite change was −3.4 points [−7.2, +0.5]. This interval includes zero. The seed 17 results on Inkling give no clear ordering of the two losses. The [Qwen3.5-4B comparison](../amendment11_addendum11_results_v1/analysis/T1/README.md) used a different student and evaluation protocol.
 
-The intervals are descriptive. For each question, subtract the L correctness flag from the R flag. For the difference between solution types, subtract the short-rewrite change from the long-solution change on that question. Resample 1,000 question indices with replacement 10,000 times in evaluation order using NumPy PCG64 seeded with 20261217. The interval uses the 2.5th and 97.5th percentiles of the resampled means. These intervals measure question variation at one training seed. Conditional accuracies use each cell’s own set of registered finishes. Registered two-seed decisions remain pending.
+The intervals are descriptive. For each question, subtract the L correctness flag from the R flag. For the difference between solution types, subtract the short-rewrite change from the long-solution change on that question. Resample 1,000 question indices with replacement 10,000 times in evaluation order using NumPy PCG64 seeded with 20261217. The interval uses the 2.5th and 97.5th percentiles of the resampled means. These intervals measure question variation at one training seed. Conditional accuracies use each cell’s own set of registered finishes. The registered two-seed comparisons of repetition use both R runs for each solution type.
 
 For the untuned student, a 0% registered finish rate means no response ended with token 200006. All 312 natural stops ended with token 199999. The response format yielded no scored body-only answers.
 
 For thinking L, **343 of 1,000** answers reached the 16,384-token limit. The model answered 644 of the 656 registered finishes correctly. The [first-box audit](../amendment11_addendum11_t3_descriptive_v1/t3_thinking_l_s17/README.md) found 760 empty first boxes, all before the first content marker or in responses without one. The first-box diagnostic therefore reflects formatting as well as solution quality. T3-b and T3-f require both training seeds.
+
+## Seed 29 and the two-seed stopping check
+
+The [short-rewrite learning-rate comparison](../amendment11_addendum12_results_v1/README.md) and these two default-rate L runs passed review at 0a6792a13.
+
+| Solution, seed 29 | Last box | Body only | Registered finish | Natural stop | First box |
+|---|---:|---:|---:|---:|---:|
+| [Concise L](t3_concise_l_s29/README.md) | 66.5% | 66.5% | 97.8% | 97.8% | 66.5% |
+| [Thinking L](t3_thinking_l_s29/README.md) | 68.6% | 65.5% | 66.8% | 66.9% | 6.6% |
+
+**T3-b held under both stopping definitions.** Thinking L had 66.2% registered finishes across the two seeds (656 and 668 out of 1,000). Counting every SDK stop gives 66.3% (657 and 669). Both means fall below the registered 70% threshold. The [paired stopping analysis](../amendment11_addendum11_t3_descriptive_v1/README.md) also requires the corresponding R outputs for T3-f.
+
+## Execution checks
 
 The [step-64 study](../amendment11_addendum11_t3_recovery_v1/service_check/README.md) passed its prespecified tolerance, confirmed at 924f9aec6. Identical batches and training seeds produced different losses from the second update. The [continuation packet](../amendment11_addendum12_review_v2/README.md) was accepted at a5c95fdd2.
 
