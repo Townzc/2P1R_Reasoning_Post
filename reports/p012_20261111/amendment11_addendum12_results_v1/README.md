@@ -41,7 +41,7 @@ The intervals describe variation over questions for these two training seeds. Fo
 
 ## Completed comparisons
 
-The [joint T3 and T6 analysis](analysis/README.md) covers the untuned baseline, 14 default-rate fits and four lower-rate fits. The [T3 analysis](t3_analysis/README.md) reports both stop definitions and the body-only sensitivity check. The [comparison by solution type](../amendment11_addendum11_t3_results_v1/README.md#long-solutions-and-the-larger-short-rewrite-set) reports the paired intervals. Positions 18–20 passed independent review at 10847bf74. Position 21 and the joint analysis are pending independent review.
+The [joint T3 and T6 analysis](analysis/README.md) covers the untuned baseline, 14 default-rate fits and four lower-rate fits. The [T3 analysis](t3_analysis/README.md) reports both stop definitions and the body-only sensitivity check. The [comparison by solution type](../amendment11_addendum11_t3_results_v1/README.md#long-solutions-and-the-larger-short-rewrite-set) reports the paired intervals. Positions 18–20 passed independent review at 10847bf74. **Position 21 and both analyses passed independent review at 85f378548.** The review reproduced the counts and recorded charges for all 19 cells at 3d450bac8. All prediction decisions agreed. The analysis files retain their submission-time labels. The review used public per-question records. Provider billing and private response text were outside its scope.
 
 Positions 18–21 used USD 13.4960103 at uncached rates. All 19 formal cells together used USD 122.3044168 on that basis. These figures include any interrupted work recorded in the cell receipts and exclude data preparation, the pilot and the separate recovery check.
 

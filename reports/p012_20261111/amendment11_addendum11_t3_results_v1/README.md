@@ -77,7 +77,7 @@ At the default rate, the difference in repetition gains between thinking traces 
 
 ## Long solutions and the larger short-rewrite set
 
-Positions 18–20 and T3-g passed independent review at 10847bf74. The seed 29 long-solution R result and the [complete T3 analysis](../amendment11_addendum12_results_v1/t3_analysis/README.md) are pending independent review. Each row uses the same 1,000 test questions.
+Positions 18–20 and T3-g passed independent review at 10847bf74. The seed 29 long-solution R result and the [complete T3 analysis](../amendment11_addendum12_results_v1/t3_analysis/README.md) passed review at 85f378548. All applicable decisions stayed the same under the registered sensitivity checks. The analysis files retain their submission-time labels. Each row uses the same 1,000 test questions.
 
 | Allocation | Last box | Body only | First box | Registered finish | Natural stop |
 |---|---:|---:|---:|---:|---:|
