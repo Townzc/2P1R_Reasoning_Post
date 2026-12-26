@@ -1,0 +1,306 @@
+{
+ "offline_twice_then_ok": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: offline",
+   "recover: ConnectionError: offline",
+   "recover: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": 769
+ },
+ "two_training_drops": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: forward",
+   "recover: completed"
+  ],
+  "copies": 2,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 2,
+  "resumed_after": [
+   256,
+   768
+  ],
+  "extra_usd": "0.00960675",
+  "first_new_step": 769
+ },
+ "three_training_drops": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: forward",
+   "recover: ConnectionError: forward",
+   "recover: completed"
+  ],
+  "copies": 3,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 3,
+  "resumed_after": [
+   256,
+   256,
+   768
+  ],
+  "extra_usd": "0.0180075",
+  "first_new_step": 769
+ },
+ "training_then_final_weights_then_samples": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: final",
+   "recover: Stop: Unresolved T3 calls. Keep the full reservation and investigate",
+   "recover: completed"
+  ],
+  "copies": 3,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 3,
+  "resumed_after": [
+   512,
+   1024,
+   null
+  ],
+  "extra_usd": "0.0266521",
+  "first_new_step": null
+ },
+ "restore_call_fails": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: restore",
+   "recover: completed"
+  ],
+  "copies": 2,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 2,
+  "resumed_after": [
+   768,
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": 769
+ },
+ "four_drops": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: forward",
+   "recover: ConnectionError: forward",
+   "recover: ConnectionError: forward",
+   "recover: Stop: Recovery limit reached"
+  ],
+  "copies": 3
+ },
+ "never_recovered_killed_between_waves": {
+  "launches": [
+   "continue: Killed: between two waves",
+   "continue: completed"
+  ],
+  "copies": 0,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 0,
+  "resumed_after": [],
+  "extra_usd": "0",
+  "first_new_step": null
+ },
+ "training_recovered_then_sampler_call_fails/recover": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: sampler",
+   "recover: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": null
+ },
+ "training_recovered_then_sampler_call_fails/continue": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: sampler",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": null
+ },
+ "lost_samples_then_sampler_call_fails/recover": {
+  "launches": [
+   "continue: Stop: Unresolved T3 calls. Keep the full reservation and investigate",
+   "recover: ConnectionError: sampler",
+   "recover: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   null
+  ],
+  "extra_usd": "0.0081923",
+  "first_new_step": null
+ },
+ "lost_samples_then_sampler_call_fails/continue": {
+  "launches": [
+   "continue: Stop: Unresolved T3 calls. Keep the full reservation and investigate",
+   "recover: ConnectionError: sampler",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   null
+  ],
+  "extra_usd": "0.0081923",
+  "first_new_step": null
+ },
+ "killed_after_copy_before_training/recover": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: Killed: before the first request",
+   "recover: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": 769
+ },
+ "killed_after_copy_before_training/continue": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: Killed: before the first request",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": 769
+ },
+ "recovered_then_killed_between_waves/recover": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: Killed: between two waves",
+   "recover: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": null
+ },
+ "recovered_then_killed_between_waves/continue": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: Killed: between two waves",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": null
+ },
+ "training_recovered_then_sampler_call_fails/continue, with the proposed rule": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: ConnectionError: sampler",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": null
+ },
+ "lost_samples_then_sampler_call_fails/continue, with the proposed rule": {
+  "launches": [
+   "continue: Stop: Unresolved T3 calls. Keep the full reservation and investigate",
+   "recover: ConnectionError: sampler",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   null
+  ],
+  "extra_usd": "0.0081923",
+  "first_new_step": null
+ },
+ "killed_after_copy_before_training/continue, with the proposed rule": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: Killed: before the first request",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": 769
+ },
+ "recovered_then_killed_between_waves/continue, with the proposed rule": {
+  "launches": [
+   "continue: ConnectionError: forward",
+   "recover: Killed: between two waves",
+   "continue: completed"
+  ],
+  "copies": 1,
+  "same_losses": true,
+  "same_answers": true,
+  "counted": 1,
+  "resumed_after": [
+   768
+  ],
+  "extra_usd": "0.00721275",
+  "first_new_step": null
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "protocol": "audit/claude/20261225i/P012_AMENDMENT_11_ADDENDUM_12.md @ 7c9ea42d38f122ce983a5537e3288509001504c1, with audit/claude/20261225k/P012_AMENDMENT_11_ADDENDUM_12_NOTE_1.md @ 924f9aec6f6e5dd2f6e23315c2129279dfeac8f0",
+ "packet": "Addendum 12 queue, recovery v2 and T6 requests, revision 2",
+ "packet_path": "reports/p012_20261111/amendment11_addendum12_review_v2/",
+ "target_commit": "d17cb6e6f1c52b5e0cf2208ede6ee065145a0fe7",
+ "verdict": "accepted",
+ "scope": "Positions 7 to 21 in the order of Note 1, under the live ledger and the USD 280 cap. t3_thinking_r_s17 still waits for a separate accepted JSON verdict on the t3_thinking_l_s17 result. Also confirmed: t3_long_l_s17 at 5b89793ee (82.0%).",
+ "conditions": [
+  "思考链 R s17 开跑前：等 t3_thinking_l_s17 的单独结论（JSON，target_commit 为结果文件所在的提交）。",
+  "思考链 L s17 的评测费用如超过 6 美元，开 T6 思考链之前先由 Claude 重算预算。",
+  "以后再改代码：旧版本列表加上 d17cb6e6f，并对所有格生效。"
+ ],
+ "checks": {
+  "cpu_tests_passed": 70,
+  "hard_kill_cases_recovered": 8,
+  "random_queues_within_cap": 300,
+  "missing_cell_tables": 20000,
+  "missing_cell_mismatches": 0,
+  "t3_cells_recounted": 3
+ },
+ "review": "audit/claude/20261225l/REVIEW_d17cb6e6_ADDENDUM12_V2.md"
+}
