@@ -41,6 +41,15 @@ The intervals describe variation over questions for these two training seeds. Fo
 
 ## Execution order
 
-[Order](../amendment11_addendum12_review_v3/ORDER.json) · [Requests](../amendment11_addendum12_review_v3/REQUESTS.json) · [Recovery and spending rules](../amendment11_addendum12_review_v3/README.md)
+[Order](../amendment11_addendum12_review_v2/ORDER.json) · [Requests](../amendment11_addendum12_review_v2/REQUESTS.json) · [Recovery and spending rules](../amendment11_addendum12_review_v2/README.md)
 
-The owner approved Note 3 at 22:53 Pacific on December 25 (protocol revision 0a6792a13). It moves the latest switch to the reconciled limit to **before position 18**. At positions 16 and 17, the default-rate seed 17 difference in repetition gains must still reach five percentage points in absolute value. If triggered, the lower-rate thinking R run precedes L. Both may use revision d17cb6e6f while the sum of settled use and all reservations stays within USD 280. A shortfall before reconciliation leaves a request pending. Only the last four positions use the revised initial hold of training plus USD 3 for sampling. Each result records its execution revision.
+On December 26, before position 18, the project owner authorized the four remaining requests under the existing USD 280 ceiling. This replaced the switch deadline in Note 3. The [alternative reservation rules](../amendment11_addendum12_review_v3/README.md) passed review but never took effect. No new requests were added.
+
+The four admissions used revision d17cb6e6f in the published order. Each reservation covers training and the full generation limit for all 1,000 questions. The four reservations totaled USD 42.7598588. With USD 226.166002221 already recorded, the total committed at the last admission reached USD 268.925861021. Each result reports its own usage separately.
+
+| Position | Solution | Training seed | Reservation (USD) |
+|---:|---|---:|---:|
+| 18 | Short rewrite P | 17 | 10.7720372 |
+| 19 | Short rewrite P | 29 | 10.7720372 |
+| 20 | Long solution L | 29 | 8.7424937 |
+| 21 | Long solution R | 29 | 12.4732907 |

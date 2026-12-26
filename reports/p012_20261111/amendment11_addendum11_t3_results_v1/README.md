@@ -79,4 +79,4 @@ At the default rate, the difference in repetition gains between thinking traces 
 
 The [step-64 study](../amendment11_addendum11_t3_recovery_v1/service_check/README.md) passed its prespecified tolerance, confirmed at 924f9aec6. Identical batches and training seeds produced different losses from the second update. The [continuation packet](../amendment11_addendum12_review_v2/README.md) was accepted at a5c95fdd2.
 
-The [Note 2 budget and queue](../amendment11_addendum12_review_v3/README.md) passed review at 1fd128390. The original reservations apply until the reconciliation is published. Each subsequent receipt identifies the rules used at admission.
+The [final four T3 requests](../amendment11_addendum12_results_v1/README.md#execution-order) used full reservations under the original USD 280 ceiling. The [alternative Note 2 rules](../amendment11_addendum12_review_v3/README.md) passed review at 1fd128390 and remained inactive.
