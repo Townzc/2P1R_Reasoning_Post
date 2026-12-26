@@ -1,0 +1,21 @@
+{
+ "protocol": "audit/claude/20261225d/P012_AMENDMENT_11_ADDENDUM_11.md @ 27effac9ae6d74ac5d65e482621fa743a0519352",
+ "packet": "T3 interruption recovery",
+ "packet_path": "reports/p012_20261111/amendment11_addendum11_t3_recovery_v1/",
+ "target_commit": "57bdbd7c577192795d5c8fc85c4293e557ceb6da",
+ "verdict": "accepted",
+ "scope": "One recovery for any of the six released cells, and the training-only 64-step service check once t3_concise_l_s17 is published. No additional student fits. t3_untuned (35.0%) is also confirmed.",
+ "conditions": [
+  "思考链 R 开跑前：先连上服务再复制日志和扣费；每格最多连续恢复 3 次；补三种情形的 CPU 测试。",
+  "思考链 R 开跑前：第 64 步的真实服务核对按审查第 3 节的标准通过。",
+  "思考链 R 开跑前：Claude 看过 t3_thinking_l_s17 的结果。",
+  "每个 T3 格另报自然停止率和第一个框内答案的准确率；冻结的主口径不变。"
+ ],
+ "checks": {
+  "cpu_tests_passed": 34,
+  "single_interruptions_identical": 8,
+  "repeated_interruptions_blocked": 3,
+  "untuned_answers_recounted": 1000
+ },
+ "review": "audit/claude/20261225j/REVIEW_57bdbd7c_T3_RECOVERY.md"
+}
