@@ -14,9 +14,24 @@ The four new L runs passed independent review at 0a6792a13. Earlier decisions co
 
 The two short-rewrite means differ by 0.9 percentage points. These scores describe the two-epoch reference for the registered **R − L** comparisons. Both learning rates remain in the analysis. The [predictions](../amendment11_addendum12_review_v3/PREDICTIONS.json) specify which comparisons require both seeds.
 
-## Reviewed short-rewrite R results
+## Repetition at both learning rates
 
-At the lower rate and seed 17, [R](t6_concise_r_s17/README.md) answered 672/1,000 correctly, compared with 694/1,000 for L. The change was −2.2 points [−5.0, +0.6]. This run passed review at c0ce9a5db. The two-seed comparison requires the corresponding seed 29 run.
+The lower-rate R run at seed 17 passed review at c0ce9a5db. Its seed 29 counterpart and this comparison are pending independent review. Counts in each pair follow seed order 17 / 29. Each run covers 1,000 questions.
+
+| Initial rate | L correct | R correct | Mean L | Mean R | R − L by seed (pp) | Mean R − L (pp) [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| 4.725e-4 | [695](../amendment11_addendum11_t3_results_v1/t3_concise_l_s17/README.md) / [665](../amendment11_addendum11_t3_results_v1/t3_concise_l_s29/README.md) | [650](../amendment11_addendum11_t3_results_v1/t3_concise_r_s17/README.md) / [636](../amendment11_addendum11_t3_results_v1/t3_concise_r_s29/README.md) | 68.00% | 64.30% | −4.50 / −2.90 | −3.70 [−5.85, −1.55] |
+| 1.575e-4 | [694](t6_concise_l_s17/README.md) / [684](t6_concise_l_s29/README.md) | [672](t6_concise_r_s17/README.md) / [700](t6_concise_r_s29/README.md) | 68.90% | 68.60% | −2.20 / +1.60 | −0.30 [−2.30, +1.70] |
+
+The mean accuracy change from two to sixteen epochs rose by **3.40 percentage points** [0.65, 6.25] at the lower rate. At that rate the two seeds gave opposite signs, and the interval for the mean change of −0.30 points includes zero. T6-a tests the sign of the observed mean.
+
+| Prediction | Criterion | Observed (pp) | Result |
+|---|---|---:|---|
+| T6-a | Lower-rate gain < 0 | −0.30 | Met |
+| T6-b | Lower-rate gain minus default-rate gain ≥ 3 | +3.40 | Met |
+| T6-c | Lower-rate gain ≤ −3 | −0.30 | Missed |
+
+The intervals describe variation over questions for these two training seeds. For each question, average the R − L correctness differences across seeds. For the change between rates, subtract the default-rate average from the lower-rate average on the same question. Draw 10,000 samples of 1,000 questions with replacement in evaluation order using NumPy PCG64 with seed 20261217. Report the 2.5th and 97.5th percentiles of the resampled means. The registered thresholds apply to the observed means.
 
 ## Conditional thinking runs
 
