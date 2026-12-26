@@ -1,0 +1,229 @@
+{
+ "gains": {
+  "correct t3 concise 17": [
+   -4.5,
+   -7.5,
+   -1.6
+  ],
+  "correct t3 concise 29": [
+   -2.9,
+   -5.9,
+   0.1
+  ],
+  "correct t3 concise 17+29": [
+   -3.7,
+   -5.85,
+   -1.55
+  ],
+  "correct t3 long 17": [
+   -7.9,
+   -10.4,
+   -5.5
+  ],
+  "correct t3 thinking 17": [
+   0.4,
+   -2.5,
+   3.3
+  ],
+  "correct t3 thinking 29": [
+   3.7,
+   0.9,
+   6.5
+  ],
+  "correct t3 thinking 17+29": [
+   2.05,
+   0.0,
+   4.1
+  ],
+  "correct t6 concise 17": [
+   -2.2,
+   -5.0,
+   0.6
+  ],
+  "correct t6 concise 29": [
+   1.6,
+   -1.2,
+   4.4
+  ],
+  "correct t6 concise 17+29": [
+   -0.3,
+   -2.3,
+   1.7
+  ],
+  "body_correct t3 concise 17": [
+   -4.5,
+   -7.5,
+   -1.6
+  ],
+  "body_correct t3 concise 29": [
+   -2.9,
+   -5.9,
+   0.1
+  ],
+  "body_correct t3 concise 17+29": [
+   -3.7,
+   -5.85,
+   -1.55
+  ],
+  "body_correct t3 long 17": [
+   -7.9,
+   -10.4,
+   -5.5
+  ],
+  "body_correct t3 thinking 17": [
+   1.3,
+   -1.9,
+   4.5
+  ],
+  "body_correct t3 thinking 29": [
+   4.2,
+   1.2,
+   7.1
+  ],
+  "body_correct t3 thinking 17+29": [
+   2.75,
+   0.5,
+   4.95
+  ],
+  "body_correct t6 concise 17": [
+   -2.2,
+   -5.0,
+   0.6
+  ],
+  "body_correct t6 concise 29": [
+   1.5,
+   -1.4,
+   4.3
+  ],
+  "body_correct t6 concise 17+29": [
+   -0.35,
+   -2.35,
+   1.65
+  ]
+ },
+ "differences": {
+  "correct thinking minus concise, default rate, 17": [
+   4.9,
+   0.8,
+   9.1
+  ],
+  "correct thinking minus concise, default rate, 29": [
+   6.6,
+   2.5,
+   10.6
+  ],
+  "correct thinking minus concise, default rate, 17+29": [
+   5.75,
+   2.75,
+   8.8
+  ],
+  "body_correct thinking minus concise, default rate, 17": [
+   5.8,
+   1.6,
+   10.2
+  ],
+  "body_correct thinking minus concise, default rate, 29": [
+   7.1,
+   2.9,
+   11.3
+  ],
+  "body_correct thinking minus concise, default rate, 17+29": [
+   6.45,
+   3.3,
+   9.6
+  ],
+  "correct low minus default rate, concise, 17+29": [
+   3.4,
+   0.65,
+   6.25
+  ],
+  "correct thinking (default) minus concise (low rate), 17+29": [
+   2.35,
+   -0.55,
+   5.25
+  ]
+ },
+ "thinking_stops": {
+  "registered": {
+   "finish_rate": {
+    "l s17": 65.6,
+    "l s29": 66.8,
+    "r s17": 68.2,
+    "r s29": 71.8
+   },
+   "accuracy_if_finished": {
+    "l s17": 98.17,
+    "l s29": 98.05,
+    "r s17": 96.19,
+    "r s29": 97.49
+   },
+   "finish_rate_change": [
+    3.8,
+    1.6,
+    6.0
+   ],
+   "conditional_change": -1.27,
+   "mean_l_rate": 66.2
+  },
+  "any stop": {
+   "finish_rate": {
+    "l s17": 65.7,
+    "l s29": 66.9,
+    "r s17": 69.0,
+    "r s29": 71.9
+   },
+   "accuracy_if_finished": {
+    "l s17": 98.02,
+    "l s29": 97.91,
+    "r s17": 95.65,
+    "r s29": 97.5
+   },
+   "finish_rate_change": [
+    4.15,
+    1.95,
+    6.35
+   ],
+   "conditional_change": -1.39,
+   "mean_l_rate": 66.3
+  }
+ },
+ "decisions": {
+  "T3-a (thinking gain >= 3)": false,
+  "T3-b (thinking L finished < 70%)": {
+   "registered": true,
+   "any stop": true
+  },
+  "T3-c (short gain <= -3)": true,
+  "T3-d (thinking - short >= 8)": false,
+  "T3-f (accuracy if finished: R - L <= 3)": {
+   "registered": true,
+   "any stop": true
+  },
+  "T3-e, T3-g": "waiting for positions 18 to 21",
+  "T6 thinking pair triggered (gap >= 5 at seed 17)": [
+   4.9,
+   false
+  ],
+  "T6-a (low-rate short gain < 0)": true,
+  "T6-b (low - default >= 3)": true,
+  "T6-c (low-rate short gain <= -3)": false,
+  "T6-d, T6-e": "not triggered"
+ },
+ "mean_tokens": {
+  "t3_concise_l_s17": 1072,
+  "t3_concise_l_s29": 810,
+  "t3_concise_r_s17": 936,
+  "t3_concise_r_s29": 1098,
+  "t3_long_l_s17": 2792,
+  "t3_long_r_s17": 3033,
+  "t3_thinking_l_s17": 9753,
+  "t3_thinking_l_s29": 9589,
+  "t3_thinking_r_s17": 9459,
+  "t3_thinking_r_s29": 9093,
+  "t3_untuned": 12306,
+  "t6_concise_l_s17": 788,
+  "t6_concise_l_s29": 688,
+  "t6_concise_r_s17": 921,
+  "t6_concise_r_s29": 1336
+ }
+}

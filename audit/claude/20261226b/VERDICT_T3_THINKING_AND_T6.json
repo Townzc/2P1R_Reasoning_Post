@@ -1,0 +1,41 @@
+{
+ "protocol": "Addendum 11 @ 27effac9ae6d74ac5d65e482621fa743a0519352; Addendum 12 @ 7c9ea42d38f122ce983a5537e3288509001504c1; Note 1 @ 924f9aec6f6e5dd2f6e23315c2129279dfeac8f0; Note 3 @ 0a6792a134ea2e709e912f44840982e8b1dda22e",
+ "packet": "Two thinking-chain R runs, one low-rate short-rewrite R run, and the decisions they allow",
+ "verdict": "accepted",
+ "target_commit": "b043134c143687e3815413c6953bf876158532ca",
+ "targets": {
+  "t3_thinking_r_s17": "b043134c143687e3815413c6953bf876158532ca",
+  "t3_thinking_r_s29": "9868bc9668d2907392d26c518fd8ca409ced2da0",
+  "t6_concise_r_s29": "a63ecfd7dcebcfcbea2a174c7a74e892752fd554"
+ },
+ "scope": "These results and predictions T3-a, b, c, d, f and T6-a, b, c. The T6 thinking pair is not triggered (4.9 against 5).",
+ "conditions": [],
+ "checks": {
+  "cells_recounted": 15,
+  "packaged_verify_cells": 15,
+  "decisions": {
+   "T3-a (thinking gain >= 3)": false,
+   "T3-b (thinking L finished < 70%)": {
+    "registered": true,
+    "any stop": true
+   },
+   "T3-c (short gain <= -3)": true,
+   "T3-d (thinking - short >= 8)": false,
+   "T3-f (accuracy if finished: R - L <= 3)": {
+    "registered": true,
+    "any stop": true
+   },
+   "T3-e, T3-g": "waiting for positions 18 to 21",
+   "T6 thinking pair triggered (gap >= 5 at seed 17)": [
+    4.9,
+    false
+   ],
+   "T6-a (low-rate short gain < 0)": true,
+   "T6-b (low - default >= 3)": true,
+   "T6-c (low-rate short gain <= -3)": false,
+   "T6-d, T6-e": "not triggered"
+  },
+  "settled_usd": "226.17"
+ },
+ "review": "audit/claude/20261226b/REVIEW_T3_THINKING_AND_T6.md"
+}
