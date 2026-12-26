@@ -8,7 +8,22 @@ New weights use an isolated directory on the shared volume. At inventory time th
 
 C1 starts with the 20261203 Qwen Instruct GSM8K R control at 1e-5. The no-save trace and the model-export trace use the same 1,024-update schedule. Individual result tables identify their review status.
 
-## Untuned prompt comparison
+## Reviewed GSM8K results
+
+**None of the four fine-tuning allocations exceeded the untuned Qwen Instruct baseline on GSM8K when the prompt was selected on validation.** The untuned model answered 968 of 1,319 test questions correctly (73.39%). The two highest three-draw means were 72.23% for K8 and 72.15% for P. Their respective differences from this baseline were −1.16 points [−3.16, +0.91] and −1.24 points [−3.26, +0.81]. Both intervals include zero.
+
+For Llama Instruct the untuned baseline was 662/1,319 (50.19%). Relative to that baseline, P gained 5.59 points [2.96, 8.21] and K8 gained 3.99 [1.31, 6.67]. The L change was +1.04 [−1.59, 3.69] and the R change was −3.34 [−6.01, −0.68].
+
+| Student | Untuned, selected prompt | L | P | K8 | R | P − R, points [95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| [Qwen Instruct](analysis/gsm8k_qwen_instruct/README.md) | 73.39% | 68.18% | 72.15% | 72.23% | 66.87% | +5.28 [3.66, 6.92] |
+| [Llama Instruct](analysis/gsm8k_llama_instruct/README.md) | 50.19% | 51.23% | 55.77% | 54.18% | 46.85% | +8.92 [7.23, 10.64] |
+
+These are greedy test accuracies. Each fine-tuned mean covers three draws with learning rates selected on validation. For the untuned comparison, [Qwen](note1/rows/base_qwen_instruct_gsm8k.json) and [Llama](note1/rows/base_llama_instruct_gsm8k.json) each used the best of three prompts on 500 validation questions. The untuned test scores are descriptive and did not enter selection. For the intervals above, average the three draw-specific differences within each question and resample 1,319 question indices with replacement 10,000 times using PCG64 seed 20261217. The limits are the 2.5th and 97.5th percentiles.
+
+C1-a, C1-b, C1-c, C1-m and C1-o held. C1-d failed because the Llama L − R difference was +4.37 points [2.68, 6.09]. C1-e failed because the Qwen P − R sampling difference was +2.992 points, below the three-point threshold. These results passed independent review at c0ce9a5db.
+
+## Scope of the fixed-prompt flag
 
 In [Qwen Instruct on GSM8K](analysis/gsm8k_qwen_instruct/README.md), the “No net gain” value of False applies only to the fixed training prompt. With the prompt selected on validation, the untuned student scored **968/1319 (73.4%)** on the test set. This [descriptive comparison](note1/rows/base_qwen_instruct_gsm8k.json) does not enter model selection.
 
