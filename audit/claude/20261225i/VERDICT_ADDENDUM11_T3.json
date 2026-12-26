@@ -1,0 +1,23 @@
+{
+ "protocol": "audit/claude/20261225d/P012_AMENDMENT_11_ADDENDUM_11.md @ 27effac9ae6d74ac5d65e482621fa743a0519352",
+ "packet": "T3 formal data and runner",
+ "packet_path": "reports/p012_20261111/amendment11_addendum11_t3_data_v1/",
+ "target_commit": "2e8b8a069aab028db5b5bcb3dfe04fe0a64ca156",
+ "verdict": "accepted",
+ "scope": "The six queued jobs may start now, in this order: t3_untuned, t3_concise_l_s17, t3_long_l_s17, t3_thinking_l_s17, t3_concise_r_s17, t3_long_r_s17. Also accepted: bbf260d02 (T3-c), cc897bbe1 (dispatcher), d6bec370b (C1 block 1 analysis), 419a1cc39 (T4 and T5), 3c09d059e (T1 analysis definition).",
+ "conditions": [
+  "思考链 R 开跑前：补上断线恢复（训练每 256 步存一次含优化器的状态；没收到的采样按同一种子重发并按上限计费；prior() 接受写明的旧版本），由 Claude 审过。",
+  "思考链 R 开跑前：Claude 看过 t3_thinking_l_s17 的结果。",
+  "前六格如在补丁之前断线：保留预留金额和日志，等补丁，不手工改日志。",
+  "论文和结果表注明：共用的 512 题偏容易，因为思考链超长的题进不来。"
+ ],
+ "checks": {
+  "data_checks_passed": 10,
+  "data_checks_total": 10,
+  "sequences_rendered_again": 4608,
+  "training_steps_rebuilt": 3200,
+  "c1_checkpoints_recounted": 69,
+  "t4_t5_contrasts_compared": 24
+ },
+ "review": "audit/claude/20261225i/REVIEW_2e8b8a06_T3_DATA_AND_RUNNER.md"
+}

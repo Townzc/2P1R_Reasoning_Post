@@ -1,0 +1,61 @@
+{
+ "batches": {
+  "steps": 3200,
+  "wrong": 0,
+  "passed": true
+ },
+ "no_failure": {
+  "first": "completed",
+  "saved": {
+   "training_steps_saved": 128,
+   "fit_finished": 1,
+   "answers_saved": 1000
+  },
+  "second": "completed"
+ },
+ "lost_at_training_step_100": {
+  "first": "ConnectionError: lost",
+  "saved": {
+   "training_steps_saved": 99,
+   "fit_finished": 0,
+   "answers_saved": 0
+  },
+  "second": "Stop: Changed plan or unknown outcome. Retain reservation"
+ },
+ "lost_at_evaluation_call_500": {
+  "first": "Stop: Unresolved T3 calls. Keep the full reservation and investigate",
+  "saved": {
+   "training_steps_saved": 128,
+   "fit_finished": 1,
+   "answers_saved": 511
+  },
+  "second": "Stop: Changed plan or unknown outcome. Retain reservation"
+ },
+ "sdk": {
+  "version": "0.43.0",
+  "training": [
+   "_save_weights_for_sampler_impl",
+   "save_state",
+   "save_state_async",
+   "save_weights_and_get_sampling_client",
+   "save_weights_and_get_sampling_client_async",
+   "save_weights_external",
+   "save_weights_external_async",
+   "save_weights_for_sampler",
+   "save_weights_for_sampler_async"
+  ],
+  "service": [
+   "create_custom_loss",
+   "create_lora_training_client",
+   "create_lora_training_client_async",
+   "create_rest_client",
+   "create_sampling_client",
+   "create_sampling_client_async",
+   "create_training_client_from_state",
+   "create_training_client_from_state_async",
+   "create_training_client_from_state_with_optimizer",
+   "create_training_client_from_state_with_optimizer_async"
+  ],
+  "save_state": "(self, name: 'str', ttl_seconds: 'int | None' = None, overwrite: 'bool' = False, user_metadata: 'dict[str, str] | None' = None) -> 'APIFuture[types.SaveWeightsResponse]'"
+ }
+}
