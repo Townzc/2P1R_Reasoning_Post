@@ -1,0 +1,9 @@
+# Scheduling during a held MATH publication
+
+Two validation answers used a heading about the number of choices in a probability problem. Both answers triggered the credential scanner. The [L case](MATH_HEADING_CHECK.md) passed independent review at b65ebf379. The [R case](MATH_HEADING_R_1EM06.json) has its own text, row and stream digests. Both runs retained their original scores. R was held for 494 seconds before the next registered L fit started.
+
+The [handoff](../../../../operations/p012/a11_addendum9_math_handoff.py) runs under the existing GPU lock and rule E. If the same fixed question produces a single matching heading and every other member passes the scanner, the controller can run one independent item while the earlier output remains private. Only the next epoch of the same R fit or the next original-grid fit in the same draw is eligible. This excludes outer-grid choices, new draws and new student or task blocks. Storage, code bindings and smoke checks still apply.
+
+The adapter has no publication or retirement authority. Each match needs separate inspection and a record bound to its exact stream, row and answer. The held endpoint requires the original completion record, scored-row digest and verified archive before the controller can advance further. Failure of those checks stops the queue with the files retained. The original queue applies the existing M1 and M3 requirements when it resumes.
+
+The frozen trainer, main evaluation, privacy scanner, selection and measurement code are unchanged. A read-only host replay recognized the exact R hold and identified the L fit already used as its next independent job. No model requests were made in the replay. All 92 CPU tests passed, including [23 handoff checks](../../../../tests/test_p012_a11_addendum9_math_handoff.py). This scheduling change is pending independent review.
