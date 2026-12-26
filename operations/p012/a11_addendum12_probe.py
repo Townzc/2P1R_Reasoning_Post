@@ -35,7 +35,7 @@ def run():
                                  (ledger,"price_record",quote)]:
             stack.enter_context(patch.object(module,key,return_value=value))
         def start():
-            io.admit("a11_11_"+req["id"],D(req["forecast_usd"]))
+            rt.account.reserve(req)
         def attempt(client,recover):
             with patch.object(io.pilot,"connect",return_value=client):
                 return rt.run(bundle,req,NEW,live=True,recover=recover,admit=(lambda:None) if recover else start)
@@ -68,7 +68,7 @@ def run():
             raise AssertionError("Expected missing response")
         last=Double()
         output=attempt(last,True)
-        check(output==replay(True) and last.calls[0]==second.calls[499] and len(last.calls)==489
+        check(output==replay(True)==replay(False) and last.calls[0]==second.calls[499] and len(last.calls)==489
               and not last.updates,"Recovery failed to preserve evidence")
         folder=root/"evidence"
         rt.patch.original.publishable(folder,output)
@@ -76,6 +76,9 @@ def run():
         receipt=json.loads(output["RESULT.json"])
         history=json.loads(output["RECOVERY.json"])
         balances=ledger.snapshot()
+        check(D(balances["jobs"][0][1])==D(req["forecast_usd"]) and
+              all(D(h)==D("1.5")*D(p) for _,h,p in balances["jobs"][1:]),
+              "Incorrect cell or interruption hold multiplier")
         check(len(balances["jobs"])==3 and D(balances["reserved_usd"])==0 and
               D(balances["uncached_completed_and_t0_usd"])==D(receipt["total_including_interruptions_uncached_upper_usd"]),
               "Failed SQLite reconciliation")
@@ -83,6 +86,7 @@ def run():
                     replies="synthetic",registered_questions=len(cards),offline_replay=True,
                     failed_handshake_unchanged=True,successful_recoveries=history["count"],
                     reissued=1,retained=511,new_after_recovery=488,checkpoints_evaluated_during_training=0,
+                    simulated_reservations=[h for _,h,_ in balances["jobs"]],
                     simulated_debits=[p for _,_,p in balances["jobs"]],simulated_usd=balances["uncached_completed_and_t0_usd"])
 
 

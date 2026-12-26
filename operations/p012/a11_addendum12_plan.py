@@ -1,4 +1,4 @@
-"""Frozen v2 queue, predeclared T6 checks and order. Reuse all registered T3 data."""
+"""Addendum 12 and Note 1. Ordered admissions and full-token ceilings for T3 and T6."""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -14,24 +14,40 @@ from operations.p012 import a11_addendum11_t3_public as public
 from operations.p012.a11_addendum11_pilot_data import check, encode, fingerprint, sha256, sha256_file
 
 ROOT = old.BASE.parent
-PACKET = ROOT/"amendment11_addendum12_review_v1"
+PACKET = ROOT/"amendment11_addendum12_review_v2"
 RESULTS = ROOT/"amendment11_addendum12_results_v1"
+EXCLUSIONS = RESULTS/"exclusions"
 PROTOCOL = patch.AUDIT
 TEXT = "audit/claude/20261225i/P012_AMENDMENT_11_ADDENDUM_12.md"
 TEXT_SHA = "2d533cad5e4d08d9894fc85da418cf818cf54c4bc74c03510ebc85449a61bc53"
-T3_CONTROLS = ("t3_thinking_r_s17","t3_concise_p_s17","t3_thinking_l_s29","t3_thinking_r_s29")
-T6_IF = ("t6_thinking_l_s17","t6_thinking_r_s17")
-T3_OTHER = ("t3_concise_l_s29","t3_concise_r_s29","t3_concise_p_s29","t3_long_l_s29","t3_long_r_s29")
+NOTE = "924f9aec6f6e5dd2f6e23315c2129279dfeac8f0"
+NOTE_PATH = "audit/claude/20261225k/P012_AMENDMENT_11_ADDENDUM_12_NOTE_1.md"
+NOTE_SHA = "084836ab7cb99f26399e32785dc88f0ff91a5204b844c8c72850d4165e5452c9"
+T3_CONTROLS = ("t3_thinking_r_s17","t3_thinking_l_s29","t3_thinking_r_s29",
+               "t3_concise_l_s29","t3_concise_r_s29")
 T6_FIXED = ("t6_concise_l_s17","t6_concise_r_s17","t6_concise_l_s29","t6_concise_r_s29")
-ORDER = old.FIRST+T3_CONTROLS+T6_IF+T3_OTHER+T6_FIXED
+T6_IF = ("t6_thinking_r_s17","t6_thinking_l_s17")
+T3_OTHER = ("t3_concise_p_s17","t3_concise_p_s29","t3_long_l_s29","t3_long_r_s29")
+ORDER = old.FIRST+T3_CONTROLS+T6_FIXED+T6_IF+T3_OTHER
 SOURCES = [*patch.SOURCES,*[Path("operations/p012")/("a11_addendum12"+x+".py")
-          for x in ("_plan","_runtime","_analysis","_check","_fit","_io","_probe","")],
+          for x in ("_plan","_runtime","_analysis","_check","_fit","_io","_probe","_descriptive","_ledger","")],
            Path("operations/p012/a11_addendum11_t3_descriptive.py"),
            *[Path("tests")/(x+".py") for x in ("test_p012_a11_addendum12","test_p012_a11_addendum12_check",
                                                 "test_p012_a11_addendum11_t3_descriptive")]]
 ACCEPTED_OLD = (patch.ORIGINAL,trial_check.PATCH)
 RATE = fit.LOW_RATE
 N = 1000
+
+
+def validate_decline(name,item,requests):
+    """Only settled expense can cause an irreversible budget exclusion."""
+    req=requests[name]
+    check(name not in old.FIRST and item["id"]==name and item["request_sha256"]==fingerprint(req)
+          and D(item["limit_usd"])==D("280") and D(item["reserve_usd"])==D(req["reservation_usd"])
+          and 0<=D(item["settled_usd"])<=280 and 0<=D(item["outstanding_usd"])<=280-D(item["settled_usd"])
+          and D(item["settled_usd"])+D(req["reservation_usd"])>280
+          and item["reason"]=="insufficient remaining budget","Invalid budget exclusion")
+    return item
 
 
 def previous_allowed(name, revision, release):
@@ -42,6 +58,8 @@ def check_protocol():
     git=patch.original.data.teacher.t0.git
     git("merge-base","--is-ancestor",PROTOCOL,"origin/claude/audit")
     check(sha256(git("show",PROTOCOL+":"+TEXT)).hexdigest()==TEXT_SHA,"Addendum 12 changed")
+    git("merge-base","--is-ancestor",NOTE,"origin/claude/audit")
+    check(sha256(git("show",NOTE+":"+NOTE_PATH)).hexdigest()==NOTE_SHA,"Budget note changed")
 
 
 def lower(parent,name,position):
@@ -68,10 +86,14 @@ def inventory(jobs):
         else:
             output[name]=lower(jobs[name.replace("t6_","t3_",1)],name,i)
         req=output[name]
+        if i>len(old.FIRST):
+            req["reservation_usd"]=req["forecast_usd"]
+        maximum=D(req["training"]["train_upper_usd"] if req["training"] else "0")+D(req["sampling_upper_usd"])
+        factor=D("1.5") if name in old.FIRST else D(1)
         check(name==req["id"] and req["questions"]==N and req["samples_per_question"]==1
               and req["evaluation_sha256"]==jobs["t3_untuned"]["evaluation_sha256"]
               and req["sampling"]==jobs["t3_untuned"]["sampling"]
-              and D(req["reservation_usd"])==D("1.5")*D(req["forecast_usd"]),
+              and D(req["forecast_usd"])==maximum and D(req["reservation_usd"])==factor*maximum,
               "Changed evaluation, sample count or admission reserve")
     return output
 
@@ -80,7 +102,10 @@ def schedule(requests):
     entries=[]
     for pos,name in enumerate(ORDER,1):
         req=requests[name]
-        entries.append(dict(position=pos,id=name,request_sha256=fingerprint(req),
+        source=deepcopy(req)
+        source["reservation_usd"]=str(D("1.5")*D(req["forecast_usd"]))
+        parent=req.get("source_request_sha256",fingerprint(source))
+        entries.append(dict(position=pos,id=name,request_sha256=fingerprint(req),source_request_sha256=parent,
                  prior_queue=name in old.FIRST,conditional=name in T6_IF,
                  optimizer_learning_rate=req["training"]["optimizer"]["lr"] if req["training"] else None,
                  training_usd=req["training"]["train_upper_usd"] if req["training"] else "0",
@@ -88,7 +113,10 @@ def schedule(requests):
     return dict(protocol=PROTOCOL,protocol_path=TEXT,protocol_sha256=TEXT_SHA,prior_release=patch.ORIGINAL,
                 prior_accepted=list(ACCEPTED_OLD),review_required_before="t3_thinking_r_s17",
                 review_scope=["recovery v2","t3_thinking_l_s17","service check passes 8a32ae916"],currency="USD",cap=280,
-                reserve_multiplier="1.5",last_start_pacific="2027-01-03",
+                budget_note=NOTE,note_path=NOTE_PATH,note_sha256=NOTE_SHA,
+                reserve_multiplier={"first_six":"1.5","positions_7_to_21":"1","interruptions":"1.5"},
+                if_thinking_r_excluded="Skip the corresponding T6 L and continue to the next eligible cell.",
+                last_start_pacific="2027-01-03",
                 condition="Absolute seed 17 thinking minus concise gain at the default rate is at least 5 pp.",
                 default_gain="R minus L on all 1,000 questions using full-output labels.",
                 cancelled=["t3_thinking_p_s17","t3_thinking_p_s29"],cancelled_prediction="T3-h",
@@ -126,28 +154,58 @@ def condition(outcomes):
                 triggered=abs(thought-short)*100>=5*N)
 
 
+def available_condition(outcomes):
+    required={f"t3_{k}_{a}_s17" for k in ("thinking","concise") for a in "lr"}
+    missing=sorted(required-outcomes.keys())
+    if missing:
+        return dict(triggered=None,missing=missing)
+    return condition(outcomes)
+
+
 def decisions(outcomes):
-    """An omitted optional pair never counts as a failed scientific prediction."""
-    trigger=condition(outcomes)
-    def mean_gain(block):
-        return Fraction(sum(gain_count(outcomes,block,"concise",s) for s in (17,29)),2*N)
-    low,default=mean_gain("t6"),mean_gain("t3")
-    short17=Fraction(gain_count(outcomes,"t6","concise",17),N)
-    ans={"T6-a":low<0,"T6-b":100*(low-default)>=3,"T6-c":100*low<=-3,
-         "T6-d":None,"T6-e":None}
-    values=dict(default_short_pp=float(100*default),lower_short_pp=float(100*low),
-                change_pp=float(100*(low-default)),default_thinking17_pp=trigger["thinking_gain_count"]*100/N,
-                lower_short17_pp=float(100*short17),lower_thinking17_pp=None,lower_difference17_pp=None)
-    check(all((k in outcomes)==trigger["triggered"] for k in T6_IF),
-          "Optional T6 pair does not follow its predeclared condition")
-    if trigger["triggered"]:
-        thinking=Fraction(gain_count(outcomes,"t6","thinking",17),N)
-        def sign(x):return (x>0)-(x<0)
-        ans["T6-d"]=sign(thinking)==sign(trigger["thinking_gain_count"])
-        ans["T6-e"]=100*(thinking-short17)>=5
-        values.update(lower_thinking17_pp=float(100*thinking),lower_difference17_pp=float(100*(thinking-short17)))
-    return dict(condition=trigger,measurements=values,decisions=ans,
-                optional_status="evaluated" if trigger["triggered"] else "not triggered")
+    """An omitted or untriggered cell never counts as a failed prediction."""
+    trigger=available_condition(outcomes)
+    def names(block,kind,seeds):
+        return {f"{block}_{kind}_{a}_s{s}" for a in "lr" for s in seeds}
+    def gain(block,kind,seed):
+        if names(block,kind,[seed])<=outcomes.keys():
+            return Fraction(gain_count(outcomes,block,kind,seed),N)
+    def mean(block):
+        pair=[gain(block,"concise",s) for s in (17,29)]
+        return sum(pair)/2 if None not in pair else None
+    def diff(x,y):
+        return x-y if None not in (x,y) else None
+    def pp(x):
+        return float(100*x) if x is not None else None
+    def sign(x):
+        return (x>0)-(x<0)
+    low,default=mean("t6"),mean("t3")
+    short17=gain("t6","concise",17)
+    thinking=gain("t6","thinking",17)
+    reference=gain("t3","thinking",17)
+    change,gap=diff(low,default),diff(thinking,short17)
+    base=names("t6","concise",[17,29])
+    need={"T6-a":base,"T6-b":base|names("t3","concise",[17,29]),"T6-c":base,
+          "T6-d":set(T6_IF)|names("t3","thinking",[17]),
+          "T6-e":set(T6_IF)|names("t6","concise",[17])}
+    if trigger["triggered"] is not True:
+        check(set(T6_IF).isdisjoint(outcomes),"Unexpected optional when trigger absent")
+        if trigger["triggered"] is False:
+            del need["T6-d"],need["T6-e"]
+    missing={k:sorted(v-outcomes.keys()) for k,v in need.items() if v-outcomes.keys()}
+    ans={"T6-a":low<0 if low is not None else None,
+         "T6-b":100*change>=3 if change is not None else None,
+         "T6-c":100*low<=-3 if low is not None else None,
+         "T6-d":sign(thinking)==sign(reference) if None not in (thinking,reference) else None,
+         "T6-e":100*gap>=5 if gap is not None else None}
+    check(all(ans[k] is None for k in missing),"Decision used incomplete evidence")
+    values=dict(default_short_pp=pp(default),lower_short_pp=pp(low),change_pp=pp(change),
+                default_thinking17_pp=pp(reference),lower_short17_pp=pp(short17),
+                lower_short29_pp=pp(gain("t6","concise",29)),
+                lower_thinking17_pp=pp(thinking),lower_difference17_pp=pp(gap))
+    status=("not triggered" if trigger["triggered"] is False else
+            "evaluated" if thinking is not None else "not executed")
+    return dict(condition=trigger,measurements=values,decisions=ans,not_executed=missing,optional_status=status)
 
 
 def files():

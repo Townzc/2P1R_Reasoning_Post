@@ -7,6 +7,7 @@ import math
 import re
 
 from operations.p012 import a11_addendum12_plan as plan
+from operations.p012 import a11_addendum12_ledger as account
 from operations.p012 import a11_addendum11_pilot_data as d
 from operations.p012 import a11_addendum11_t3_resume as patch
 from operations.p012 import a11_addendum12_io as backend
@@ -51,23 +52,33 @@ def lower_compute(j,request,bundle):
                 sampling_uncached_upper_usd=str(sampling),uncached_upper_usd=str(paid+sampling)),trace,rows
 
 
-def low_training(req,trace,items):
+def same_rate(actual,expected):
+    # libm cosine can differ in the last bit across systems. Evidence hashes
+    # always bind the exact bytes of the producer's trace.
+    return math.isclose(actual,expected,rel_tol=1e-12,abs_tol=0.0)
+
+
+def checked_training(req,trace,items):
     spec=req["spec"]
+    if spec is None:
+        check(not trace and req["id"]=="t3_untuned","Unexpected untuned training")
+        return D(0)
     training=req["training"]
-    check(training["optimizer"]["lr"]==plan.RATE and len(trace)==spec["expected_steps"],
-          "Wrong T6 learning rate or update count")
+    rate=plan.RATE if req["id"].startswith("t6_") else d.LR
+    check(training["optimizer"]["lr"]==rate and len(trace)==spec["expected_steps"],
+          "Wrong learning rate or update count")
     order=runner.fit.order(spec)
     check(fingerprint(order)==training["order_sha256"],"Wrong shuffle")
     for i,row in enumerate(trace):
         idx=order[8*i:8*i+8]
         batch=[items[j] for j in idx]
         check(row["step"]==i+1 and row["row_indices"]==idx and
-              row["lr"]==d.old.cosine_lr(plan.RATE,i,len(trace)) and math.isfinite(row["loss"]) and
+              same_rate(row["lr"],d.old.cosine_lr(rate,i,len(trace))) and math.isfinite(row["loss"]) and
               row["tokens"]==row["training_input_tokens"]+8==sum(x["tokens"] for x in batch)
               and row["target_tokens"]==sum(x["supervised_tokens"] for x in batch)
-              and re.fullmatch("[0-9a-f]{64}",row["target_logprobs_sha256"]),"Changed T6 training record")
+              and re.fullmatch("[0-9a-f]{64}",row["target_logprobs_sha256"]),"Changed training record")
     charge=cost("student",train=sum(r["tokens"] for r in trace))
-    check(charge==D(training["train_upper_usd"]),"Wrong T6 training charge")
+    check(charge==D(training["train_upper_usd"]),"Wrong training charge")
     return charge
 
 
@@ -93,18 +104,15 @@ def cell(name,jobset,release,*,published=True,folder=None):
           result["request_sha256"]==fingerprint(req) and result["review"]=="pending","Wrong request receipt")
     trace=public.rows(folder/"TRAINING.jsonl") if req["spec"] else []
     obs=public.rows(folder/"OBSERVATIONS.jsonl")
-    if name.startswith("t6_"):
-        stats,sampling=runner.verify_eval(req,obs,cards)
-        train=low_training(req,trace,roster[req["spec"]["data_key"]])
-        check(result["summary"]==stats and result["steps"]==len(trace) and
-              result["trace_sha256"]==fingerprint(trace) and result["observations_sha256"]==fingerprint(obs)
-              and re.fullmatch("[0-9a-f]{64}",result["adapter_sha256"]) and
-              train==D(result["train_uncached_upper_usd"]) and sampling==D(result["sampling_uncached_upper_usd"])
-              and train+sampling==D(result["uncached_upper_usd"]),"Wrong T6 results")
-        public.budget(result["admission"],D(req["forecast_usd"]),train+sampling)
-    else:
-        stats=public.cell(name,requests,roster,cards,folder)
-    check(result["admission"]["id"]=="a11_11_"+name,"Wrong admission label")
+    stats,sampling=runner.verify_eval(req,obs,cards)
+    train=checked_training(req,trace,roster[req["spec"]["data_key"]] if req["spec"] else [])
+    adapter=result["adapter_sha256"]
+    check(result["summary"]==stats and result["steps"]==len(trace) and
+          result["trace_sha256"]==fingerprint(trace) and result["observations_sha256"]==fingerprint(obs)
+          and (re.fullmatch("[0-9a-f]{64}",adapter) if req["spec"] else adapter is None)
+          and train==D(result["train_uncached_upper_usd"]) and sampling==D(result["sampling_uncached_upper_usd"])
+          and train+sampling==D(result["uncached_upper_usd"]),"Wrong result receipt")
+    account.verify(req,result["admission"],train+sampling)
     if version not in patch.ACCEPTED_OLD:
         info=public.read(folder/"RECOVERY.json")
         if version==plan.trial_check.PATCH:
@@ -169,8 +177,9 @@ def verify_history(req,trace,obs,info,result):
                       for r in tail),"Malformed discarded step")
             attempts=tail+([event["uncertain_step"]] if event["uncertain_step"] else [])
             for i,row in enumerate(attempts,start):
-                check(i<len(trace) and all(row[key]==trace[i][key] for key in
-                      ("step","row_indices","lr","target_tokens","tokens","training_input_tokens")),
+                check(i<len(trace) and same_rate(row["lr"],trace[i]["lr"]) and
+                      all(row[key]==trace[i][key] for key in
+                      ("step","row_indices","target_tokens","tokens","training_input_tokens")),
                       "Incorrect wasted batch")
             check(sum(x["tokens"] for x in attempts)==event["extra_train_tokens"],"Lost token count changed")
             extra=cost("student",train=event["extra_train_tokens"])
@@ -212,15 +221,15 @@ def run(bundle,req,release,*,live=False,recover=False,plan_commit=None,admit=Non
     name=req["id"]
     check(name in plan.ORDER and (not live or admit is not None),"Missing admission guard")
     origin=plan_commit or release
-    check(plan.previous_allowed(name,origin,release) and (recover or origin==release),"Unlisted original plan")
+    check(plan.previous_allowed(name,origin,release) and
+          (origin==release or backend.lineage(name)[1]),"Unlisted or absent original plan")
     jobs=plan.inventory(runner.plans(bundle))
     check(req==jobs[name],"Job differs from immutable plan")
-    key="a11_11_"+name
     frozen=dict(request=req,execution_commit=origin)
     engine=lower_compute if name.startswith("t6_") else runner.compute
     with backend.journal(name,frozen,bundle,live=live,recover=recover,admit=admit) as j:
         result,trace,rows,info=compute(j,req,bundle,origin,release,engine=engine)
-    result["admission"]=patch.io.charge(key,D(req["forecast_usd"]),D(result["uncached_upper_usd"]),live)
+    result["admission"]=account.charge(req,D(result["uncached_upper_usd"]),live)
     result["order_sha256"]=fingerprint(plan.schedule(jobs))
     files={"REQUEST.json":encode(req),"OBSERVATIONS.jsonl":patch.original.data.lines(rows),
            "RESULT.json":encode(result),"RECOVERY.json":encode(info)}

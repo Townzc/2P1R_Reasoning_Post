@@ -84,8 +84,10 @@ def train(journal, request, examples, *, trial=False):
     if trial:
         check(spec["id"]=="t3_concise_l_s17" and spec["expected_steps"]==128 and not trace,
               "Recovery check must start from the registered short L initialization")
-    journal.start({"fit":training})
+    # A continuation may reopen an empty fork. An unavailable service is
+    # not an unknown training outcome and must not manufacture one.
     service=journal.service()
+    journal.start({"fit":training})
     if states:
         client=restore(service,states[-1][1])
     else:

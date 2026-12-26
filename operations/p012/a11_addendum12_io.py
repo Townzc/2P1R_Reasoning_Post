@@ -229,24 +229,31 @@ def journal(name,plan,bundle,*,live=False,recover=False,admit=None):
             stack.enter_context(writer(name))
         choices,paths=lineage(name)
         service=None
-        if live and recover:
-            check(1<=len(paths)<=MAX_ATTEMPTS,"Recovery limit reached or original missing")
-            # This call checks live server capabilities and opens a fresh authenticated session.
-            # It deliberately precedes any new debit and the creation of a journal copy.
-            service=io.pilot.connect(stack)
-            check(service is not None,"No live service session")
+        if live:
+            check(paths or not recover,"Original journal missing")
+            pending=False
+            if paths:
+                with closing(readonly(paths[-1])) as latest:
+                    if fit.exists(latest,"jobs"):
+                        pending=bool(latest.execute("SELECT 1 FROM jobs WHERE response IS NULL").fetchone())
+            if pending:
+                check(recover,"Unknown outcome. Explicit recovery required")
+                check(len(paths)<=MAX_ATTEMPTS,"Recovery limit reached")
+                # No new reservation, copy or counter until the handshake succeeds.
+                service=io.pilot.connect(stack)
+                check(service is not None,"No live service session")
             if admit is not None:
                 admit()
-            history(paths,plan,bundle,name)
-            fork(paths[-1],choices[len(paths)],plan,bundle,name,len(paths))
-            paths.append(choices[len(paths)])
-        elif live:
-            check(len(paths)<=1,"A recovered journal must be replayed or explicitly recovered")
-            if admit is not None:
-                admit()
-            paths=[choices[0]]
+            if pending:
+                history(paths,plan,bundle,name)
+                fork(paths[-1],choices[len(paths)],plan,bundle,name,len(paths))
+                paths.append(choices[len(paths)])
+            elif not paths:
+                paths=[choices[0]]
+            # An empty copy, a completed fit and complete waves can all continue
+            # in place. --recover is harmless in those cases, even at the limit.
         else:
-            check(paths and (len(paths)>1)==recover,"Offline journal selection mismatch")
+            check(paths,"No journal to replay")
         db=stack.enter_context(closing(sqlite3.connect(paths[-1]) if live else readonly(paths[-1])))
         j=Journal(db,stack,plan,live)
         if service is not None:
@@ -255,5 +262,5 @@ def journal(name,plan,bundle,*,live=False,recover=False,admit=None):
         j.interruption=j.interruptions[-1] if j.interruptions else None
         yield j
         check(j.keys=={k for k, in db.execute("SELECT id FROM jobs")},"Extra T3 or T6 job")
-        if live and recover:
+        if live and len(paths)>1:
             check(history(paths,plan,bundle,name)==j.interruptions,"Recovered history changed during execution")

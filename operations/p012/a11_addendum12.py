@@ -42,20 +42,21 @@ def review_item(record,reference,topic):
     """Verify a recorded human decision on the independent audit branch."""
     rev,path=record["revision"],record["path"]
     check(re.fullmatch("[0-9a-f]{40}",rev) and
-          re.fullmatch(r"audit/claude/[0-9a-z]+/[a-zA-Z0-9_.-]+\.(?:json|md)",path),
+          re.fullmatch(r"audit/claude/[0-9a-z]+/[a-zA-Z0-9_.-]+\.json",path),
           "Invalid audit reference")
     GIT("merge-base","--is-ancestor",rev,REVIEW)
     GIT("merge-base","--is-ancestor",criterion.APPROVAL,rev)
     raw=GIT("show",rev+":"+path)
-    text=raw.decode()
-    check(reference[:9] in text and record["sha256"]==sha256(raw).hexdigest(),"Wrong review target")
-    if path.endswith(".json"):
-        obj=json.loads(raw)
-        check(obj.get("verdict")=="accepted","Missing positive audit")
-        if topic=="patch":
-            check(obj.get("target_commit")==reference,"Review refers to a different packet")
-    else:
-        check("接受" in text or "核对通过" in text or "accepted" in text.lower(),"Pending review")
+    check(record["sha256"]==sha256(raw).hexdigest(),"Wrong review digest")
+    obj=json.loads(raw)
+    check(isinstance(obj,dict) and obj.get("verdict")=="accepted","Missing positive JSON verdict")
+    check(topic in ("patch","thinking L"),"Unknown audit topic")
+    targets=[obj.get("target_commit")]
+    if topic=="thinking L":
+        targets.extend([obj.get("thinking_l_commit"),obj.get("t3_thinking_l_s17")])
+        if isinstance(obj.get("targets"),dict):
+            targets.append(obj["targets"].get("t3_thinking_l_s17"))
+    check(reference in targets,"Review refers to a different packet or cell")
     check(record["target"]==reference and record["status"]=="accepted","No approval for this release")
 
 
@@ -88,9 +89,13 @@ def prior(name,jobset,release):
         result.update(authorize(release,sources["t3_thinking_l_s17"]))
     if plan.ORDER.index(name)>=plan.ORDER.index(plan.T6_IF[0]):
         ref="t3_thinking_r_s17"
-        scores[ref],rev=rt.cell(ref,jobset,release)
-        result["thinking_r_s17"]=rev
-        result["conditional"]=plan.condition(scores)
+        excluded=analysis.exclusions(jobset[0])
+        if ref in excluded:
+            result["trigger_exclusion"]=excluded[ref]
+        else:
+            scores[ref],rev=rt.cell(ref,jobset,release)
+            result["thinking_r_s17"]=rev
+        result["conditional"]=plan.available_condition(scores)
         check(name not in plan.T6_IF or result["conditional"]["triggered"],"T6 conditional pair not triggered")
     return result
 
@@ -105,7 +110,15 @@ def predecessors(name,decision):
 
 
 def authorized_order(name,decision,accounts,requests,declined):
+    check(all("a11_11_"+k not in accounts for k in declined),"Excluded cell has an admission")
+    first,second=plan.T6_IF
+    if first in declined:
+        plan.validate_decline(first,declined[first],requests)
+        check("a11_11_"+second not in accounts and second not in declined,"Orphan conditional L")
+        check(name!=second,"T6 thinking R excluded by budget. Skip its L")
     for earlier in predecessors(name,decision):
+        if earlier==second and first in declined:
+            continue
         key="a11_11_"+earlier
         if key in accounts:
             held,paid=accounts[key]
@@ -114,10 +127,7 @@ def authorized_order(name,decision,accounts,requests,declined):
                 check(paid is not None,"Dependent result not settled")
         else:
             check(earlier in declined and earlier not in plan.old.FIRST,"Earlier cell awaiting admission")
-            item=declined[earlier]
-            check(item["id"]==earlier and item["request_sha256"]==fingerprint(requests[earlier])
-                  and D(item["settled_usd"])+D(requests[earlier]["reservation_usd"])>LIMIT,
-                  "Invalid budget exclusion")
+            plan.validate_decline(earlier,declined[earlier],requests)
 
 
 def admit(name,jobset,gate,recover):
@@ -130,7 +140,7 @@ def admit(name,jobset,gate,recover):
         io.rate_check()
         snapshot=io.ledger.snapshot()
         accounts={key:(held,paid) for key,held,paid in snapshot["jobs"]}
-        declined={p.stem:rt.public.read(p) for p in (PRIVATE/"declined").glob("*.json")}
+        declined=analysis.exclusions(requests)
         authorized_order(name,gate["conditional"],accounts,requests,declined)
         key="a11_11_"+name
         if key in accounts:
@@ -145,10 +155,12 @@ def admit(name,jobset,gate,recover):
         if paid+reserve>LIMIT:
             item=dict(id=name,settled_usd=str(paid),reserve_usd=str(reserve),limit_usd="280",
                       request_sha256=fingerprint(req),reason="insufficient remaining budget")
-            original.publishable(PRIVATE/"declined",{name+".json":encode(item)})
+            item.update(outstanding_usd=snapshot["reserved_usd"],as_of=snapshot["time"])
+            plan.validate_decline(name,item,requests)
+            original.publishable(plan.EXCLUSIONS,{name+".json":encode(item)})
             raise rt.d.Stop("Budget exclusion recorded. No service request")
         check(reserve<=D(snapshot["available_usd"]),"Wait for outstanding reservations to settle")
-        io.admit(key,D(req["forecast_usd"]))
+        rt.account.reserve(req)
 
 
 def execute(action,release,name=None,*,recover=False,origin=None):
