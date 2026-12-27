@@ -1,0 +1,1065 @@
+[
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "R",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "929ded680eef7305c0c0cce4f06b0843ae2b2420103ff2357c0b64b271ac8c2a",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 512,
+      "effective_batch": 8,
+      "epochs": 16,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 512,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "gsm8k",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "holdout500": {
+        "concurrency": 32,
+        "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "gsm8k",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 175029,
+      "sample": 312248,
+      "train": 2011696
+    },
+    "forecast_usd": "1.656246852",
+    "kind": "main",
+    "learning_rate": 1.635e-05,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "fixed",
+    "reference_archive_sha256": "21b2a9ee5616ed64290cbb085100c22cd72b5d2db169fc67efa6bd1d22b09fc3",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "2.4843702780",
+    "reviewed_parent_commit": "a56115d6ceee49d0bb5495f9be3579e0cace8daa",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_gsm8k_r_low_s17",
+    "seed": 17,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_gsm8k_r_lr4905em8_s17",
+    "stage": 1,
+    "task": "gsm8k",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "R",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "591cdb97282af217573aa21a912b41bf4e380ca6378db6d87129e0a4f0c01cf3",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 512,
+      "effective_batch": 8,
+      "epochs": 16,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 512,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "holdout500": {
+        "concurrency": 32,
+        "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 577504,
+      "sample": 2266339,
+      "train": 3404128
+    },
+    "forecast_usd": "3.699762236",
+    "kind": "main",
+    "learning_rate": 1.635e-05,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "fixed",
+    "reference_archive_sha256": "f9cdd5c35d9d6cf1758fc8ed1734d5e978a002b123c0f78c9cf31b42daa7480a",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "5.5496433540",
+    "reviewed_parent_commit": "8bbf06a7ef19f56ace1b23dde4607b02bc10b389",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_math_r_low_s17",
+    "seed": 17,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_math_r_lr4905em8_s17",
+    "stage": 1,
+    "task": "math",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "P",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "3be09142476d2a07aef9a5f98e4bfa0236056e81540728a0f09aaad8063ee377",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 4096,
+      "effective_batch": 8,
+      "epochs": 2,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 4096,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "gsm8k",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "holdout500": {
+        "concurrency": 32,
+        "input_sha256": "fbb55d2581ead5ac07eb852f0aa591f34e93fd4e22c614a389a5e5a8e8fd3fb3",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "gsm8k",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 175029,
+      "sample": 320063,
+      "train": 2064320
+    },
+    "forecast_usd": "1.69893824",
+    "kind": "main",
+    "learning_rate": 1.635e-05,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "fixed",
+    "reference_archive_sha256": "b13a0f04a201c2ff68c0d6c5db46617cf4c1d344ae80b7a67f363e202cca0a33",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "2.548407360",
+    "reviewed_parent_commit": "a56115d6ceee49d0bb5495f9be3579e0cace8daa",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_gsm8k_p_low_s17",
+    "seed": 17,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_gsm8k_p_lr4905em8_s17",
+    "stage": 1,
+    "task": "gsm8k",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "P",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "06767f89c8393e7c167e42b04987273f21711e5fe5f14977516f55d12077ffac",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 4096,
+      "effective_batch": 8,
+      "epochs": 2,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 4096,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "holdout500": {
+        "concurrency": 32,
+        "input_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 577504,
+      "sample": 3033839,
+      "train": 3520306
+    },
+    "forecast_usd": "4.169135422",
+    "kind": "main",
+    "learning_rate": 1.635e-05,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "fixed",
+    "reference_archive_sha256": "1a19aace0e04e0b3091e349d865ba107f79fc0799aee4043fb8a345b39adcdd5",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "6.2537031330",
+    "reviewed_parent_commit": "8bbf06a7ef19f56ace1b23dde4607b02bc10b389",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_math_p_low_s17",
+    "seed": 17,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_math_p_lr4905em8_s17",
+    "stage": 1,
+    "task": "math",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "R",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "2d597318d53c922400089a9e14df58c13c906854ad629468b51cce17118252c6",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 512,
+      "effective_batch": 8,
+      "epochs": 16,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 512,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 17,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 525003,
+      "sample": 5000000,
+      "train": 6871216
+    },
+    "forecast_usd": "7.616586492",
+    "kind": "long",
+    "learning_rate": 1.635e-05,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "fixed",
+    "reference_archive_sha256": "f9cdd5c35d9d6cf1758fc8ed1734d5e978a002b123c0f78c9cf31b42daa7480a",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "11.4248797380",
+    "reviewed_parent_commit": "36f8c56cfc46acee0d1c3e04748445e2227b0bea",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_math_r_long_low_s17",
+    "seed": 17,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_9_t1_long_r_s17",
+    "stage": 2,
+    "task": "math",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05,
+      4.905e-05,
+      0.0001635,
+      0.0004905250962784578
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "R",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "591cdb97282af217573aa21a912b41bf4e380ca6378db6d87129e0a4f0c01cf3",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 512,
+      "effective_batch": 8,
+      "epochs": 16,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 512,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 29,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 525003,
+      "sample": 2060308,
+      "train": 3404128
+    },
+    "forecast_usd": "3.591496636",
+    "kind": "main",
+    "learning_rate": null,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "maximize seed 17 holdout500 correct, then minimize rate",
+    "reference_archive_sha256": "f9cdd5c35d9d6cf1758fc8ed1734d5e978a002b123c0f78c9cf31b42daa7480a",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "5.3872449540",
+    "reviewed_parent_commit": "8bbf06a7ef19f56ace1b23dde4607b02bc10b389",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_math_r_selected_s29",
+    "seed": 29,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_math_r_lr4905em8_s17",
+    "stage": 3,
+    "task": "math",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05,
+      4.905e-05,
+      0.0001635,
+      0.0004905250962784578
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "P",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "06767f89c8393e7c167e42b04987273f21711e5fe5f14977516f55d12077ffac",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 4096,
+      "effective_batch": 8,
+      "epochs": 2,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 4096,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 29,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 525003,
+      "sample": 2758035,
+      "train": 3520306
+    },
+    "forecast_usd": "4.025983322",
+    "kind": "main",
+    "learning_rate": null,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "maximize seed 17 holdout500 correct, then minimize rate",
+    "reference_archive_sha256": "1a19aace0e04e0b3091e349d865ba107f79fc0799aee4043fb8a345b39adcdd5",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "6.0389749830",
+    "reviewed_parent_commit": "8bbf06a7ef19f56ace1b23dde4607b02bc10b389",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_math_p_selected_s29",
+    "seed": 29,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_math_p_lr4905em8_s17",
+    "stage": 3,
+    "task": "math",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      4.905e-05,
+      0.0001635,
+      0.0004905250962784578
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "L",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "591cdb97282af217573aa21a912b41bf4e380ca6378db6d87129e0a4f0c01cf3",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 512,
+      "effective_batch": 8,
+      "epochs": 2,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 128,
+      "parents": 512,
+      "paths_per_parent": 1,
+      "presentations": 1024
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "19019b07cca9bedc519149cef9fad8765cc40cb0fc1129b28485dab0d750848d",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 29,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "math",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 525003,
+      "sample": 2656462,
+      "train": 425516
+    },
+    "forecast_usd": "1.694336592",
+    "kind": "main",
+    "learning_rate": null,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "maximize seed 17 holdout500 correct, then minimize rate",
+    "reference_archive_sha256": "09038dbb08f6cb8c15a7cd9d918b413d86aee3efa0d1169253263c982e0c43ca",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "2.5415048880",
+    "reviewed_parent_commit": "8bbf06a7ef19f56ace1b23dde4607b02bc10b389",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_math_l_selected_s29",
+    "seed": 29,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_math_l_lr4905em8_s17",
+    "stage": 3,
+    "task": "math",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05,
+      4.905e-05,
+      0.0001635,
+      0.0004905250962784578
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "R",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "929ded680eef7305c0c0cce4f06b0843ae2b2420103ff2357c0b64b271ac8c2a",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 512,
+      "effective_batch": 8,
+      "epochs": 16,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 512,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 29,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "gsm8k",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 126917,
+      "sample": 226418,
+      "train": 2011696
+    },
+    "forecast_usd": "1.608520652",
+    "kind": "main",
+    "learning_rate": null,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "maximize seed 17 holdout500 correct, then minimize rate",
+    "reference_archive_sha256": "21b2a9ee5616ed64290cbb085100c22cd72b5d2db169fc67efa6bd1d22b09fc3",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "2.4127809780",
+    "reviewed_parent_commit": "a56115d6ceee49d0bb5495f9be3579e0cace8daa",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_gsm8k_r_selected_s29",
+    "seed": 29,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_gsm8k_r_lr4905em8_s17",
+    "stage": 3,
+    "task": "gsm8k",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      1.635e-05,
+      4.905e-05,
+      0.0001635,
+      0.0004905250962784578
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "P",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "3be09142476d2a07aef9a5f98e4bfa0236056e81540728a0f09aaad8063ee377",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 4096,
+      "effective_batch": 8,
+      "epochs": 2,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 1024,
+      "parents": 4096,
+      "paths_per_parent": 1,
+      "presentations": 8192
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 29,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "gsm8k",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 126917,
+      "sample": 232085,
+      "train": 2064320
+    },
+    "forecast_usd": "1.65013804",
+    "kind": "main",
+    "learning_rate": null,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "maximize seed 17 holdout500 correct, then minimize rate",
+    "reference_archive_sha256": "b13a0f04a201c2ff68c0d6c5db46617cf4c1d344ae80b7a67f363e202cca0a33",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "2.475207060",
+    "reviewed_parent_commit": "a56115d6ceee49d0bb5495f9be3579e0cace8daa",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_gsm8k_p_selected_s29",
+    "seed": 29,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_gsm8k_p_lr4905em8_s17",
+    "stage": 3,
+    "task": "gsm8k",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  },
+  {
+    "adapter_ttl_days": 60,
+    "allowed_rates": [
+      4.905e-05,
+      0.0001635,
+      0.0004905250962784578
+    ],
+    "assistant_eos_in_loss": true,
+    "block": "T8",
+    "cell": "L",
+    "code_sha256": "3360ca269fe2962638d041ef678720ce6a8276dfd794f08ea9776e50197d96a4",
+    "cookbook_commit": "8486b8df2fc32e9713cf96dd5f75d43c7ef70a17",
+    "dataset_sha256": "929ded680eef7305c0c0cce4f06b0843ae2b2420103ff2357c0b64b271ac8c2a",
+    "dose": {
+      "constraint": "sample_presentations",
+      "distinct_rows": 512,
+      "effective_batch": 8,
+      "epochs": 2,
+      "equal_tokens_or_flops_claimed": false,
+      "expected_updates": 128,
+      "parents": 512,
+      "paths_per_parent": 1,
+      "presentations": 1024
+    },
+    "evaluations": {
+      "greedy": {
+        "concurrency": 32,
+        "input_sha256": "5a9a4e2cae969a72cf7a71f6ce66059039c0f9e694ef689ab7d5fc86080f3176",
+        "max_model_len": 8192,
+        "max_tokens": 4096,
+        "n": 1,
+        "protocol": "omi2",
+        "seed": 29,
+        "seed_rule": "seed + zero-based question index",
+        "stop_ids": [
+          248046
+        ],
+        "task": "gsm8k",
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      }
+    },
+    "forecast_tokens": {
+      "prefill": 126917,
+      "sample": 243641,
+      "train": 251462
+    },
+    "forecast_usd": "0.319839694",
+    "kind": "main",
+    "learning_rate": null,
+    "max_length": 4096,
+    "mode": "train_and_evaluate",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "normalization": "batch_supervised_tokens",
+    "optimizer": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "name": "Adam",
+      "schedule": "cosine",
+      "warmup_steps": 0,
+      "weight_decay": 0
+    },
+    "protocol": "85f3785480fa0ca4d29472b0d69373839fb7bde2",
+    "rank": 32,
+    "rate_rule": "maximize seed 17 holdout500 correct, then minimize rate",
+    "reference_archive_sha256": "998ad956100765b4ef145b7fa51085d6443b30377f3bd1446fadf40ead651fdb",
+    "renderer": "qwen3_5_disable_thinking",
+    "reserve_usd": "0.4797595410",
+    "reviewed_parent_commit": "a56115d6ceee49d0bb5495f9be3579e0cace8daa",
+    "reviewed_science_commit": "322530b920dafd1dacf8fce74f4a214431a2033d",
+    "run_id": "a11_15_t8_4b_gsm8k_l_selected_s29",
+    "seed": 29,
+    "shuffle": "torch.randperm(seed+epoch)",
+    "source_run": "a11_11_t4_4b_gsm8k_l_lr4905em8_s17",
+    "stage": 3,
+    "task": "gsm8k",
+    "thinking": false,
+    "train_attn": true,
+    "train_mlp": true,
+    "train_unembed": true,
+    "versions": {
+      "tinker": "0.39.0",
+      "tinker-cookbook": "0.6.1",
+      "torch": "2.15.0",
+      "transformers": "5.23.0"
+    }
+  }
+]

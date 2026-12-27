@@ -1,0 +1,94 @@
+{
+  "additional_interrupted_evaluation": {
+    "after": "GSM8K R state restore",
+    "discarded_responses_scored": 0,
+    "facts": {
+      "abandoned_rows": 0,
+      "action": "resample",
+      "evaluation_rows": 1819,
+      "identical_offline_replays": 2,
+      "run_id": "a11_15_t8_4b_gsm8k_r_low_s17",
+      "train_rows": 1024
+    },
+    "other_two_original_reservations_retained": true,
+    "phase": "holdout500",
+    "reused": "greedy"
+  },
+  "original": [
+    "test_decision_boundaries",
+    "test_exact_panel",
+    "test_full_published_replay",
+    "test_last_pass",
+    "test_ledger_boundary",
+    "test_no_changed_request",
+    "test_original_loader_and_restore",
+    "test_real_validation",
+    "test_release_gate",
+    "test_sampling_guard",
+    "test_tie_and_malformed_counts",
+    "test_validation_reads"
+  ],
+  "passed": 37,
+  "patch": [
+    "test_286_stage_two_boundary",
+    "test_288_boundary",
+    "test_original_science_stays_pinned",
+    "test_projection_with_abandoned_training",
+    "test_early_panel_restarts_and_later_panel_remains_due",
+    "test_evaluation_retry_does_not_rebill_fit",
+    "test_failed_reservation_rolls_back",
+    "test_hold_before_new_fit_and_second_discard",
+    "test_invalid_keys_and_nonzero_restore",
+    "test_sample_partial_charge_and_no_scoring",
+    "test_training_then_evaluation",
+    "test_two_evaluation_failures_no_completed_panel_repeated",
+    "test_two_training_failures_stop_at_third",
+    "test_locked_original_prevents_recovery",
+    "test_no_fresh_stage_one_or_duplicate_gsm_p",
+    "test_offline_replay_after_retraining_and_panel_retry",
+    "test_original_client_can_disconnect_during_evaluation_after_returning",
+    "test_complete_save_requires_both_replies",
+    "test_exact_twenty_minutes",
+    "test_existing_sampler_never_creates_client",
+    "test_one_unknown_transaction_and_void_prefix",
+    "test_read_only_no_progress_detection",
+    "test_reject_changed_width_id_or_sequence",
+    "test_reject_early_save",
+    "test_save_return_lost_uses_optimizer_once"
+  ],
+  "real_inputs_simulated_outputs": {
+    "ledger_modified": false,
+    "model_requests": 0,
+    "source": "Disposable local ledger copy and simulated model replies. Real frozen data, tokenization, training loop, incident exports, scoring and file replay.",
+    "tests": [
+      {
+        "abandoned_rows": 0,
+        "action": "restore",
+        "evaluation_rows": 1819,
+        "identical_offline_replays": 2,
+        "original_trace_usd": "0",
+        "run_id": "a11_15_t8_4b_gsm8k_r_low_s17",
+        "train_rows": 1024
+      },
+      {
+        "abandoned_rows": 1018,
+        "action": "retrain",
+        "evaluation_rows": 5500,
+        "identical_offline_replays": 2,
+        "original_trace_usd": "2.496474002",
+        "run_id": "a11_15_t8_4b_math_r_low_s17",
+        "train_rows": 1024
+      },
+      {
+        "abandoned_rows": 1017,
+        "action": "retrain",
+        "evaluation_rows": 5500,
+        "identical_offline_replays": 2,
+        "original_trace_usd": "2.58167415",
+        "run_id": "a11_15_t8_4b_math_p_low_s17",
+        "train_rows": 1024
+      }
+    ]
+  },
+  "temporary_ledgers_only": true
+}
