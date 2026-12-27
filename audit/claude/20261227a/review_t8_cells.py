@@ -2,7 +2,7 @@
 
     python -B review_t8_cells.py CHECKOUT OUTPUT.json          (needs torch for the registered shuffles, numpy for intervals)
 
-Per run: file hashes, registered request and reviewed release, row order and learning rate of all 1,024 updates, right answers, stops,
+Per run: file hashes, registered request and reviewed release, row order and learning rate of all updates, right answers, stops,
 token counts and cost from the rows.  If the run was interrupted: the abandoned fit is a prefix of the registered one, its cost is
 billed once, and no answer from it is scored.  Then validation counts of all four rates, and accuracy at the low rate against T4.
 """
@@ -44,7 +44,7 @@ for f in sorted(T8.glob("a11_15_*/RESULT.json")):
     want(run, all(sha(f/k) == v for k, v in z["files_sha256"].items()), "file hashes")
     want(run, {k: v for k, v in q.items() if k != "learning_rate"} == {k: v for k, v in spec.items() if k != "learning_rate"} and q["learning_rate"] in spec["allowed_rates"], "registered request")
     want(run, g["release"] == RELEASE and g["cap_usd"] == 280 and g["run_id"] == run, "reviewed release")
-    t = rows(f/"TRAIN.jsonl"); seq = order(d["distinct_rows"], d["epochs"], q["seed"]); want(run, len(t) == d["expected_updates"] == 1024 and len(seq) == 8192, "number of updates")
+    t = rows(f/"TRAIN.jsonl"); seq = order(d["distinct_rows"], d["epochs"], q["seed"]); want(run, len(t) == d["expected_updates"] == (128 if q["cell"] == "L" else 1024) and len(seq) == 8*len(t), "number of updates")
     want(run, trace(run, t, spec, seq) == q["learning_rate"], "rate in the log"); used = dict(train=spec["forecast_tokens"]["train"], prefill=0, sample=0); ends = {}
     for k in spec["evaluations"]:
         x = rows(f/(k+".jsonl")); e = z["evaluations"][k]; n = N[q["task"]] if k == "greedy" else 500
@@ -53,7 +53,7 @@ for f in sorted(T8.glob("a11_15_*/RESULT.json")):
         used["prefill"] += sum(r["prompt_tokens"] for r in x); used["sample"] += sum(r["output_tokens"] for r in x); ends[k] = dict(correct=e["correct"], of=n, pct=round(100*e["correct"]/n, 2), stopped=e["normal"], mean_tokens=round(e["mean_output_tokens"], 1))
     b = z["accounting"]; want(run, z["usage"] == used and cost(**used) == D(b["upper_usd"]) and D(b["reserved_usd"]) == D("1.5")*D(b["forecast_usd"]) and D(b["prior_paid_usd"])+D(b["prior_reserved_usd"])+D(b["reserved_usd"]) <= b["cap_usd"], "tokens or cost")
     w = lambda a: math.fsum(r["loss"]*r["target_tokens"] for r in a)/sum(r["target_tokens"] for r in a)
-    out[run] = dict(rate=q["learning_rate"], seed=q["seed"], **ends, last_pass_loss=round(w(t[-(1024//d["epochs"]):]), 4), usd=str(D(b["upper_usd"])))
+    out[run] = dict(rate=q["learning_rate"], seed=q["seed"], **ends, last_pass_loss=round(w(t[-(len(t)//d["epochs"]):]), 4), usd=str(D(b["upper_usd"])))
     if (f/"RECOVERY.json").is_file():
         h = load(f/"RECOVERY.json"); lost = D(0); steps = []
         for k in h["attempts"]:
@@ -62,7 +62,7 @@ for f in sorted(T8.glob("a11_15_*/RESULT.json")):
                 want(run, len(v) == s["returned"] and same == len(v) and cost(train=s["trace_tokens"]) == D(k["ledger"]["discarded_usd"]), "abandoned fit"); steps.append(dict(repeated_after=len(v), largest_loss_gap=round(max(abs(x["loss"]-y["loss"]) for x, y in zip(v, t)), 4)))
             if k["action"] == "resample":
                 s = k["fault"]["summary"]; want(run, cost(**s["tokens"]) == D(k["ledger"]["discarded_usd"]), "abandoned answers"); steps.append(dict(panel_repeated=k["fault"]["phase"], answers_received=s["received"], calls=s["submitted"]))
-            if k["action"] == "restore": want(run, D(k["ledger"]["discarded_usd"]) == 0 and k["fault"]["summary"]["optimizer"] == 1024 and k["fault"]["summary"]["save_after_optimizer"], "restored state"); steps.append(dict(restored="final state"))
+            if k["action"] == "restore": want(run, D(k["ledger"]["discarded_usd"]) == 0 and k["fault"]["summary"]["optimizer"] == len(t) and k["fault"]["summary"]["save_after_optimizer"], "restored state"); steps.append(dict(restored="final state"))
             lost += D(k["ledger"]["discarded_usd"])
         want(run, sha(f/"RECOVERY.json") == z["recovery_sha256"] and lost == D(h["discarded_usd"]) and lost+D(b["upper_usd"]) == D(z["total_with_interruptions_usd"]), "interruption record"); out[run].update(recovered=steps, abandoned_usd=str(lost), patch=h["revision"])
 
