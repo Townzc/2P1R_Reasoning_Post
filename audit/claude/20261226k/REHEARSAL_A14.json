@@ -1,0 +1,62 @@
+{
+ "scenario": "three infrastructure failures",
+ "published": 30,
+ "launches": {
+  "train": 13,
+  "generate": 32,
+  "m1": 30
+ },
+ "retries": [
+  "a11_a14_qwen_instruct_gsm8k_20261204_r_lr3em07_s17_v1",
+  "a11_a14_qwen_instruct_gsm8k_20261205_r_lr3em07_s17_v1",
+  "a11_a14_qwen_instruct_gsm8k_20261204_l_lr5em06_s17_v1"
+ ],
+ "failed": [
+  "a11_a14_qwen_instruct_gsm8k_20261204_r_lr3em07_s17_v1",
+  "a11_a14_qwen_instruct_gsm8k_20261205_r_lr3em07_s17_v1_step256",
+  "a11_a14_qwen_instruct_gsm8k_20261204_l_lr5em06_s17_v1"
+ ],
+ "rows_that_differ": [],
+ "timings": 75,
+ "failed_timings": 3,
+ "L_choice": {
+  "qwen_instruct 20261203": [
+   5e-06,
+   true
+  ],
+  "qwen_instruct 20261204": [
+   5e-06,
+   true
+  ],
+  "qwen_instruct 20261205": [
+   3e-06,
+   false
+  ],
+  "llama_instruct 20261203": [
+   3e-06,
+   false
+  ],
+  "llama_instruct 20261204": [
+   3e-06,
+   false
+  ],
+  "llama_instruct 20261205": [
+   3e-06,
+   false
+  ]
+ },
+ "stage_orders": [
+  "validation > greedy",
+  "validation > greedy > sampled"
+ ],
+ "decisions": {
+  "B-a": false,
+  "B-b": false,
+  "B-c": true,
+  "B-d": false,
+  "B-e": false,
+  "B-f": false
+ },
+ "weights_left": 0,
+ "passed": true
+}
