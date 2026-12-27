@@ -1,0 +1,61 @@
+{
+  "calibration": {
+    "already_observed": "llama_instruct MATH 20261204",
+    "log_G_mae_pp": 0.6170388417450603,
+    "paired_checkpoints": 27,
+    "step_128_mae_pp": 1.1
+  },
+  "failures": 0,
+  "host_read_only": {
+    "evaluation_environment": true,
+    "original_S1_check": true,
+    "training_environment": true
+  },
+  "native_requests_checked": 12,
+  "new_gpu_jobs": 0,
+  "original_control_sha256": "733a65a02f8834ef43142e52c8174b5255e88d6b97694742713b534bede251f8",
+  "original_gsm8k_replay": {
+    "arms": [
+      "R",
+      "L"
+    ],
+    "disagreements": 0,
+    "models": 2,
+    "sampled": 42208,
+    "source_rate": 1e-06,
+    "test": 5276,
+    "validation": 2000
+  },
+  "packet_fixtures": 4,
+  "passed": 15,
+  "scripts": {
+    "registration": "python -m operations.p012.a11_addendum14_dispatch verify RELEASE",
+    "unit": "PYTHONPATH=.:tests python -m unittest test_p012_a11_addendum14"
+  },
+  "simulated_panel": {
+    "bootstrap_draws": 10000,
+    "choices_per_student": 18,
+    "exercised_sample_panels": 9,
+    "full_expanded_grid_passed": true,
+    "old_rows": 135,
+    "simulated_new_rows": 30,
+    "test_ids": 1319
+  },
+  "tests": [
+    "test_boundary",
+    "test_failed_attempt_not_free",
+    "test_limits",
+    "test_no_duplicate_after_lost_ack",
+    "test_b_line_and_scope",
+    "test_held_out_math_calibration",
+    "test_interpolation",
+    "test_joint_packet_and_partial_loss",
+    "test_n_line",
+    "test_grid_intact",
+    "test_holdout_only",
+    "test_l_ties",
+    "test_lazy_sampling_gate",
+    "test_native_binding",
+    "test_panel"
+  ]
+}
