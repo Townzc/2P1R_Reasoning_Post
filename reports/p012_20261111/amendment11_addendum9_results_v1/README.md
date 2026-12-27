@@ -25,7 +25,7 @@ C1-a, C1-b, C1-c, C1-m and C1-o held. C1-d failed because the Llama L − R diff
 
 ## Llama Instruct on MATH
 
-**Independent review pending.** The [three-draw results](analysis/math_llama_instruct/README.md) use 5,000 test questions per draw. Each allocation uses the rate selected on validation for that draw.
+**Independent review passed at `860ec9543`.** The [three-draw results](analysis/math_llama_instruct/README.md) use 5,000 test questions per draw. Each allocation uses the rate selected on validation for that draw.
 
 | Untuned with M2 prompt | L | P | K8 | R | P − R, pp [95% interval] |
 |---:|---:|---:|---:|---:|---:|
@@ -33,7 +33,7 @@ C1-a, C1-b, C1-c, C1-m and C1-o held. C1-d failed because the Llama L − R diff
 
 The five registered 95% intervals comparing final allocations lie strictly inside the registered ±3 percentage point range. L minus R was +0.19 [−0.47, +0.82] points. The P minus R interval also excludes zero, so a small positive difference and equivalence under this margin are compatible.
 
-The untuned score uses one test pass with the validation-selected prompt. The fixed-prompt validation flag in the block table uses 151/500. Prompt comparisons are descriptive.
+The untuned score uses one test pass with the validation-selected prompt. P had the highest mean, 0.63 points above this reference [−0.43, +1.69]. The intervals for all four allocations relative to this prompt-selected reference include zero. The fixed-prompt validation flag in the block table uses 151/500. Prompt comparisons are descriptive.
 
 ## Scope of the fixed-prompt flag
 
