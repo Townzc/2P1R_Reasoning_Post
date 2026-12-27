@@ -1,0 +1,206 @@
+{
+  "accepted_stage1": "227f0f9cd306d8eafa024e358b6e371f90a6ea8d",
+  "command": "python -m unittest discover -s tests -p 'test_p012_a11_addendum15*.py' -v",
+  "integration": {
+    "checks": [
+      {
+        "case": "break",
+        "fault": "load",
+        "job": "a11_15_t8_4b_gsm8k_r_low_s17"
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_gsm8k_r_low_s17",
+        "number": 2,
+        "opening": "261.5404007260",
+        "operation": "restore",
+        "primary_rows": 1319,
+        "steps": 1024
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_math_r_low_s17",
+        "number": 1,
+        "opening": "263.0535236020",
+        "operation": "retrain",
+        "primary_rows": 5000,
+        "steps": 1024
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_math_p_low_s17",
+        "number": 1,
+        "opening": "262.6544957340",
+        "operation": "retrain",
+        "primary_rows": 5000,
+        "steps": 1024
+      },
+      {
+        "case": "first_four",
+        "count": 4
+      },
+      {
+        "case": "break",
+        "fault": "long",
+        "job": "a11_15_t8_4b_math_r_long_low_s17"
+      },
+      {
+        "case": "withdrawn",
+        "job": "a11_15_t8_4b_math_r_long_low_s17",
+        "paid": "0.029518324"
+      },
+      {
+        "cap": 288,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_math_r_selected_s29",
+        "number": 0,
+        "opening": "285.4872449540",
+        "operation": "new",
+        "primary_rows": 5000,
+        "steps": 1024
+      },
+      {
+        "above_280": true,
+        "case": "288_only_in_simulation"
+      },
+      {
+        "case": "budget",
+        "hold": false,
+        "job": "a11_15_t8_4b_math_r_long_low_s17"
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_math_r_selected_s29",
+        "number": 0,
+        "opening": "264.4426020770",
+        "operation": "new",
+        "primary_rows": 5000,
+        "steps": 1024
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_math_p_selected_s29",
+        "number": 0,
+        "opening": "267.6581747420",
+        "operation": "new",
+        "primary_rows": 5000,
+        "steps": 1024
+      },
+      {
+        "case": "break",
+        "fault": "fit",
+        "job": "a11_15_t8_4b_math_l_selected_s29"
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_math_l_selected_s29",
+        "number": 1,
+        "opening": "266.8101704690",
+        "operation": "retrain",
+        "primary_rows": 5000,
+        "steps": 128
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_gsm8k_r_selected_s29",
+        "number": 0,
+        "opening": "267.0500521510",
+        "operation": "new",
+        "primary_rows": 1319,
+        "steps": 1024
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_gsm8k_p_selected_s29",
+        "number": 0,
+        "opening": "268.608449385",
+        "operation": "new",
+        "primary_rows": 1319,
+        "steps": 1024
+      },
+      {
+        "case": "break",
+        "fault": "panel",
+        "job": "a11_15_t8_4b_gsm8k_l_selected_s29"
+      },
+      {
+        "cap": 280,
+        "case": "replay",
+        "double_replay": true,
+        "job": "a11_15_t8_4b_gsm8k_l_selected_s29",
+        "number": 1,
+        "opening": "268.1477569060",
+        "operation": "resample",
+        "primary_rows": 1319,
+        "steps": 128
+      },
+      {
+        "analysis_twice": true,
+        "balance_reconciled": true,
+        "case": "complete_280",
+        "completed": 10,
+        "no_holds": true,
+        "untested": [
+          "T8-g",
+          "T8-h"
+        ]
+      }
+    ],
+    "method": "Local temporary ledgers, existing T4 data and T8 source receipts. Synthetic API replies, injected connection failures, local publication and simulated verdicts for the pending revision. No network model requests. GSM8K P uses its original evidence. Accuracy from simulated replies is discarded.",
+    "model_requests": 0,
+    "opening_above_280": "A simulated starting ledger was adjusted to 280.10 before the first seed 29 job. The cap in this disposable branch was 288.",
+    "production_writes": 0
+  },
+  "live_cap_usd": 280,
+  "new_tests": [
+    "test_p012_a11_addendum15_followup.Early.test_contact_before_first_training_update",
+    "test_p012_a11_addendum15_followup.Early.test_disconnect_loading_state_no_update",
+    "test_p012_a11_addendum15_followup.Early.test_fit_with_model_cannot_hide_unaccounted_call",
+    "test_p012_a11_addendum15_followup.Early.test_loss_before_first_panel_request",
+    "test_p012_a11_addendum15_followup.Early.test_quiet_window_still_mandatory",
+    "test_p012_a11_addendum15_followup.Early.test_reject_report_after_first_reply",
+    "test_p012_a11_addendum15_followup.Early.test_replay_after_release_never_permits_another_launch",
+    "test_p012_a11_addendum15_followup.Early.test_restore_wrong_checkpoint",
+    "test_p012_a11_addendum15_followup.Early.test_submitted_unanswered_call_still_counts",
+    "test_p012_a11_addendum15_followup.Limits.test_long_only_if_paid_unfinished",
+    "test_p012_a11_addendum15_followup.Limits.test_owner_cap_and_stage_order",
+    "test_p012_a11_addendum15_followup.Limits.test_rehearsal_peak_at_286_and_beyond",
+    "test_p012_a11_addendum15_followup.Limits.test_scope_of_previous_verdict",
+    "test_p012_a11_addendum15_followup.ReceiptTests.test_budget_skip_blocks_no_stage_three",
+    "test_p012_a11_addendum15_followup.ReceiptTests.test_interrupted_long_is_charged_and_replayed_then_next_job",
+    "test_p012_a11_addendum15_followup.ReceiptTests.test_public_four_different_provenances",
+    "test_p012_a11_addendum15_followup.ReceiptTests.test_replay_and_public_between_280_and_288"
+  ],
+  "new_tests_passed": 17,
+  "read_only_real_restore": {
+    "job": "a11_15_t8_4b_gsm8k_r_low_s17",
+    "label_sequence": [
+      "LoadWeightsRequest",
+      "SaveWeightsForSamplerRequest"
+    ],
+    "match": true,
+    "matching_name": true,
+    "single_restored_model": true,
+    "trace_hash": "36f005ff6854e2b2750f80f3b07e3f3304a2a1c04594dec0aea9c453710e52e6",
+    "updates": 0
+  },
+  "request_sha256": "3d4a88d4929087df34ab9965abec54657ff976a8b9a714e8564ea79b88e7b4a9",
+  "unit_tests_passed": 54
+}
