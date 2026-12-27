@@ -1,0 +1,355 @@
+{
+ "checkpoints": 98,
+ "harmed": 70,
+ "signals": {
+  "train_loss": {
+   "rank_correlation_with_R_minus_L": 0.41,
+   "best_cut": 0.15,
+   "right_at_best_cut": 0.77
+  },
+  "share_of_pass_2": {
+   "rank_correlation_with_R_minus_L": 0.39,
+   "best_cut": 0.521,
+   "right_at_best_cut": 0.79
+  },
+  "held_out_rise": {
+   "rank_correlation_with_R_minus_L": -0.52,
+   "best_cut": 0.009,
+   "right_at_best_cut": 0.84
+  }
+ },
+ "rule: under half of pass 2": {
+  "right": 0.79
+ },
+ "old rule: under 0.1": {
+  "right": 0.76
+ },
+ "harmed above 0.1, after 16 passes": [
+  {
+   "block": "math/llama_instruct/20261203",
+   "rate": 1e-07,
+   "passes": 16,
+   "train_loss": 0.45364844150425454,
+   "share_of_pass_2": 0.8790301675065444,
+   "held_out_rise": 0.015617165702845548,
+   "minus_L": -4.539999999999999
+  },
+  {
+   "block": "math/llama_instruct/20261204",
+   "rate": 1e-07,
+   "passes": 16,
+   "train_loss": 0.4398022605366263,
+   "share_of_pass_2": 0.8708201414188169,
+   "held_out_rise": 0.013980622211567595,
+   "minus_L": -3.6799999999999997
+  },
+  {
+   "block": "math/llama_instruct/20261205",
+   "rate": 1e-07,
+   "passes": 16,
+   "train_loss": 0.4493300373867138,
+   "share_of_pass_2": 0.8762626816534586,
+   "held_out_rise": 0.015497856834024826,
+   "minus_L": -4.899999999999999
+  },
+  {
+   "block": "math/qwen_instruct/20261203",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.18652092224237,
+   "share_of_pass_2": 0.44937379602523964,
+   "held_out_rise": 0.16540683228815717,
+   "minus_L": -6.359999999999992
+  }
+ ],
+ "after 16 passes": [
+  {
+   "block": "gsm8k/llama_instruct/20261203",
+   "rate": 1e-05,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.56,
+   "minus_L": -16.073
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261203",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.003,
+   "share_of_pass_2": 0.009,
+   "held_out_rise": 0.826,
+   "minus_L": -10.538
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261203",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.002,
+   "held_out_rise": 0.725,
+   "minus_L": -5.307
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261204",
+   "rate": 1e-05,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.564,
+   "minus_L": -13.647
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261204",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.001,
+   "share_of_pass_2": 0.003,
+   "held_out_rise": 0.839,
+   "minus_L": -8.415
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261204",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.002,
+   "held_out_rise": 0.691,
+   "minus_L": -3.26
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261205",
+   "rate": 1e-05,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.573,
+   "minus_L": -14.632
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261205",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.001,
+   "share_of_pass_2": 0.003,
+   "held_out_rise": 0.847,
+   "minus_L": -11.372
+  },
+  {
+   "block": "gsm8k/llama_instruct/20261205",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.002,
+   "held_out_rise": 0.715,
+   "minus_L": -4.549
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261203",
+   "rate": 1e-05,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.62,
+   "minus_L": -7.506
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261203",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.026,
+   "share_of_pass_2": 0.087,
+   "held_out_rise": 0.588,
+   "minus_L": -6.823
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261203",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.88,
+   "minus_L": -2.426
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261204",
+   "rate": 1e-05,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.632,
+   "minus_L": -9.174
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261204",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.02,
+   "share_of_pass_2": 0.073,
+   "held_out_rise": 0.597,
+   "minus_L": -6.52
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261204",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.86,
+   "minus_L": -0.91
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261205",
+   "rate": 1e-05,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.65,
+   "minus_L": -6.748
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261205",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.024,
+   "share_of_pass_2": 0.08,
+   "held_out_rise": 0.57,
+   "minus_L": -5.534
+  },
+  {
+   "block": "gsm8k/qwen_instruct/20261205",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.001,
+   "held_out_rise": 0.881,
+   "minus_L": -0.607
+  },
+  {
+   "block": "math/llama_instruct/20261203",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.031,
+   "share_of_pass_2": 0.081,
+   "held_out_rise": 0.473,
+   "minus_L": -9.22
+  },
+  {
+   "block": "math/llama_instruct/20261203",
+   "rate": 1e-07,
+   "passes": 16,
+   "train_loss": 0.454,
+   "share_of_pass_2": 0.879,
+   "held_out_rise": 0.016,
+   "minus_L": -4.54
+  },
+  {
+   "block": "math/llama_instruct/20261203",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.002,
+   "held_out_rise": 0.745,
+   "minus_L": -6.96
+  },
+  {
+   "block": "math/llama_instruct/20261203",
+   "rate": 3e-07,
+   "passes": 16,
+   "train_loss": 0.356,
+   "share_of_pass_2": 0.762,
+   "held_out_rise": 0.009,
+   "minus_L": -0.22
+  },
+  {
+   "block": "math/llama_instruct/20261204",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.022,
+   "share_of_pass_2": 0.058,
+   "held_out_rise": 0.498,
+   "minus_L": -9.06
+  },
+  {
+   "block": "math/llama_instruct/20261204",
+   "rate": 1e-07,
+   "passes": 16,
+   "train_loss": 0.44,
+   "share_of_pass_2": 0.871,
+   "held_out_rise": 0.014,
+   "minus_L": -3.68
+  },
+  {
+   "block": "math/llama_instruct/20261204",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.002,
+   "held_out_rise": 0.75,
+   "minus_L": -6.86
+  },
+  {
+   "block": "math/llama_instruct/20261204",
+   "rate": 3e-07,
+   "passes": 16,
+   "train_loss": 0.342,
+   "share_of_pass_2": 0.752,
+   "held_out_rise": 0.009,
+   "minus_L": -0.18
+  },
+  {
+   "block": "math/llama_instruct/20261205",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.023,
+   "share_of_pass_2": 0.06,
+   "held_out_rise": 0.488,
+   "minus_L": -9.28
+  },
+  {
+   "block": "math/llama_instruct/20261205",
+   "rate": 1e-07,
+   "passes": 16,
+   "train_loss": 0.449,
+   "share_of_pass_2": 0.876,
+   "held_out_rise": 0.015,
+   "minus_L": -4.9
+  },
+  {
+   "block": "math/llama_instruct/20261205",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.0,
+   "share_of_pass_2": 0.002,
+   "held_out_rise": 0.708,
+   "minus_L": -6.6
+  },
+  {
+   "block": "math/llama_instruct/20261205",
+   "rate": 3e-07,
+   "passes": 16,
+   "train_loss": 0.35,
+   "share_of_pass_2": 0.755,
+   "held_out_rise": 0.009,
+   "minus_L": -0.16
+  },
+  {
+   "block": "math/qwen_instruct/20261203",
+   "rate": 1e-06,
+   "passes": 16,
+   "train_loss": 0.187,
+   "share_of_pass_2": 0.449,
+   "held_out_rise": 0.165,
+   "minus_L": -6.36
+  },
+  {
+   "block": "math/qwen_instruct/20261203",
+   "rate": 3e-06,
+   "passes": 16,
+   "train_loss": 0.002,
+   "share_of_pass_2": 0.006,
+   "held_out_rise": 1.134,
+   "minus_L": -10.64
+  }
+ ]
+}
