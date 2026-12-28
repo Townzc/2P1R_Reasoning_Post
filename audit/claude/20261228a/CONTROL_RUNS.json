@@ -1,0 +1,119 @@
+{
+ "purpose": "Six published GSM8K base runs (512 questions, two passes, each student's chosen rate in each draw) to repeat on a new type of card",
+ "runs": [
+  {
+   "student": "llama_instruct",
+   "draw": 20261203,
+   "rate": 3e-06,
+   "validation_of_500": 317,
+   "test_of_1319": 682,
+   "hours": 0.106,
+   "evidence": "a11_c1_det_llama_instruct_gsm8k_20261203_l_lr3em06_s17_v1.zip"
+  },
+  {
+   "student": "llama_instruct",
+   "draw": 20261204,
+   "rate": 3e-06,
+   "validation_of_500": 309,
+   "test_of_1319": 658,
+   "hours": 0.105,
+   "evidence": "a11_c1_det_llama_instruct_gsm8k_20261204_l_lr3em06_s17_v1.zip"
+  },
+  {
+   "student": "llama_instruct",
+   "draw": 20261205,
+   "rate": 3e-06,
+   "validation_of_500": 321,
+   "test_of_1319": 687,
+   "hours": 0.103,
+   "evidence": "a11_c1_det_llama_instruct_gsm8k_20261205_l_lr3em06_s17_v1.zip"
+  },
+  {
+   "student": "qwen_instruct",
+   "draw": 20261203,
+   "rate": 1e-05,
+   "validation_of_500": 405,
+   "test_of_1319": 921,
+   "hours": 0.137,
+   "evidence": "a11_c1_det_qwen_instruct_gsm8k_20261203_l_lr1em05_s17_v1.zip"
+  },
+  {
+   "student": "qwen_instruct",
+   "draw": 20261204,
+   "rate": 1e-05,
+   "validation_of_500": 404,
+   "test_of_1319": 881,
+   "hours": 0.125,
+   "evidence": "a11_c1_det_qwen_instruct_gsm8k_20261204_l_lr1em05_s17_v1.zip"
+  },
+  {
+   "student": "qwen_instruct",
+   "draw": 20261205,
+   "rate": 3e-06,
+   "validation_of_500": 408,
+   "test_of_1319": 896,
+   "hours": 0.127,
+   "evidence": "a11_c1_det_qwen_instruct_gsm8k_20261205_l_lr3em06_s17_v1.zip"
+  }
+ ],
+ "rule": {
+  "difference": "new card minus A800, percentage points on the 1,319 test questions",
+  "mean_of_six_within": 1.0,
+  "each_within": 3.0
+ },
+ "basis": {
+  "change": "H100 to A800 in December, same data, rate, seed and training software",
+  "differences_pp": [
+   {
+    "student": "Qwen2.5-1.5B-Instruct",
+    "task": "GSM8K",
+    "arm": "L",
+    "difference": 0.08
+   },
+   {
+    "student": "Qwen2.5-1.5B-Instruct",
+    "task": "GSM8K",
+    "arm": "P",
+    "difference": 0.53
+   },
+   {
+    "student": "Qwen2.5-1.5B-Instruct",
+    "task": "MATH",
+    "arm": "L",
+    "difference": 0.28
+   },
+   {
+    "student": "Qwen2.5-1.5B-Instruct",
+    "task": "MATH",
+    "arm": "P",
+    "difference": 0.54
+   },
+   {
+    "student": "Llama-3.2-1B-Instruct",
+    "task": "GSM8K",
+    "arm": "L",
+    "difference": -1.21
+   },
+   {
+    "student": "Llama-3.2-1B-Instruct",
+    "task": "GSM8K",
+    "arm": "P",
+    "difference": -0.3
+   },
+   {
+    "student": "Llama-3.2-1B-Instruct",
+    "task": "GSM8K",
+    "arm": "K8",
+    "difference": -0.15
+   },
+   {
+    "student": "Llama-3.2-1B-Instruct",
+    "task": "GSM8K",
+    "arm": "R",
+    "difference": -2.27
+   }
+  ],
+  "mean": -0.31,
+  "root_mean_square": 0.96
+ }
+}
