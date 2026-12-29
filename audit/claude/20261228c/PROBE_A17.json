@@ -1,0 +1,166 @@
+{
+ "refusals_and_expensive_break": {
+  "prepare": "ok",
+  "verify": "ok",
+  "opening ledger": {
+   "paid": "281.313119047",
+   "held": "0",
+   "new": {}
+  },
+  "no review": "operations.p012.a11_addendum11_pilot_data.Stop: Awaiting Addendum 17 review",
+  "another program holds the lock": "BlockingIOError: [Errno 11] Resource temporarily unavailable",
+  "out of order": {
+   "a11_17_t8_4b_gsm8k_r_d20261203_s17": "operations.p012.a11_addendum11_pilot_data.Stop: Absent or linked record",
+   "a11_17_t8_4b_math_l_d20261203_s17": "operations.p012.a11_addendum11_pilot_data.Stop: Absent or linked record",
+   "a11_17_t8_4b_gsm8k_l_d20261203_s17": "operations.p012.a11_addendum11_pilot_data.Stop: Absent or linked record"
+  },
+  "another kind of run": "operations.p012.a11_addendum11_pilot_data.Stop: Unregistered second-draw run",
+  "another MATH question in the file": "operations.p012.a11_addendum11_pilot_data.Stop: Expected the odd-numbered MATH questions",
+  "a changed training file": {
+   "a11_17_t8_4b_math_r_d20261203_s17": "ValueError: Input bytes differ from frozen manifest"
+  },
+  "MATH R breaks at step 300": "exit 9",
+  "GSM8K R while MATH R is broken": "operations.p012.a11_addendum11_pilot_data.Stop: Absent or linked record",
+  "... repeated": "ok",
+  "ledger then": {
+   "paid": "285.341039075",
+   "held": "0",
+   "new": {
+    "a11_17_t8_4b_math_r_d20261203_s17": "0.761786784",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery1": "3.266133244"
+   }
+  },
+  "GSM8K R after that": "ok",
+  "... finished": true,
+  "MATH L after that": "operations.p012.a11_addendum11_pilot_data.Stop: Wait for capacity",
+  "GSM8K L after that": "operations.p012.a11_addendum11_pilot_data.Stop: Absent or linked record",
+  "ledger at the stop": {
+   "paid": "287.032621971",
+   "held": "0",
+   "new": {
+    "a11_17_t8_4b_math_r_d20261203_s17": "0.761786784",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery1": "3.266133244",
+    "a11_17_t8_4b_gsm8k_r_d20261203_s17": "1.691582896"
+   }
+  }
+ },
+ "four_runs_with_cheap_breaks": {
+  "prepare": "ok",
+  "verify": "ok",
+  "opening ledger": {
+   "paid": "281.313119047",
+   "held": "0",
+   "new": {}
+  },
+  "a11_17_t8_4b_math_r_d20261203_s17": [
+   "exit 9",
+   "too early: operations.p012.a11_addendum11_pilot_data.Stop: Less than 20 minutes without progress",
+   "exit 9",
+   "ok"
+  ],
+  "GSM8K R before MATH R is public": "operations.p012.a11_addendum11_pilot_data.Stop: Expected a full revision",
+  "ledger after a11_17_t8_4b_math_r_d20261203_s17": {
+   "paid": "284.629565807",
+   "held": "0",
+   "new": {
+    "a11_17_t8_4b_math_r_d20261203_s17": "0.000",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery1": "0.050313516",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery2": "3.266133244"
+   }
+  },
+  "a11_17_t8_4b_gsm8k_r_d20261203_s17": [
+   "exit 9",
+   "exit 9",
+   "ok"
+  ],
+  "ledger after a11_17_t8_4b_gsm8k_r_d20261203_s17": {
+   "paid": "286.321148703",
+   "held": "0",
+   "new": {
+    "a11_17_t8_4b_math_r_d20261203_s17": "0.000",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery1": "0.050313516",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery2": "3.266133244",
+    "a11_17_t8_4b_gsm8k_r_d20261203_s17": "1.691582896"
+   }
+  },
+  "a11_17_t8_4b_math_l_d20261203_s17": [
+   "exit 9",
+   "exit 9",
+   "ok"
+  ],
+  "ledger after a11_17_t8_4b_math_l_d20261203_s17": {
+   "paid": "287.365921071",
+   "held": "0",
+   "new": {
+    "a11_17_t8_4b_math_r_d20261203_s17": "0.000",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery1": "0.050313516",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery2": "3.266133244",
+    "a11_17_t8_4b_gsm8k_r_d20261203_s17": "1.691582896",
+    "a11_17_t8_4b_math_l_d20261203_s17": "0.993242768",
+    "a11_17_t8_4b_math_l_d20261203_s17_interruption_1": "0.0515296",
+    "a11_17_t8_4b_math_l_d20261203_s17_interruption_2": "0.000"
+   }
+  },
+  "a11_17_t8_4b_gsm8k_l_d20261203_s17": [
+   "exit 9",
+   "ok"
+  ],
+  "ledger after a11_17_t8_4b_gsm8k_l_d20261203_s17": {
+   "paid": "287.716588283",
+   "held": "0",
+   "new": {
+    "a11_17_t8_4b_math_r_d20261203_s17": "0.000",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery1": "0.050313516",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery2": "3.266133244",
+    "a11_17_t8_4b_gsm8k_r_d20261203_s17": "1.691582896",
+    "a11_17_t8_4b_math_l_d20261203_s17": "0.993242768",
+    "a11_17_t8_4b_math_l_d20261203_s17_interruption_1": "0.0515296",
+    "a11_17_t8_4b_math_l_d20261203_s17_interruption_2": "0.000",
+    "a11_17_t8_4b_gsm8k_l_d20261203_s17": "0.350667212"
+   }
+  },
+  "MATH R repeats the same steps": true,
+  "finished run again": "operations.p012.a11_addendum11_pilot_data.Stop: Already complete or incorrect attempt",
+  "public": {
+   "a11_17_t8_4b_math_r_d20261203_s17": "ok",
+   "a11_17_t8_4b_gsm8k_r_d20261203_s17": "ok",
+   "a11_17_t8_4b_math_l_d20261203_s17": "ok",
+   "a11_17_t8_4b_gsm8k_l_d20261203_s17": "ok"
+  },
+  "replays": {
+   "a11_17_t8_4b_math_r_d20261203_s17": "ok",
+   "a11_17_t8_4b_gsm8k_r_d20261203_s17": "ok",
+   "a11_17_t8_4b_math_l_d20261203_s17": "ok",
+   "a11_17_t8_4b_gsm8k_l_d20261203_s17": "ok"
+  },
+  "again": "ok",
+  "closing ledger": {
+   "paid": "287.716588283",
+   "held": "0",
+   "new": {
+    "a11_17_t8_4b_math_r_d20261203_s17": "0.000",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery1": "0.050313516",
+    "a11_17_t8_4b_math_r_d20261203_s17_recovery2": "3.266133244",
+    "a11_17_t8_4b_gsm8k_r_d20261203_s17": "1.691582896",
+    "a11_17_t8_4b_math_l_d20261203_s17": "0.993242768",
+    "a11_17_t8_4b_math_l_d20261203_s17_interruption_1": "0.0515296",
+    "a11_17_t8_4b_math_l_d20261203_s17_interruption_2": "0.000",
+    "a11_17_t8_4b_gsm8k_l_d20261203_s17": "0.350667212"
+   }
+  },
+  "analysis with the stand-in's prompt lengths": "operations.p012.a11_addendum11_pilot_data.Stop: Different evaluation order or template",
+  "analysis": {
+   "exit": 0,
+   "value": {
+    "decisions": {
+     "D-a": false,
+     "D-b": true,
+     "D-c": false,
+     "D-d": false,
+     "D-e": true
+    },
+    "uncached_upper_usd": "6.403469236"
+   }
+  }
+ }
+}
