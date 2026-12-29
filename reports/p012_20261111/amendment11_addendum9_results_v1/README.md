@@ -69,6 +69,8 @@ After restoration, the [host check](verification/HOST_AFTER_RESTORE.json) confir
 
 At completion, the [offline replay](../../../operations/p012/a11_addendum9_closeout.py) checks the full grid and the 16 first-draw decisions against the validation counts. The [host checks](../../../operations/p012/a11_addendum9_reconcile.py) reconcile the prior inventory and all published bindings and receipts. The collector writes CLOSEOUT.json and a combined analysis when these checks pass.
 
+The [transfer to the second A800](verification/RELOCATION_20261229/README.md) reproduced all 128 losses, both final weight shards and all 500 validation decisions. The original K8 training and evaluation survived the interruption. We recovered its missing M1 measurement from the verified weights.
+
 ## Independent review and Note 1
 
 The [review records and execution checks](verification/NOTE1_ADMISSION.json) cover packets A, B v2, B v3 and T. The reviewer accepted the first 14 C1 endpoints. Later C1 and [Note 1](../amendment11_addendum9_review_b_v3/README.md) results await independent verification. The seven descriptive predictions were drafted before results and recorded on the execution branch after the first 14 C1 endpoints and before M1, M2 or M3. The original C1 decisions and 15 predictions remain unchanged.
