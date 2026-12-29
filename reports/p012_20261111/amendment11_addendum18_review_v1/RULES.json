@@ -1,0 +1,71 @@
+{
+  "approved_prior_runner": "ce9657f8c3f2ddad0c5d09c36b06a9e37c0be0d2",
+  "balance": "Fresh portal reading before each job. Require both forecasts plus more than USD 0.05 before starting R. No future storage hold.",
+  "cap_usd": "288",
+  "checkpoint": {
+    "every_updates": 64,
+    "final_ttl_days": 60,
+    "keep": 2,
+    "optimizer": true,
+    "overlap_mae_stop_above": "0.02",
+    "recoveries": 4,
+    "ttl_days": 7
+  },
+  "concurrency": 8,
+  "cumulative_forecast_usd": "287.440222787",
+  "deadline_exclusive": "2027-01-04T00:00:00-08:00",
+  "excluded": "All other jobs. No more draws, seeds or rates for this comparison.",
+  "first_R_start_no_later_than": "2027-01-03T12:00:00-08:00",
+  "forecast_usd": "1.957897964",
+  "inference": {
+    "added_after_second_draw": true,
+    "bootstrap": 10000,
+    "bootstrap_seed": 20261217,
+    "clear": "Absolute gap at least 3 pp, interval excludes zero, same nonzero sign across draws.",
+    "contrast": "L minus R",
+    "draw": 20261204,
+    "equivalence": "95% interval strictly inside +/-3 pp",
+    "primary": "Equal mean of three paired draws",
+    "seed": 17,
+    "test_questions": 1319,
+    "threshold_pp": 3,
+    "validation": false,
+    "weight_denominator": 6,
+    "weight_numerators": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "weights": [
+      0.16666666666666666,
+      0.16666666666666666,
+      0.3333333333333333,
+      0.3333333333333333
+    ]
+  },
+  "inflight_usd": "0.0165624",
+  "initial_settled_usd": "285.482324823",
+  "interruptions": "Charge every attempted batch. Unanswered samples cost their prompt plus 4096 tokens. Retry only missing seeds.",
+  "max_batch_tokens": 2653,
+  "max_prompt_tokens": 223,
+  "order": [
+    "a11_18_t8_4b_gsm8k_r_d20261204_s17",
+    "a11_18_t8_4b_gsm8k_l_d20261204_s17"
+  ],
+  "prices_per_million": {
+    "prefill": "0.10",
+    "sample": "0.50",
+    "train": "0.737"
+  },
+  "proposal": {
+    "audit_file": "audit/claude/20261229g/P012_AMENDMENT_11_ADDENDUM_18.md",
+    "revision": "33c3a43cd639504b09eed56998895601bebee087",
+    "sha256": "00829afe12e2881f883006301fd60d3a1533ff1a1f0d69620516a1e36f57b418"
+  },
+  "published_R_before_L": true,
+  "reserve": "Forecast plus one maximum wave. Cover any additional exposure before submission.",
+  "resume": "Keep the original credit and cumulative ceilings. Fresh credit must cover the outstanding part of this run's hold plus the full L hold while running R. Count journaled exposure once.",
+  "serial": true,
+  "trace": "Remove only IN-FLIGHT markers with all annotations identical to a uniquely identified ordinary request. Verify the remaining trace."
+}
