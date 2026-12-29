@@ -1,0 +1,141 @@
+{
+  "accepted_target": "a391d3410faafde56c0b5f7810f307d813c65c2a",
+  "attempt": 0,
+  "attempt_tree_sha256": "c9297f00e445589a31b108e765732a64e4f73f22cb53b3413cf2c90126a53dd8",
+  "estimated_training_usd": "2.186505068",
+  "evaluation_answers": 0,
+  "issued_recovery_receipt": false,
+  "ledger": {
+    "cap_usd": "288",
+    "outstanding_hold_usd": "4.9939893660",
+    "settled_usd": "281.313119047",
+    "unchanged": true
+  },
+  "local_checks": [
+    "request",
+    "data",
+    "rendering",
+    "order",
+    "batch membership",
+    "target counts",
+    "scheduled rates",
+    "finite training losses"
+  ],
+  "local_train_sha256": "a770011acf7b8ba7f3cb18bb40f8ce7077ed73e64fc63f68fdfc3ce833d879b0",
+  "local_updates": 862,
+  "offline_only": {
+    "original_order_if_retrained": {
+      "cap_usd": 288,
+      "cells": [
+        {
+          "forecast_usd": "3.329326244",
+          "headroom_usd": "-0.4936134810",
+          "peak_usd": "288.4936134810",
+          "reserve_usd": "4.9939893660",
+          "run_id": "a11_17_t8_4b_math_r_d20261203_s17"
+        },
+        {
+          "forecast_usd": "1.665542196",
+          "headroom_usd": "-1.3272636530",
+          "peak_usd": "289.3272636530",
+          "reserve_usd": "2.4983132940",
+          "run_id": "a11_17_t8_4b_gsm8k_r_d20261203_s17"
+        },
+        {
+          "forecast_usd": "1.060264768",
+          "headroom_usd": "-2.0848897070",
+          "peak_usd": "290.0848897070",
+          "reserve_usd": "1.5903971520",
+          "run_id": "a11_17_t8_4b_math_l_d20261203_s17"
+        },
+        {
+          "forecast_usd": "0.318675512",
+          "headroom_usd": "-2.0327705910",
+          "peak_usd": "290.0327705910",
+          "reserve_usd": "0.4780132680",
+          "run_id": "a11_17_t8_4b_gsm8k_l_d20261203_s17"
+        }
+      ],
+      "cumulative_usd": "289.873432835",
+      "increment_usd": "6.373808720",
+      "peak_usd": "290.0848897070"
+    },
+    "over_cap_usd": "0.4936134810",
+    "projected_retry_peak_usd": "288.4936134810",
+    "projected_settled_with_interruption_usd": "283.499624115",
+    "rejection": "Insufficient capacity to reserve, keep prior hold",
+    "retry_transaction": "in-memory copy, rolled back"
+  },
+  "other_jobs_started": 0,
+  "paid_retry_calls": 0,
+  "posted_rate_per_million_train_usd": "0.737",
+  "provider": {
+    "counts": {
+      "CreateModelRequest": 1,
+      "FwdBwdRequest": 862,
+      "FwdBwdRequest [IN-FLIGHT]": 1,
+      "OptimStepRequest": 862
+    },
+    "distinct_request_ids": 1725,
+    "identical_exports": 2,
+    "inspection_times": [
+      "2026-12-29T06:48:52.831186-08:00",
+      "2026-12-29T06:50:38.574577-08:00"
+    ],
+    "marker": {
+      "after_original_span": true,
+      "before_optimizer": true,
+      "same_annotations": true,
+      "same_request_id": true,
+      "span_duration_ns": 1000,
+      "step": 34,
+      "width": 3719
+    },
+    "ordinary_spans_diagnostic_only": {
+      "forward": 862,
+      "optimizer": 862,
+      "returned": 862,
+      "sampler": false,
+      "save_after_optimizer": false,
+      "state": false,
+      "trace_tokens": 2966764,
+      "widths_sha256": "3f243ef0a9d7b551693757cbe3b2cb8572b358b7acb1af11bb712654f06eebbe"
+    },
+    "sampler_checkpoints": 0,
+    "spans": 1726,
+    "strict_rejection": "Trace identity mismatch",
+    "trace_sha256": "f47ae58d4749a0afa8ec2b42505dad51c8fb07263388a0155e638cb74456e417",
+    "training_checkpoints": 0
+  },
+  "registered_updates": 1024,
+  "review": "71aa981f69520d556f37f9c404e9253dce0f5c50",
+  "run_id": "a11_17_t8_4b_math_r_d20261203_s17",
+  "scientific_results": 0,
+  "status": "paused",
+  "train_tokens": 2966764,
+  "usage": {
+    "end_exclusive": "2026-12-29T07:00:00-08:00",
+    "observed": "2026-12-29T06:51:13.620263-08:00",
+    "start": "2026-12-29T00:00:00-08:00",
+    "through": null,
+    "training": [
+      {
+        "bucket": "2026-12-29T00:00:00-08:00",
+        "tokens": 331447,
+        "training_usd": "0.244276439"
+      },
+      {
+        "bucket": "2026-12-29T01:00:00-08:00",
+        "tokens": 1603365,
+        "training_usd": "1.181680005"
+      },
+      {
+        "bucket": "2026-12-29T02:00:00-08:00",
+        "tokens": 1031952,
+        "training_usd": "0.760548624"
+      }
+    ]
+  },
+  "usage_source": "Tinker Admin billing usage, Qwen3.5-4B training, provisional estimate",
+  "worker_error": "RequestFailedError"
+}
