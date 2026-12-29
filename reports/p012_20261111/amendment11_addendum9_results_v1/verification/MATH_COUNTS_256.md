@@ -1,0 +1,9 @@
+# One held MATH validation response at update 256
+
+The privacy check stopped packaging after scoring. In validation row 131 the model computed the total number of arrangements as 10 × 26 × 10 = 2,600 and the number of favorable arrangements as 5 × 26 × 9 = 1,170. Each equation follows the noun for the object being counted. The two equals signs fall outside the automated heading rule. We inspected both calculations individually. Neither contains a credential. The scanner found no other matches across the 23 archive members.
+
+The [one-case verifier](../../../../operations/p012/a11_addendum9_math_counts_256.py) checks the original scanner, run, validation stream, canonical row, decoded answer, both complete equation lines, both byte and character offsets, and the scored-row digest. See the [fixed values](MATH_COUNTS_256.json) and [tests](../../../../tests/test_p012_a11_addendum9_math_counts_256.py). Two read-only host inspections agreed. The original heading policy and scanner remain unchanged. The review covers only Qwen Instruct on MATH, draw 20261204, R, learning rate 3e-6, update 256.
+
+The queue kept the full checkpoint, generated answers and scores. While the evidence was held, the existing one-item handoff ran the next registered endpoint of the same fit, update 512. It requires the held completion signal, original scores and archive before continuing. The single-case review applies to packaging, publication and retirement. Both the main receipt and the M1 receipt are required before reclaiming weights.
+
+The CPU suite passed 128 checks across the manual cases, general policy, queue handoff and controller. The case follows the [manual procedure](https://github.com/Townzc/2P1R_Reasoning_Post/blob/claude/audit/audit/claude/20261226c/REVIEW_C1_HEADING_CHECK.md) and is pending independent review.
