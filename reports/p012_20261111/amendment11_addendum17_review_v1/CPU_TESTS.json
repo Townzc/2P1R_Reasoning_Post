@@ -1,0 +1,47 @@
+{
+  "checks": [
+    "ruff 0.17.8 check and format",
+    "All four private bindings checked before rehearsal"
+  ],
+  "command": "python -m unittest discover -s tests -p 'test_p012_a11_addendum1[567]*.py' -v",
+  "failed": 0,
+  "modules": {
+    "test_p012_a11_addendum15": 12,
+    "test_p012_a11_addendum15_followup": 17,
+    "test_p012_a11_addendum15_recovery": 25,
+    "test_p012_a11_addendum16": 27,
+    "test_p012_a11_addendum17": 19
+  },
+  "passed": true,
+  "python": "3.12.14",
+  "registration_sha256": "8a30ed686c7fcfc35c60dd243908c18ef36fa55421011f048130a954c2d866ae",
+  "skipped": 0,
+  "tests_added": [
+    "Admission.test_cutoff_and_recovery_limits",
+    "Admission.test_interrupted_panel_keeps_one_fit",
+    "Admission.test_no_hold_above_cap",
+    "Admission.test_over_budget_retrain_preserves_original_hold",
+    "Admission.test_predecessors_must_be_public_in_order",
+    "Admission.test_single_matching_active_hold_only",
+    "Admission.test_unsettled_r_and_bad_receipt_rejected",
+    "Analysis.test_equal_draw_weight_not_equal_seed_weight",
+    "Analysis.test_exact_boundary_and_direction",
+    "Analysis.test_frozen_flags",
+    "Analysis.test_loss_weighted_by_tokens_and_exact_half",
+    "Analysis.test_pcg64_same_exact_draws_as_t8",
+    "Analysis.test_synthetic_equivalence_clear_and_indeterminate",
+    "Registration.test_draw_hash_rate_and_dose_cannot_change",
+    "Registration.test_even_positions_full_file_and_validation_blocked",
+    "Registration.test_forecast_from_selected_s29_and_measured_training",
+    "Registration.test_frozen_order",
+    "Registration.test_registration_unwinds",
+    "Registration.test_review_required"
+  ],
+  "total": 100,
+  "versions": {
+    "tinker": "0.39.0",
+    "tinker-cookbook": "0.6.1",
+    "torch": "2.15.0",
+    "transformers": "5.23.0"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "accepted_base": {
+    "analysis_sha256": "0942a99248d3fa1da502b3bde1d3952c1f6d8ffb23ae2f020765d97c026c9676",
+    "results": "d7a1c259debbb8719d5d8622c73dbc9533d6606d",
+    "runner": "327ef10039d08947fcbb508e04b90a3195db8ea2",
+    "verdict": {
+      "audit_file": "audit/claude/20261228a/VERDICT_T8_FINAL.json",
+      "revision": "cc3cbc43e7344646805370253b45b2837745d143",
+      "sha256": "64a24a0c6f2c7f88b8ac99d3d4ec45906763fecfc8c8dcaf2dcc0fc9d05d0f9a"
+    }
+  },
+  "allowed_cells": [
+    "R",
+    "L"
+  ],
+  "bootstrap": {
+    "contrast": "L minus R",
+    "method": "PCG64 linear",
+    "replicates": 10000,
+    "seed": 20261217,
+    "unit": "paired question",
+    "weights": {
+      "first_seed17": 0.25,
+      "first_seed29": 0.25,
+      "second_seed17": 0.5
+    }
+  },
+  "cap_usd": 288,
+  "deadline_exclusive": "2027-01-04T00:00:00-08:00",
+  "draw": 20261203,
+  "insufficient_budget": "Stop without a new reservation. Do not skip or reorder jobs.",
+  "order": [
+    "a11_17_t8_4b_math_r_d20261203_s17",
+    "a11_17_t8_4b_gsm8k_r_d20261203_s17",
+    "a11_17_t8_4b_math_l_d20261203_s17",
+    "a11_17_t8_4b_gsm8k_l_d20261203_s17"
+  ],
+  "quiet_seconds": 1200,
+  "recoveries_per_job": 2,
+  "require_published_settled_predecessors": true,
+  "require_same_task_R_before_L": true,
+  "reserve_multiplier": "1.5",
+  "review": "VERDICT_ADDENDUM17.json",
+  "seed": 17,
+  "selected_rates": {
+    "L": 0.0001635,
+    "R": 4.905e-06
+  },
+  "serial": true,
+  "start_usd": "281.313119047",
+  "token_forecast": "Measured training input tokens. Use seed 29 greedy prefill and completion counts for each selected arm. Halve both counts on MATH and round each upward to an integer.",
+  "unit_prices_per_million": {
+    "prefill": "0.10",
+    "sample": "0.50",
+    "train": "0.737"
+  },
+  "validation": false
+}
