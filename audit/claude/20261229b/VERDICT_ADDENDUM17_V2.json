@@ -1,0 +1,19 @@
+{
+ "packet": "amendment11_addendum17_review_v2",
+ "target_commit": "ce9657f8c3f2ddad0c5d09c36b06a9e37c0be0d2",
+ "verdict": "accepted",
+ "scope": "Two runs of Qwen3.5-4B with LoRA on GSM8K, training draw 20261203, seed 17, at the rates chosen on the first draw: R, then L, under the unchanged limit of 288 USD. Closes the interrupted MATH R run at 2.186505068 USD. No MATH run, no 9B run",
+ "conditions": [],
+ "checks": [
+  "All new code read; the two requests differ from the accepted ones only in concurrency, reservation, recovery settings and provenance",
+  "Packet rebuilt from its code byte for byte; 153 packet tests pass; the packet's own verification passes",
+  "Rehearsal of 120 pairs of runs against a stand-in service with 364 random breaks: all finished with the weights of an unbroken run, and every charge agrees with a separate count",
+  "36 further breaks aimed at creating, saving, reading, deleting and loading checkpoints: all finished",
+  "Refused without a change to the ledger: wrong order, stale or foreign balance reading, too little credit for the pair, start after the window",
+  "The analysis of all 120 pairs equals a second implementation"
+ ],
+ "notes": [
+  "Section 3 of the review names two things to look at before the first paid call. Neither changes the program"
+ ],
+ "review": "audit/claude/20261229b/REVIEW_ADDENDUM17_V2_PACKET.md"
+}
