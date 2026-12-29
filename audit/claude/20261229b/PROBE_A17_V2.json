@@ -1,0 +1,477 @@
+{
+ "target": "ce9657f8c3f2ddad0c5d09c36b06a9e37c0be0d2",
+ "pairs": 120,
+ "failed": [],
+ "runs": 240,
+ "finished": 240,
+ "refused": [],
+ "breaks": 364,
+ "breaks_by_place": {
+  "sample": 226,
+  "optimizer": 62,
+  "forward": 71,
+  "read a checkpoint": 3,
+  "load": 1,
+  "open sampler": 1
+ },
+ "breaks_by_kind": {
+  "before": 96,
+  "killed after": 86,
+  "after": 93,
+  "killed before": 89
+ },
+ "runs_by_number_of_breaks": {
+  "0": 47,
+  "1": 86,
+  "2": 57,
+  "3": 36,
+  "4": 14
+ },
+ "repeated_updates": 3438,
+ "duplicate_markers": 584,
+ "largest_waste_usd": {
+  "R": 0.219474915,
+  "L": 0.117503587
+ },
+ "largest_ledger_usd": 285.76585247,
+ "analysis_differences": 0,
+ "labels": {
+  "equivalent": 64,
+  "clear": 13,
+  "indeterminate": 43
+ },
+ "corners": {
+  "R, real balance 5.37": "started",
+  "L before R": "refused: Changed predecessor or hold",
+  "recover before any run": "refused: Attempt missing, settled or predecessor changed",
+  "balance read 16 minutes ago": "refused: Stale balance",
+  "balance from the future": "refused: Stale balance",
+  "balance not from the portal": "refused: Credit reading for a different admission",
+  "reading for another release": "refused: Credit reading for a different admission",
+  "balance 2.034217708": "refused: Insufficient credit for the pair",
+  "balance 2.0343": "started",
+  "after the window": "refused: No paid admission",
+  "another open hold on the MATH row": "refused: Wrong interrupted hold",
+  "breaks at saving, reading, deleting and loading": {
+   "create no. 1, before": "finished, 0E-9 USD wasted",
+   "create no. 1, after": "finished, 0E-9 USD wasted",
+   "create no. 1, killed before": "finished, 0E-9 USD wasted",
+   "create no. 1, killed after": "finished, 0E-9 USD wasted",
+   "save weights no. 1, before": "finished, 0.095801156 USD wasted",
+   "save weights no. 1, after": "finished, 0E-9 USD wasted",
+   "save weights no. 1, killed before": "finished, 0.095801156 USD wasted",
+   "save weights no. 1, killed after": "finished, 0E-9 USD wasted",
+   "save weights no. 3, before": "finished, 0.095801156 USD wasted",
+   "save weights no. 3, after": "finished, 0E-9 USD wasted",
+   "save weights no. 3, killed before": "finished, 0.095801156 USD wasted",
+   "save weights no. 3, killed after": "finished, 0E-9 USD wasted",
+   "save weights no. 16, before": "finished, 0.095801156 USD wasted",
+   "save weights no. 16, after": "finished, 0E-9 USD wasted",
+   "save weights no. 16, killed before": "finished, 0.095801156 USD wasted",
+   "save weights no. 16, killed after": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, before": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, after": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, killed before": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, killed after": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, before": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, after": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, killed before": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, killed after": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, before": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, after": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, killed before": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, killed after": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, before": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, after": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, killed before": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, killed after": "finished, 0E-9 USD wasted",
+   "load no. 1, before": "finished, 0.038147857 USD wasted",
+   "load no. 1, after": "finished, 0.038147857 USD wasted",
+   "load no. 1, killed before": "finished, 0.038147857 USD wasted",
+   "load no. 1, killed after": "finished, 0.038147857 USD wasted"
+  },
+  "two breaks while training, resumed trace starts with create + load": [
+   {
+    "breaks": [
+     "after: optimizer",
+     "killed after: forward"
+    ],
+    "refused": "attempt 2: Inconsistent training, optimizer or checkpoint trace",
+    "at_step": 458,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "before: forward"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.672384644"
+   },
+   {
+    "breaks": [
+     "killed before: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.677059196"
+   },
+   {
+    "breaks": [
+     "killed after: forward",
+     "before: optimizer"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.746943986"
+   },
+   {
+    "breaks": [
+     "killed before: sample",
+     "after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.672941296"
+   },
+   {
+    "breaks": [
+     "killed before: forward",
+     "killed after: sample"
+    ],
+    "refused": "attempt 2: Inconsistent training, optimizer or checkpoint trace",
+    "at_step": 1024,
+    "cost": null
+   }
+  ],
+  "balance 4.45 at the start, four breaks": [
+   {
+    "breaks": [
+     "before: optimizer",
+     "killed after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.770804852"
+   },
+   {
+    "breaks": [
+     "after: sample",
+     "after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.664703696"
+   },
+   {
+    "breaks": [
+     "killed before: forward",
+     "killed before: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.725234462"
+   },
+   {
+    "breaks": [
+     "killed after: optimizer",
+     "killed before: forward",
+     "killed after: forward"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.770872165"
+   },
+   {
+    "breaks": [
+     "before: optimizer",
+     "killed before: sample",
+     "killed after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.696974"
+   },
+   {
+    "breaks": [
+     "before: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.662649796"
+   },
+   {
+    "breaks": [
+     "killed after: sample",
+     "after: sample",
+     "before: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.677049596"
+   },
+   {
+    "breaks": [
+     "after: sample",
+     "after: sample",
+     "killed after: sample",
+     "killed after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.697639396"
+   },
+   {
+    "breaks": [
+     "after: sample",
+     "after: sample",
+     "after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.666758796"
+   },
+   {
+    "breaks": [
+     "killed before: sample",
+     "after: sample",
+     "before: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.681157996"
+   }
+  ],
+  "balance 3.85 at the start, two breaks": [
+   {
+    "breaks": [
+     "after: forward",
+     "killed before: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.726836018"
+   },
+   {
+    "breaks": [
+     "killed after: optimizer",
+     "killed after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.751640888"
+   },
+   {
+    "breaks": [
+     "after: forward",
+     "after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.686932231"
+   },
+   {
+    "breaks": [
+     "after: forward",
+     "killed before: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.752625551"
+   },
+   {
+    "breaks": [
+     "after: optimizer",
+     "killed after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.721204915"
+   },
+   {
+    "breaks": [
+     "killed after: forward",
+     "before: optimizer"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.771608428"
+   },
+   {
+    "breaks": [
+     "killed after: optimizer",
+     "killed before: forward"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.683085147"
+   },
+   {
+    "breaks": [
+     "before: forward",
+     "killed after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.772840152"
+   },
+   {
+    "breaks": [
+     "after: sample",
+     "after: sample"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.664705796"
+   },
+   {
+    "breaks": [
+     "killed before: forward",
+     "killed after: optimizer"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.700387696"
+   }
+  ],
+  "balance 3.20 at the start, two breaks": [
+   {
+    "breaks": [
+     "killed before: sample"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "killed before: forward",
+     "before: optimizer"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.672187128"
+   },
+   {
+    "breaks": [
+     "before: optimizer",
+     "before: sample"
+    ],
+    "refused": "attempt 2: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "killed before: forward",
+     "killed after: optimizer"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.728863165"
+   },
+   {
+    "breaks": [
+     "after: forward",
+     "after: forward"
+    ],
+    "refused": null,
+    "at_step": null,
+    "cost": "1.693246903"
+   },
+   {
+    "breaks": [
+     "before: sample"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "after: forward"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 841,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "killed after: sample"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "before: optimizer",
+     "after: sample"
+    ],
+    "refused": "attempt 2: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "killed after: forward",
+     "killed after: sample"
+    ],
+    "refused": "attempt 2: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   }
+  ],
+  "balance 2.40 at the start, two breaks": [
+   {
+    "breaks": [
+     "killed after: forward"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 534,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "after: sample"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "after: optimizer"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 428,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "killed after: sample"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "killed after: optimizer",
+     "killed before: sample"
+    ],
+    "refused": "attempt 2: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   },
+   {
+    "breaks": [
+     "killed before: sample"
+    ],
+    "refused": "attempt 1: Current credit no longer covers this job",
+    "at_step": 1024,
+    "cost": null
+   }
+  ]
+ }
+}
