@@ -1,0 +1,16 @@
+{
+ "packet": "amendment11_addendum18_review_v1",
+ "target_commit": "9959e9d458fd80200f4720c5299344c9e6b72d50",
+ "verdict": "accepted",
+ "scope": "Two runs of Qwen3.5-4B with LoRA on GSM8K, training draw 20261204, seed 17, at the rates chosen on the first draw: R, then L, under the unchanged limit of 288 USD. No further draw, seed or rate for this question",
+ "conditions": [],
+ "checks": [
+  "All new code read; the two requests differ from the completed ones only in identifiers, training data, token counts, cost and provenance; the run loop and the recovery state machine are unchanged",
+  "185 packet tests pass; the packet's own verification passes",
+  "Rehearsal of 80 pairs of runs with 3.39 USD at the start and 238 random breaks: all finished with the weights of an unbroken run, and every charge agrees with a separate count",
+  "32 further breaks aimed at creating, saving, reading, deleting and loading checkpoints: all finished",
+  "Refused without a change to the ledger: wrong order, stale or foreign balance reading, too little credit, late start, altered or additional ledger rows",
+  "The analysis of all 80 pairs equals a second implementation"
+ ],
+ "review": "audit/claude/20261229h/REVIEW_ADDENDUM18_PACKET.md"
+}
