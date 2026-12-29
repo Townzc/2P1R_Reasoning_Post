@@ -1,0 +1,64 @@
+{
+  "after_interruption_usd": "283.499624115",
+  "authorized_scope": "e49173d72b8b00334389beba7bedfb60e4baa5cd",
+  "balance": "Fresh portal reading before each job. Require both forecasts plus more than USD 0.05 before starting R. No future storage hold.",
+  "cap_usd": "288",
+  "checkpoint": {
+    "every_updates": 64,
+    "final_ttl_days": 60,
+    "keep": 2,
+    "optimizer": true,
+    "overlap_mae_stop_above": "0.02",
+    "recoveries": 4,
+    "ttl_days": 7
+  },
+  "concurrency": 8,
+  "cumulative_forecast_usd": "285.483841823",
+  "deadline_exclusive": "2027-01-04T00:00:00-08:00",
+  "excluded": [
+    "both MATH endpoints",
+    "9B",
+    "other models, rates, seeds and draws"
+  ],
+  "forecast_usd": "1.984217708",
+  "inference": {
+    "bootstrap": 10000,
+    "bootstrap_seed": 20261217,
+    "contrast": "L minus R",
+    "draw": 20261203,
+    "seed": 17,
+    "test_questions": 1319,
+    "threshold_pp": 3,
+    "validation": false,
+    "weights": [
+      0.25,
+      0.25,
+      0.5
+    ]
+  },
+  "inflight_usd": "0.0165624",
+  "initial_settled_usd": "281.313119047",
+  "interrupted_math_usd": "2.186505068",
+  "interruptions": "Charge every attempted batch. Unanswered samples cost their prompt plus 4096 tokens. Retry only missing seeds.",
+  "max_batch_tokens": 3258,
+  "max_prompt_tokens": 223,
+  "order": [
+    "a11_17_t8_4b_gsm8k_r_d20261203_s17",
+    "a11_17_t8_4b_gsm8k_l_d20261203_s17"
+  ],
+  "original_registration": "a391d3410faafde56c0b5f7810f307d813c65c2a",
+  "prices_per_million": {
+    "prefill": "0.10",
+    "sample": "0.50",
+    "train": "0.737"
+  },
+  "proposal": {
+    "audit_file": "audit/claude/20261229a/P012_AMENDMENT_11_ADDENDUM_17_REVISION_2.md",
+    "revision": "70e0f6104e443f249bde9d6a98ba44a3006ad4ab",
+    "sha256": "c6c020ce69bfe4cfeaffb6f532733e4dd8f4a248864fe4f6b34f8f5a306ec837"
+  },
+  "published_R_before_L": true,
+  "reserve": "Forecast plus one maximum wave. Cover any additional exposure before submission.",
+  "serial": true,
+  "trace": "Remove only IN-FLIGHT markers with all annotations identical to a uniquely identified ordinary request. Verify the remaining trace."
+}
