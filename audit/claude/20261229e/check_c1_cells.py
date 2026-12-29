@@ -24,7 +24,9 @@ for key, row, *_ in got:
     d, arm, lr, epoch = key
     item = dict(draw=d, arm=arm, lr=lr, passes=epoch, validation=row["val_correct"], test=100*sum(row["greedy"].values())/len(row["greedy"]))
     name = f"a11_c1_det_{model}_math_{d}_{arm.lower()}_lr{lr:.0e}".replace("e-", "em")+"_s17_v1"
-    with zipfile.ZipFile(r.C1/f"evidence/{name}.zip") as z:
+    archive = r.C1/f"evidence/{name}.zip"
+    if not archive.is_file(): archive = archive.with_name(f"{name}_step{64*epoch}.zip")          # the run is still being scored
+    with zipfile.ZipFile(archive) as z:
         loss = [h["loss"] for h in json.loads(z.read("training/checkpoint/trainer_state.json"))["log_history"] if "loss" in h]
         item["first_loss"] = loss[0]
     if arm == "R" and epoch == 16: item["pass 16 / pass 2"] = sum(loss[960:1024])/sum(loss[64:128])

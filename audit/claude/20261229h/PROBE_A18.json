@@ -1,0 +1,682 @@
+{
+ "target": "9959e9d458fd80200f4720c5299344c9e6b72d50",
+ "balance_at_the_start_usd": 3.39,
+ "pairs": 80,
+ "runs": 160,
+ "failed": [],
+ "refused": [],
+ "breaks": 238,
+ "breaks_by_place": {
+  "sample": 146,
+  "optimizer": 39,
+  "forward": 52,
+  "read a checkpoint": 1
+ },
+ "breaks_by_kind": {
+  "before": 54,
+  "killed after": 63,
+  "after": 50,
+  "killed before": 71
+ },
+ "runs_by_number_of_breaks": {
+  "0": 29,
+  "1": 64,
+  "2": 32,
+  "3": 30,
+  "4": 5
+ },
+ "largest_waste_usd": 0.162340464,
+ "largest_ledger_usd": 287.676983732,
+ "analysis_differences": 0,
+ "pooled_labels": {
+  "equivalent": 76,
+  "indeterminate": 4
+ },
+ "corners": {
+  "R, balance 3.39": "started",
+  "L before R": "refused: Missing settled R",
+  "recover before any run": "refused: Attempt missing, settled or predecessor changed",
+  "balance read 16 minutes ago": "refused: Stale balance",
+  "balance from the future": "refused: Stale balance",
+  "balance not from the portal": "refused: Credit reading for a different admission",
+  "reading for another release": "refused: Credit reading for a different admission",
+  "balance 2.007897964": "refused: Insufficient credit for the pair",
+  "balance 2.007897965": "started",
+  "R on January 3 at noon": "started",
+  "R one second later": "refused: Unexpected predecessor or late start",
+  "R on January 4": "refused: No paid admission",
+  "another job still open": "refused: Unexpected opening ledger",
+  "another settled job": "refused: Unexpected opening ledger",
+  "second set with another charge": "refused: Unexpected opening ledger",
+  "second set with another result": "refused: Unexpected opening ledger",
+  "MATH row missing": "refused: Unexpected opening ledger",
+  "breaks at saving, reading, deleting and loading": {
+   "create no. 1, before": "finished, 0E-9 USD wasted",
+   "create no. 1, after": "finished, 0E-9 USD wasted",
+   "create no. 1, killed before": "finished, 0E-9 USD wasted",
+   "create no. 1, killed after": "finished, 0E-9 USD wasted",
+   "save weights no. 1, before": "finished, 0.094338948 USD wasted",
+   "save weights no. 1, after": "finished, 0E-9 USD wasted",
+   "save weights no. 1, killed before": "finished, 0.094338948 USD wasted",
+   "save weights no. 1, killed after": "finished, 0E-9 USD wasted",
+   "save weights no. 16, before": "finished, 0.094338948 USD wasted",
+   "save weights no. 16, after": "finished, 0E-9 USD wasted",
+   "save weights no. 16, killed before": "finished, 0.094338948 USD wasted",
+   "save weights no. 16, killed after": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, before": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, after": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, killed before": "finished, 0E-9 USD wasted",
+   "read a checkpoint no. 1, killed after": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, before": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, after": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, killed before": "finished, 0E-9 USD wasted",
+   "delete an old state no. 1, killed after": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, before": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, after": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, killed before": "finished, 0E-9 USD wasted",
+   "save sampler_weights no. 1, killed after": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, before": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, after": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, killed before": "finished, 0E-9 USD wasted",
+   "open sampler no. 1, killed after": "finished, 0E-9 USD wasted",
+   "load no. 1, before": "finished, 0.038274621 USD wasted",
+   "load no. 1, after": "finished, 0.038274621 USD wasted",
+   "load no. 1, killed before": "finished, 0.038274621 USD wasted",
+   "load no. 1, killed after": "finished, 0.038274621 USD wasted"
+  },
+  "balance 3.39 at the start, up to 1 breaks": {
+   "runs": 16,
+   "refused": 0,
+   "detail": [
+    {
+     "breaks": [
+      "killed before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.653649168"
+    },
+    {
+     "breaks": [
+      "killed after: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.687040626"
+    },
+    {
+     "breaks": [
+      "before: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.64011731"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.654495443"
+    },
+    {
+     "breaks": [
+      "after: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.703610597"
+    },
+    {
+     "breaks": [
+      "killed before: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.641643637"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.702864016"
+    },
+    {
+     "breaks": [
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639250268"
+    },
+    {
+     "breaks": [
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639249768"
+    },
+    {
+     "breaks": [
+      "killed after: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.682576617"
+    },
+    {
+     "breaks": [
+      "after: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.675553007"
+    },
+    {
+     "breaks": [
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.653669268"
+    },
+    {
+     "breaks": [
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.641309068"
+    },
+    {
+     "breaks": [
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639249868"
+    },
+    {
+     "breaks": [
+      "after: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.694577188"
+    },
+    {
+     "breaks": [
+      "before: delete an old state"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.637194368"
+    }
+   ]
+  },
+  "balance 3.39 at the start, up to 2 breaks": {
+   "runs": 16,
+   "refused": 0,
+   "detail": [
+    {
+     "breaks": [
+      "killed before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.653649168"
+    },
+    {
+     "breaks": [
+      "killed after: forward",
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.689096626"
+    },
+    {
+     "breaks": [
+      "before: forward",
+      "after: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.68156619"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer",
+      "before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.719924092"
+    },
+    {
+     "breaks": [
+      "after: forward",
+      "killed before: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.725811248"
+    },
+    {
+     "breaks": [
+      "killed before: forward",
+      "killed before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.658106037"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer",
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.715219016"
+    },
+    {
+     "breaks": [
+      "before: sample",
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.641304768"
+    },
+    {
+     "breaks": [
+      "after: sample",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.641311268"
+    },
+    {
+     "breaks": [
+      "killed after: optimizer",
+      "after: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.700287464"
+    },
+    {
+     "breaks": [
+      "after: optimizer",
+      "killed before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.710082931"
+    },
+    {
+     "breaks": [
+      "killed after: sample",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.653667168"
+    },
+    {
+     "breaks": [
+      "killed after: sample",
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.655708268"
+    },
+    {
+     "breaks": [
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639250368"
+    },
+    {
+     "breaks": [
+      "after: forward",
+      "killed before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.711037488"
+    },
+    {
+     "breaks": [
+      "before: delete an old state",
+      "after: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.673386227"
+    }
+   ]
+  },
+  "balance 3.39 at the start, up to 4 breaks": {
+   "runs": 12,
+   "refused": 0,
+   "detail": [
+    {
+     "breaks": [
+      "before: sample",
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.655713868"
+    },
+    {
+     "breaks": [
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639252268"
+    },
+    {
+     "breaks": [
+      "before: sample",
+      "killed after: sample",
+      "killed before: sample",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.674235268"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer",
+      "killed before: forward",
+      "killed before: sample",
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.771101273"
+    },
+    {
+     "breaks": [
+      "after: forward",
+      "killed after: sample",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.675193648"
+    },
+    {
+     "breaks": [
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639253868"
+    },
+    {
+     "breaks": [
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.653640868"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer",
+      "killed after: forward",
+      "before: forward",
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.763606506"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.719249048"
+    },
+    {
+     "breaks": [
+      "after: sample",
+      "killed after: sample",
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.672176068"
+    },
+    {
+     "breaks": [
+      "before: optimizer",
+      "killed before: forward",
+      "killed after: sample",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.755497726"
+    },
+    {
+     "breaks": [
+      "killed after: forward",
+      "killed after: forward",
+      "killed after: forward",
+      "killed before: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.80079805"
+    }
+   ]
+  },
+  "balance 2.5 at the start, up to 2 breaks": {
+   "runs": 10,
+   "refused": 0,
+   "detail": [
+    {
+     "breaks": [
+      "after: forward",
+      "killed before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.732150185"
+    },
+    {
+     "breaks": [
+      "after: forward",
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.647809438"
+    },
+    {
+     "breaks": [
+      "before: forward",
+      "after: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.740058195"
+    },
+    {
+     "breaks": [
+      "killed before: forward",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.643546041"
+    },
+    {
+     "breaks": [
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639251868"
+    },
+    {
+     "breaks": [
+      "killed before: forward",
+      "killed before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.80972312"
+    },
+    {
+     "breaks": [
+      "before: optimizer",
+      "killed before: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.776913354"
+    },
+    {
+     "breaks": [
+      "after: forward",
+      "after: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.700727453"
+    },
+    {
+     "breaks": [
+      "killed after: sample",
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.670115668"
+    },
+    {
+     "breaks": [
+      "killed after: forward",
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.689464378"
+    }
+   ]
+  },
+  "balance 2.1 at the start, up to 2 breaks": {
+   "runs": 10,
+   "refused": 0,
+   "detail": [
+    {
+     "breaks": [
+      "before: sample",
+      "killed before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.641307668"
+    },
+    {
+     "breaks": [
+      "before: optimizer",
+      "after: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.744715298"
+    },
+    {
+     "breaks": [
+      "after: optimizer",
+      "killed before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.648949809"
+    },
+    {
+     "breaks": [
+      "before: forward",
+      "before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.66420247"
+    },
+    {
+     "breaks": [
+      "killed after: sample",
+      "before: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.651602368"
+    },
+    {
+     "breaks": [
+      "killed before: optimizer",
+      "before: optimizer"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.723132253"
+    },
+    {
+     "breaks": [
+      "after: forward",
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.648332708"
+    },
+    {
+     "breaks": [
+      "after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.639250268"
+    },
+    {
+     "breaks": [
+      "before: optimizer",
+      "killed after: sample"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.727415998"
+    },
+    {
+     "breaks": [
+      "after: forward"
+     ],
+     "refused": null,
+     "at_step": null,
+     "cost": "1.643289358"
+    }
+   ]
+  }
+ }
+}
