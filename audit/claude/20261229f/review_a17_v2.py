@@ -33,7 +33,7 @@ for run in ("a11_17_t8_4b_gsm8k_r_d20261203_s17", "a11_17_t8_4b_gsm8k_l_d2026120
     want(z["usage"] == used == h["effective_tokens"], "tokens"); extra = cost(h["extra_tokens"]); paid += cost(used)+extra
     want(cost(used)+extra == D(b["upper_usd"]) == D(z["total_with_interruptions_usd"]) and D(b["settled_after_usd"]) == paid <= 288, "cost or ledger")
     w = lambda p: math.fsum(x["loss"]*x["target_tokens"] for x in t[64*p-64:64*p])/sum(x["target_tokens"] for x in t[64*p-64:64*p])
-    right[run[17]] = np.array([x["correct"] for x in a], int)
+    right[run.split("_")[5]] = np.array([x["correct"] for x in a], int)
     out[run] = dict(rate=q["learning_rate"], correct=e["correct"], pct=round(100*e["correct"]/1319, 2), stopped=e["normal"], sessions=len(h["attempts"]), errors=len(h["errors"]), usd=str(cost(used)+extra), of_which_wasted=str(extra), ledger=str(paid),
                     loss={f"pass {p}": round(w(p), 4) for p in sorted({1, 2, q["dose"]["epochs"]})}, **({"pass 16 / pass 2": round(w(16)/w(2), 4)} if n == 1024 else {}))
     if n == 1024: ratio = w(16)/w(2)
@@ -50,5 +50,5 @@ if len(right) == 2 and len(own) == 4:
     idx = np.random.Generator(np.random.PCG64(20261217)).integers(0, 1319, (10000, 1319)); new = right["l"]-right["r"]; old = own["l", 17]-own["r", 17]+own["l", 29]-own["r", 29]; panels = {}
     for k, v, m in (("first set", old, 2), ("second set", new, 1), ("both", old+2*new, 4)):
         lo, hi = np.quantile(v[idx].sum(1)*100/(m*1319), [.025, .975]); panels[k] = dict(L_minus_R=round(100*v.sum()/(m*1319), 2), interval=[round(float(lo), 2), round(float(hi), 2)], equivalent=bool(lo > -3 and hi < 3))
-    summary |= panels; summary["predictions"] = {"D-a (R does not memorize)": ratio >= .5, "D-b (within 3 points)": abs(100*new.mean()) < 3, "F-e (second set equivalent)": panels["second set"]["equivalent"]}
+    summary |= panels; summary["predictions"] = {"D-a (R does not memorize)": bool(ratio >= .5), "D-b (within 3 points)": bool(abs(100*new.mean()) < 3), "F-e (second set equivalent)": panels["second set"]["equivalent"]}
 Path(sys.argv[2]).write_text(json.dumps(dict(runs=out, summary=summary, wrong=wrong), indent=1)+"\n"); print(Path(sys.argv[2]).read_text())
