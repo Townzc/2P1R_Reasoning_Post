@@ -1,0 +1,165 @@
+{
+  "accounting": {
+    "finished_utc": "2026-12-29T16:36:37.729117+00:00",
+    "generation": {
+      "code_commit": "045c27ce9eb8794df9bc498198eb8d8eadd26226",
+      "peak_gpu_memory_MiB_sampled": 70399,
+      "phase": "generation",
+      "success": true,
+      "wall_seconds": 94.83371638506651
+    },
+    "gpu_seconds": "229.17406015098095",
+    "instance_start_utc": "2026-12-29T16:19:55.160000+00:00",
+    "prior_instance_hours": 48.06064166666667,
+    "prior_timed_accelerator_hours": 44.30368368156901,
+    "scoring_excluded": true,
+    "training": {
+      "code_commit": "045c27ce9eb8794df9bc498198eb8d8eadd26226",
+      "peak_gpu_memory_MiB_sampled": 70865,
+      "phase": "training",
+      "success": true,
+      "wall_seconds": 134.34034376591444
+    }
+  },
+  "authority": {
+    "file": "audit/claude/20261227d/NOTE_A800_NEW_MACHINE.md",
+    "revision": "e2311f9fd48312792bf063429ae0f866d025b891"
+  },
+  "comparison": {
+    "loss_differences": [],
+    "loss_steps": 128,
+    "passed": true,
+    "shard_matches": [
+      true,
+      true
+    ],
+    "validation_correct": 242,
+    "validation_count": 500,
+    "validation_differences": []
+  },
+  "device": {
+    "current_uuid_sha256": "4b020d06ad2468a493b5a33e0eb476af00c140197bd5a7afb9ddfea0ab0c4ec8",
+    "driver": "580.126.09",
+    "hash_input": "UTF-8 UUID with prefix and no trailing newline",
+    "model": "NVIDIA A800-SXM4-80GB",
+    "prior_uuid_sha256": "ecb1be68754f8c1153c1f9040798239148d2de4d3a4fdebea0fa8581b86cc601"
+  },
+  "filenames_sha256": {
+    "TRAIN.jsonl": "c36b49648dda0799286486a8d860e050affad71724070f4dc6d62831df02ba53",
+    "VALIDATION.jsonl": "32b808ea1c21c3224d09b019e11cf9eb056b1b51a24ef63bbe9b5aa95abe0645"
+  },
+  "holdout_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+  "inventory": {
+    "append_only_prefixes": {
+      "events.jsonl": true,
+      "logs/util.csv": true
+    },
+    "as_of": "2026-12-29T16:29:04.406159+00:00",
+    "completed_c1": 244,
+    "completed_fits": 141,
+    "eval_versions": {
+      "math-verify": "0.8.0",
+      "torch": "2.8.0",
+      "transformers": "4.56.2",
+      "vllm": "0.11.0"
+    },
+    "evidence_cut": "ce9657f8c3f2ddad0c5d09c36b06a9e37c0be0d2",
+    "llamafactory_revision": "1863f15a7c58b8a69fb1d18235ea85bca26d0484",
+    "matches": 3692,
+    "mounts_matched": true,
+    "note1": 243,
+    "published_c1": 243,
+    "registered_requests_verified": 240,
+    "retirements": 239,
+    "scope": "Active C1 deployment, inputs, checkpoints and receipts. The separate legacy retention inventory is checked at closeout.",
+    "stop_snapshot_members_checked": 2659,
+    "student_files": [
+      {
+        "bytes": 3098962104,
+        "files": 9,
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "student": "qwen_instruct"
+      },
+      {
+        "bytes": 2483026832,
+        "files": 11,
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "student": "llama_instruct"
+      }
+    ],
+    "train_versions": {
+      "accelerate": "1.2.1",
+      "datasets": "3.2.0",
+      "flash-attn": "2.7.4.post1",
+      "llamafactory": "0.9.2.dev0",
+      "pyarrow": "21.0.0",
+      "torch": "2.5.1",
+      "transformers": "4.49.0"
+    }
+  },
+  "loss_sha256": "f68ed2060d83183286b03d007609379c7c96a749e09aade755104e699373aeb6",
+  "ordered_validation_sha256": "5d76c4cd034c405de84ceec42a4a935bbf5ba4f66c475f3c3c85b53d5f7e63b6",
+  "previous_tail": {
+    "full_training_and_main_evaluation_match": true,
+    "name": "a11_c1_det_qwen_instruct_math_20261203_k8_lr1em05_s17_v1",
+    "panels": {
+      "greedy": {
+        "bytes": 33893668,
+        "rows": 5000,
+        "sha256": "29044c9db1afe74ce1e629dda9d99052d2c354edf14ced10861b63dc49de41dd"
+      },
+      "validation": {
+        "bytes": 3186308,
+        "rows": 500,
+        "sha256": "4511e32aa2bd8fef0e2ae1faa6e7a761344c2d6b581fc5fe3231f2b3822b9d15"
+      }
+    },
+    "row_sha256": "37cf68ea6ae19a0c27028a8b38838bcc8002cacefb39e77c6c98d5b179529f30",
+    "training_state_sha256": "81928682ce9113cb69e3eb4ae1f9bea00abd664771c99f7eaefa9a61a9cd5c6e",
+    "unfinished_M1": {
+      "gpu_samples": [
+        0,
+        0,
+        0
+      ],
+      "manifest_only": true,
+      "missing_end": true
+    },
+    "weights_sha256": {
+      "model-00001-of-00002.safetensors": "afacfdffeca3c3a5a9e1285f3fb8bec827cca22b7095405c7e4052c9b95e9b3a",
+      "model-00002-of-00002.safetensors": "3c5f847827134022fae2940aaa0f83db3fedd1e49c2388023c12765faccbdc96"
+    }
+  },
+  "request": {
+    "arm": "L",
+    "attempt": 1,
+    "draw": 20261203,
+    "epoch": 2,
+    "lr": 1e-05,
+    "model": "qwen_instruct",
+    "seed": 17,
+    "task": "math"
+  },
+  "review": "pending",
+  "scope": "Independent transfer control. Excluded from selection, testing and scientific analysis.",
+  "shards": [
+    [
+      "model-00001-of-00002.safetensors",
+      4996670464,
+      "08431bd8fcdeec7fdecf88717a7d26bfd335ee383d6c56cfcdddaa7e1da8dceb"
+    ],
+    [
+      "model-00002-of-00002.safetensors",
+      1178224960,
+      "f90f5a308a736218b2070407f36df86a355aed5505897c0c0fbb8129babbbeb6"
+    ]
+  ],
+  "source": {
+    "measurement_commit": "c3e5de696306aa9ddc0a64a247a16afb23a7a6c8",
+    "release": "a72a90e15a92250a089d0a78118a736d31ad746a",
+    "run": "a11_c1_det_qwen_instruct_math_20261203_l_lr1em05_s17_v1",
+    "training_commit": "045c27ce9eb8794df9bc498198eb8d8eadd26226",
+    "zip_sha256": "c9038d79bf64649d9088fc19ccadf5f27294a58d6b0c3a61f1ebf454010bf9c4"
+  },
+  "test_generated": false
+}
