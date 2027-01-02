@@ -118,9 +118,9 @@ if not missing:
     pred = {"B-a": sum(v == 3e-7 for v in winners.values()) >= 4, "B-b": sum(abs(x) < 2.5 for x in gap.values()) >= 5, "B-c": all(g(m, "P_minus_R")["kind"] == "clear" and g(m, "P_minus_R")["pooled"][0] > 0 for m in (LI, QI)),
             "B-d": all(g(m, "L_minus_R")["kind"] != "clear" for m in (LI, QI)), "B-e": abs(g(QI, "L_minus_R*")["pooled"][0]) <= 1.5, "B-f": all(fixed[m][3e-7]["K8_minus_R"]["kind"] == "equivalent" for m in (LI, QI)),
             "E-a": all(.58 <= x <= .74 for x in S[QI]), "E-b": all(x >= .5 for x in S[LI]), "E-c": float(np.mean([abs(x) for x in off.values()])) < 1.5, "E-d": all(x > y for x, y in a_low.values()), "E-e": sum(.75 <= x <= 1 for x, _ in a_low.values()) >= 5}
-    acc = {m: {a: [round(T[pick[m, d, a]], 2) for d in DRAWS] for a in (*LAST, "R*")} for m in (LI, QI)}; compared = None
+    acc = {m: {a: [T[pick[m, d, a]] for d in DRAWS] for a in (*LAST, "R*")} for m in (LI, QI)}; compared = None
     for f in NEW.rglob("*.json"):
-        doc = load(f) if "ANALYSIS" in f.name.upper() or "RESULT" in f.name.upper() else {}
+        doc = load(f) if "ANALYSIS" in f.name.upper() or "RESULT" in f.name.upper() else {}; doc = doc if "blocks" in doc or not isinstance(doc.get("gsm8k"), dict) else doc["gsm8k"] | dict(decisions=doc["decisions"])
         if isinstance(doc, dict) and set(doc.get("blocks", {})) == {LI, QI}:
             worst, kinds, n = 0., True, 0
             for m in (LI, QI):
@@ -130,10 +130,10 @@ if not missing:
                         if q: n += 1; kinds &= q["classification"] == c["kind"]; worst = max(worst, *(abs(x-y) for x, y in zip(c["pooled"], (q["delta_pp"], q["lower95_pp"], q["upper95_pp"]))))
             compared = dict(file=f.name, contrasts=n, same_classes=kinds, largest_difference_pp=worst, same_predictions=all(pred[k] == v for k, v in doc.get("decisions", {}).items() if k in pred),
                             same_selection=all(doc["blocks"][m]["selection"][a][str(d)]["lr"] == pick[m, d, a][3] and doc["blocks"][m]["selection"][a][str(d)]["epoch"] == pick[m, d, a][4] for m, d, a in pick))
-    out |= dict(chosen={f"{m} {a} {d}": [*pick[m, d, a][3:], val[pick[m, d, a]]] for m, d, a in pick}, accuracy=acc, mean_accuracy={m: {a: round(float(np.mean(v)), 2) for a, v in t.items()} for m, t in acc.items()}, own_rate=own, same_rate={m: {f"{lr:.0e}": c for lr, c in t.items()} for m, t in fixed.items()},
+    out |= dict(chosen={f"{m} {a} {d}": [*pick[m, d, a][3:], val[pick[m, d, a]]] for m, d, a in pick}, accuracy={m: {a: [round(x, 2) for x in v] for a, v in t.items()} for m, t in acc.items()}, mean_accuracy={m: {a: round(float(np.mean(v)), 2) for a, v in t.items()} for m, t in acc.items()}, own_rate=own, same_rate={m: {f"{lr:.0e}": c for lr, c in t.items()} for m, t in fixed.items()},
                 R_3e7_minus_L_3e6=gap, projection_error=off, exponent_low_then_high=a_low, predictions={k: bool(v) for k, v in pred.items()}, published=compared)
     for m in (LI, QI):
-        print(m, json.dumps(out["mean_accuracy"][m]), json.dumps(acc[m]))
+        print(m, json.dumps(out["mean_accuracy"][m]), json.dumps(out["accuracy"][m]))
         for s in own[m]: [print(" own rate", s, k, *(f"{x:.2f}" for x in c["pooled"]), c["kind"], [round(x, 2) for x in c["each"]]) for k, c in own[m][s].items()]
         for lr, t in fixed[m].items(): [print(f" at {lr:.0e}", k, *(f"{x:.2f}" for x in c["pooled"]), c["kind"]) for k, c in t.items()]
     for k in ("chosen", "R_3e7_minus_L_3e6", "projection_error", "exponent_low_then_high", "predictions", "published"): print(k, json.dumps(out[k]))
