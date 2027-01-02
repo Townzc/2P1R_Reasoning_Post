@@ -1,0 +1,203 @@
+{
+  "accounting": {
+    "failed_startup_answers": 0,
+    "finished_utc": "2027-01-02T07:56:21.235984+00:00",
+    "gpu_hour_cap": 62,
+    "gpu_seconds": "257.27467083558440",
+    "instance_start_utc": "2027-01-02T07:40:47.740000+00:00",
+    "phases": {
+      "generation": {
+        "peak_gpu_memory_MiB_sampled": 70399,
+        "phase": "generation",
+        "seconds": "93.53212809935212",
+        "sha256": "eabcd180420596b9a87e4b07d6a31c8d076fcd0d96ee9e717052abec6e1c8ae4",
+        "success": true
+      },
+      "startup_failed": {
+        "peak_gpu_memory_MiB_sampled": 3669,
+        "phase": "generation",
+        "seconds": "32.47945588454604",
+        "sha256": "cbab4d587628f3794fbc69f425215c1cb2cd30c35c3685c9c01d4b643f4314b9",
+        "success": false
+      },
+      "training": {
+        "peak_gpu_memory_MiB_sampled": 80263,
+        "phase": "training",
+        "seconds": "131.26308685168624",
+        "sha256": "6802240bf684dfbaa2a5435b25eb692f5e52f2f9814a4ec1ced5f5519395f246",
+        "success": true
+      }
+    },
+    "post_check_accelerator_seconds": "178427.543491973169367",
+    "post_check_by_block": {
+      "C1": {
+        "cumulative_hours": 45.446212023883,
+        "failed": 3,
+        "hours": 45.446212023883,
+        "seconds": "163606.363285978790573",
+        "timings": 427
+      },
+      "note1": {
+        "cumulative_hours": 49.563206525548104,
+        "failed": 1,
+        "hours": 4.116994501665105,
+        "seconds": "14821.180205994378794",
+        "timings": 303
+      }
+    },
+    "post_check_entries": 730,
+    "post_check_hours": 49.563206525548104,
+    "preceding_accelerator_seconds": "178170.268821137584967",
+    "prior_entries": 727,
+    "reason": "The shared-memory mount denied the loader access to a compiled library. A local temporary directory was used for validation with the same weights.",
+    "scoring_excluded": true,
+    "successful_gpu_seconds": "224.79521495103836"
+  },
+  "authority": {
+    "file": "audit/claude/20261227d/NOTE_A800_NEW_MACHINE.md",
+    "revision": "e2311f9fd48312792bf063429ae0f866d025b891"
+  },
+  "comparison": {
+    "loss_differences": [],
+    "loss_steps": 128,
+    "passed": true,
+    "shard_matches": [
+      true,
+      true
+    ],
+    "validation_correct": 242,
+    "validation_count": 500,
+    "validation_differences": []
+  },
+  "device": {
+    "current_uuid_sha256": "4b020d06ad2468a493b5a33e0eb476af00c140197bd5a7afb9ddfea0ab0c4ec8",
+    "driver": "580.126.09",
+    "hash_input": "UTF-8 UUID including prefix without a trailing newline",
+    "model": "NVIDIA A800-SXM4-80GB",
+    "prior_uuid_sha256": "4b020d06ad2468a493b5a33e0eb476af00c140197bd5a7afb9ddfea0ab0c4ec8",
+    "same_identifier": true
+  },
+  "filenames_sha256": {
+    "TRAIN.jsonl": "c36b49648dda0799286486a8d860e050affad71724070f4dc6d62831df02ba53",
+    "VALIDATION.jsonl": "32b808ea1c21c3224d09b019e11cf9eb056b1b51a24ef63bbe9b5aa95abe0645"
+  },
+  "holdout_sha256": "885857ca78965faa2fd188cb23ff28b15b5c3f22d565264d2de69931455e3d50",
+  "inventory": {
+    "append_only_prefixes": {
+      "events.jsonl": true,
+      "logs/util.csv": true
+    },
+    "as_of": "2027-01-02T07:50:58.341859+00:00",
+    "completed_c1": 265,
+    "completed_fits": 153,
+    "eval_versions": {
+      "math-verify": "0.8.0",
+      "torch": "2.8.0",
+      "transformers": "4.56.2",
+      "vllm": "0.11.0"
+    },
+    "evidence_cut": "03eeb8368e3d5c23948210fe6989eda8111ecc52",
+    "llamafactory_revision": "1863f15a7c58b8a69fb1d18235ea85bca26d0484",
+    "matched_manifest_sha256": "fdc32848e7a1326ed7ea5b777fb4b72f4748f3f2dbebd32f0e313b7764ff060e",
+    "matches": 3861,
+    "mounts_matched": true,
+    "note1": 265,
+    "published_c1": 262,
+    "registered_requests_verified": 240,
+    "retirements": 257,
+    "scope": "Active C1 inputs, state and receipts. The retained inventory on the two volumes is checked separately.",
+    "stop_snapshot_members_checked": 2659,
+    "student_files": {
+      "llama_instruct": {
+        "matched": 11,
+        "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+        "size": 2483026832
+      },
+      "qwen_instruct": {
+        "matched": 9,
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "size": 3098962104
+      }
+    },
+    "train_versions": {
+      "accelerate": "1.2.1",
+      "datasets": "3.2.0",
+      "flash-attn": "2.7.4.post1",
+      "llamafactory": "0.9.2.dev0",
+      "pyarrow": "21.0.0",
+      "torch": "2.5.1",
+      "transformers": "4.49.0"
+    }
+  },
+  "loss_sha256": "f68ed2060d83183286b03d007609379c7c96a749e09aade755104e699373aeb6",
+  "ordered_validation_sha256": "5d76c4cd034c405de84ceec42a4a935bbf5ba4f66c475f3c3c85b53d5f7e63b6",
+  "request": {
+    "arm": "L",
+    "draw": 20261203,
+    "epoch": 2,
+    "lr": 1e-05,
+    "model": "qwen_instruct",
+    "seed": 17,
+    "task": "math"
+  },
+  "resumption": {
+    "first_fit": "a11_c1_det_qwen_instruct_math_20261204_l_lr1em05_s17_v1",
+    "last_fit": "a11_c1_det_qwen_instruct_math_20261204_r_lr3em07_s17_v1",
+    "previous_stop_utc": "2026-12-29T22:19:50.744096+00:00",
+    "published_endpoints": 265,
+    "receipt_cut": "65e3a9b6ca576d0e689a9bddb2cc8d530895e4be",
+    "retirements": 261,
+    "verified": [
+      {
+        "main_sha256": "6a01cc1b5546aae796b9290b78114bb5457d32ed5fd7d411fdeb54a8bde83e7f",
+        "name": "a11_c1_det_qwen_instruct_math_20261204_r_lr3em07_s17_v1_step128",
+        "note1_sha256": "b9d236d4b2769163f137ee4b25280a25e9f702df35b7ab82a44999affc07d8df",
+        "retired_utc": "2027-01-02T07:52:11.557049+00:00",
+        "retirement_sha256": "21bb758d8274b27ba3b61a71a152da356bffc14a3f624f4c346b32975a41871d"
+      },
+      {
+        "main_sha256": "8bf5a5e46c80817c41935be80a0c5bf0e83708fdcbb8d27311d332a9fbf4237c",
+        "name": "a11_c1_det_qwen_instruct_math_20261204_r_lr3em07_s17_v1_step256",
+        "note1_sha256": "62cccbf41641a81b2508cca8f0cf127c0f499bbd104d6e4a559b17e86c25f404",
+        "retired_utc": "2027-01-02T07:54:47.780266+00:00",
+        "retirement_sha256": "ec9b7ffcd3c51982821cdc1af4ee8dfff1d9b0bcaf9082012283905169426146"
+      },
+      {
+        "main_sha256": "3b72f52fe0343adf0e0ba718997e8eed1ccf87513436c61b590b7ce48498be10",
+        "name": "a11_c1_det_qwen_instruct_math_20261204_r_lr3em07_s17_v1_step512",
+        "note1_sha256": "909efaaa0f267f9c9f30bea583ee373afbef4b71d43566453ddf2d0807b53ea1",
+        "retired_utc": "2027-01-02T07:55:54.876704+00:00",
+        "retirement_sha256": "5d00a9940be8afdd5860bf42f9da199ce94e57977141e1eceecf13b738c555e0"
+      },
+      {
+        "main_sha256": "7250b8842f9288d890887e38bb7a7d8c71fb4ab8634e0a22933c238ee15210ef",
+        "name": "a11_c1_det_qwen_instruct_math_20261204_r_lr3em07_s17_v1",
+        "note1_sha256": "40a91818e50e2dba04c30b0c740e952e0e62c03404066e0f1bab07bd5f551f49",
+        "retired_utc": "2027-01-02T07:53:37.159430+00:00",
+        "retirement_sha256": "5917df07924b6042b7c0825c795fbc2b0a47d3e429baca6292a26d5aead02867"
+      }
+    ]
+  },
+  "review": "pending",
+  "scope": "Independent transfer control excluded from selection and analysis.",
+  "shards": [
+    [
+      "model-00001-of-00002.safetensors",
+      4996670464,
+      "08431bd8fcdeec7fdecf88717a7d26bfd335ee383d6c56cfcdddaa7e1da8dceb"
+    ],
+    [
+      "model-00002-of-00002.safetensors",
+      1178224960,
+      "f90f5a308a736218b2070407f36df86a355aed5505897c0c0fbb8129babbbeb6"
+    ]
+  ],
+  "source": {
+    "measurement_commit": "c3e5de696306aa9ddc0a64a247a16afb23a7a6c8",
+    "release": "a72a90e15a92250a089d0a78118a736d31ad746a",
+    "run": "a11_c1_det_qwen_instruct_math_20261203_l_lr1em05_s17_v1",
+    "training_commit": "045c27ce9eb8794df9bc498198eb8d8eadd26226",
+    "zip_sha256": "c9038d79bf64649d9088fc19ccadf5f27294a58d6b0c3a61f1ebf454010bf9c4"
+  },
+  "test_generated": false
+}
