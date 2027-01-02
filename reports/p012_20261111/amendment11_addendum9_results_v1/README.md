@@ -8,6 +8,12 @@ New weights use an isolated directory on the shared volume. At inventory time th
 
 C1 starts with the 20261203 Qwen Instruct GSM8K R control at 1e-5. The no-save trace and the model-export trace use the same 1,024-update schedule. Individual result tables identify their review status.
 
+## Combined results
+
+The [combined analysis](analysis/combined/README.md) covers 171 training fits, 288 trained checkpoints and four untuned evaluations. The [separate measurements](note1/README.md) cover 300 M1 settings including 14 verified reconstructions, four M2 prompt comparisons and 24 M3 sampling evaluations. Independent review of the combined release is pending.
+
+The [January transfer](verification/RELOCATION_20270102/README.md) reproduced the 128 losses, two final shards and all 500 validation outcomes. The [retained inventory](verification/RELOCATION_20270102/RETAINED.json) and [restart history](verification/RELOCATION_20270102/RESUMPTION.md) document the earlier work. The [closeout](CLOSEOUT.json) matched all 292 host records and 288 retirement receipts.
+
 ## Reviewed GSM8K results
 
 **None of the four fine-tuning allocations exceeded the untuned Qwen Instruct baseline on GSM8K when the prompt was selected on validation.** The untuned model answered 968 of 1,319 test questions correctly (73.39%). The two highest three-draw means were 72.23% for K8 and 72.15% for P. Their respective differences from this baseline were −1.16 points [−3.16, +0.91] and −1.24 points [−3.26, +0.81]. Both intervals include zero.
@@ -34,6 +40,18 @@ C1-a, C1-b, C1-c, C1-m and C1-o held. C1-d failed because the Llama L − R diff
 The five registered 95% intervals comparing final allocations lie strictly inside the registered ±3 percentage point range. L minus R was +0.19 [−0.47, +0.82] points. The P minus R interval also excludes zero, so a small positive difference and equivalence under this margin are compatible.
 
 The untuned score uses one test pass with the validation-selected prompt. P had the highest mean, 0.63 points above this reference [−0.43, +1.69]. The intervals for all four allocations relative to this prompt-selected reference include zero. The fixed-prompt validation flag in the block table uses 151/500. Prompt comparisons are descriptive.
+
+## Qwen Instruct on MATH
+
+The [three-draw results](analysis/math_qwen_instruct/README.md) use validation to choose the learning rate for each allocation and draw. Independent review is pending.
+
+| Untuned with M2 prompt | L | P | K8 | R | P − R, pp [95% interval] |
+|---:|---:|---:|---:|---:|---:|
+| 54.50% | 45.92% | 45.54% | 45.05% | 45.86% | −0.32 [−1.15, +0.48] |
+
+With the validation-selected prompt, the untuned model answered 2,725 of 5,000 questions correctly. The highest three-draw mean among the four final allocations was 45.92% for L, 8.58 points below that baseline. This prompt comparison is descriptive.
+
+The paired L minus R difference was +0.06 [−0.57, +0.69] points. With the common rate 3e-6, the P minus R difference was +9.63 [+8.75, +10.50] points. The common-rate comparison did not determine the validation choices.
 
 ## Scope of the fixed-prompt flag
 
