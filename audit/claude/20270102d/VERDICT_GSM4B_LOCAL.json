@@ -1,0 +1,14 @@
+{
+ "object": "Independent A800 comparison of two GSM8K training schedules for Qwen3.5-4B, revision 2",
+ "packet": "amendment11_gsm4b_local_review_v2",
+ "target_commit": "e39b4d9e2296c7e1cfb4a875152c126dda0896c5",
+ "verdict": "accepted",
+ "scope": "One R and L pair after S1, within the 62-hour cap and before the registered latest start. Descriptive only, never pooled with the service runs",
+ "checks": [
+  "The exported weights keep the trained update: 0.998 to 1.004 across 24 simulated cases, against 0.29 for nearest rounding of an update of the size expected for R",
+  "The gate refuses ten kinds of faulty records before any answer is generated",
+  "64 tests pass and the registration check passes on the full commit",
+  "Admission is refused above 61 hours"
+ ],
+ "review": "audit/claude/20270102d/REVIEW_GSM4B_LOCAL_V2.md"
+}
