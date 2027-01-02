@@ -1,0 +1,12 @@
+{
+ "object": "Independent A800 comparison of two GSM8K training schedules for Qwen3.5-4B",
+ "packet": "amendment11_gsm4b_local_review_v1",
+ "target_commit": "e5b6a8e02e30978ab56310d67acb1873a2612eb4",
+ "verdict": "changes_requested",
+ "required_changes": [
+  "Evaluate the trained update in full. Rounding base plus LoRA delta straight to bfloat16 removes updates below half a unit, which mostly affects R. Use seeded unbiased rounding or evaluate without merging, and check the kept share of the update and the supervised loss before generation",
+  "Wait for the owner's decision on S1 and adjust the admission conditions or the planning allowance accordingly",
+  "State that both learning rates are carried over from the service and were not selected locally"
+ ],
+ "review": "audit/claude/20270102c/REVIEW_GSM4B_LOCAL.md"
+}
