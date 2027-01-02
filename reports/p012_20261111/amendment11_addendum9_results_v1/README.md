@@ -10,7 +10,7 @@ C1 starts with the 20261203 Qwen Instruct GSM8K R control at 1e-5. The no-save t
 
 ## Combined results
 
-The [combined analysis](analysis/combined/README.md) covers 171 training fits, 288 trained checkpoints and four untuned evaluations. The [separate measurements](note1/README.md) cover 300 M1 settings including 14 verified reconstructions, four M2 prompt comparisons and 24 M3 sampling evaluations. Independent review of the combined release is pending.
+The [combined analysis](analysis/combined/README.md) covers 171 training fits, 288 trained checkpoints and four untuned evaluations. The [separate measurements](note1/README.md) cover 300 M1 settings including 14 verified reconstructions, four M2 prompt comparisons and 24 M3 sampling evaluations. **[Independent review](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/REVIEW_C1_QWEN_MATH_AND_CLOSEOUT.md) passed.** The [verdict](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/VERDICT_C1_QWEN_MATH.json) covers the results at `091e729c6`.
 
 The [January transfer](verification/RELOCATION_20270102/README.md) reproduced the 128 losses, two final shards and all 500 validation outcomes. The [retained inventory](verification/RELOCATION_20270102/RETAINED.json) and [restart history](verification/RELOCATION_20270102/RESUMPTION.md) document the earlier work. The [closeout](CLOSEOUT.json) matched all 292 host records and 288 retirement receipts.
 
@@ -43,7 +43,7 @@ The untuned score uses one test pass with the validation-selected prompt. P had 
 
 ## Qwen Instruct on MATH
 
-The [three-draw results](analysis/math_qwen_instruct/README.md) use validation to choose the learning rate for each allocation and draw. Independent review is pending.
+The [three-draw results](analysis/math_qwen_instruct/README.md) use validation to choose the learning rate for each allocation and draw. [Independent review](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/REVIEW_C1_QWEN_MATH_AND_CLOSEOUT.md) passed at `7e07e8979`.
 
 | Untuned with M2 prompt | L | P | K8 | R | P − R, pp [95% interval] |
 |---:|---:|---:|---:|---:|---:|

@@ -1,4 +1,6 @@
-# C1 descriptive measurements pending review
+# C1 · Descriptive measurements
+
+**[Independent review](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/REVIEW_C1_QWEN_MATH_AND_CLOSEOUT.md) passed.** The [verdict](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/VERDICT_C1_QWEN_MATH.json) covers the results at `091e729c6`.
 
 The [analysis](ANALYSIS.json) covers 300 M1 settings, all four prompt comparisons and 24 one-draw MATH evaluations. Fourteen M1 measurements use verified exact reconstructions. The three untuned draws share one holdout per model and task. These measurements do not enter the original C1 decisions or predictions.
 
@@ -32,6 +34,8 @@ Each of the 24 final checkpoints produced one completion per question at tempera
 |---|---:|---:|---:|---:|---:|---:|
 | Llama Instruct | 27.58% | 28.24% | 27.65% | 23.63% | +3.95 [+3.18, +4.72] | +0.66 [−0.11, +1.40] |
 | Qwen Instruct | 38.83% | 40.67% | 39.79% | 35.19% | +3.64 [+2.79, +4.49] | +1.83 [+1.00, +2.66] |
+
+At the same 3e-6 rate and final checkpoints, L minus R was 6.81 points with greedy decoding and 3.95 points with sampling for Llama Instruct. The gap was 10.01 points with greedy decoding and 3.64 points with sampling for Qwen Instruct. The [C1 primary comparison](../analysis/combined/README.md) selects a separate learning rate for each allocation and draw.
 
 ## Frozen descriptive predictions
 

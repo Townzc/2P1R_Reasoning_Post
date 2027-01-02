@@ -1,4 +1,6 @@
-# C1 results pending independent review
+# C1 · Combined results
+
+**[Independent review](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/REVIEW_C1_QWEN_MATH_AND_CLOSEOUT.md) passed.** The [verdict](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/VERDICT_C1_QWEN_MATH.json) covers the results at `091e729c6`.
 
 The validation split determines learning rates and early stopping. Greedy contrasts average the three new draws before paired resampling. [Analysis and predictions](ANALYSIS.json)
 
@@ -34,6 +36,8 @@ These are greedy test accuracies averaged over the three draws. Differences are 
 |---|---|
 | Met | C1-a, C1-b, C1-c, C1-g, C1-h, C1-j, C1-m, C1-n, C1-o |
 | Missed | C1-d, C1-e, C1-f, C1-i, C1-k, C1-l |
+
+Seven of the eight [additional MATH predictions](../../../amendment11_addendum14_results_v1/analysis/MATH_N.json) were met. N-c required P minus R at 1e-6 to reach 5 points on each of five draws. Qwen Instruct on draw 20261203 missed that cutoff at 4.96 points. These checks cover the MATH portion of Addendum 14. The GSM8K expansion has a separate review.
 
 ## Recorded hours
 

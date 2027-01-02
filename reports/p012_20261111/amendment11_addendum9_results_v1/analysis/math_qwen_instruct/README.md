@@ -1,4 +1,6 @@
-# C1 results pending independent review
+# C1 · Qwen Instruct on MATH
+
+**[Independent review](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/REVIEW_C1_QWEN_MATH_AND_CLOSEOUT.md) passed.** The [verdict](https://github.com/Townzc/2P1R_Reasoning_Post/blob/7e07e897970cdb45ca67aab17da86277ec62b927/audit/claude/20270102f/VERDICT_C1_QWEN_MATH.json) covers the results at `091e729c6`.
 
 The validation split determines learning rates and early stopping. Greedy contrasts average the three new draws before paired resampling. [Analysis and predictions](ANALYSIS.json)
 
@@ -60,7 +62,7 @@ The first column compares each final allocation with the untuned model under the
 | C1-k | No |
 | C1-l | No |
 
-The [combined analysis](../combined/README.md) resolves the predictions requiring multiple blocks. Independent review of the numerical report at `da447ad06` and this summary is pending.
+The [combined analysis](../combined/README.md) resolves the predictions requiring multiple blocks.
 
 ## Compute for this block
 
