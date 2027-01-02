@@ -11,6 +11,7 @@ from importlib import metadata
 from pathlib import Path
 
 from . import core as c
+from . import quality
 
 
 def parameters(model):
@@ -130,7 +131,11 @@ def train(work, base, merged, arm, x):
                 print(arm, "saved", i + 1, flush=True)
     c.check_training(list(map(json.loads, (work / "train.jsonl").read_bytes().splitlines())), x, arm)
     model.eval()
+    opt.zero_grad(set_to_none=True)
     adapter.export(base, merged, modules)
+    check = adapter.preflight(arm, x, model, modules, merged, "cuda")
+    c.write(work / "MERGE.json", check)
+    quality.check(check, arm)
     torch.cuda.synchronize()
     return {
         "arm": arm,
@@ -139,6 +144,7 @@ def train(work, base, merged, arm, x):
         "states": states,
         "fused_delta": True,
         "trace_sha256": c.digest(work / "train.jsonl"),
+        "merge_sha256": c.digest(work / "MERGE.json"),
         "merged": {f.name: c.digest(f) for f in sorted(merged.iterdir())},
         "peak_bytes": torch.cuda.max_memory_allocated(),
     }
@@ -211,15 +217,16 @@ def generate(work, arm, prompts, engine, sampling):
 
 
 def evaluate(work, merged, arm, x):
-    from vllm import LLM, SamplingParams
-
     fit = c.read(work / "train.json")
+    quality.validate(work, fit, arm)
     c.need(
         fit["arm"] == arm
         and fit["trace_sha256"] == c.digest(work / "train.jsonl")
         and {p.name: c.digest(p) for p in merged.iterdir()} == fit["merged"],
         "Checkpoint changed",
     )
+    from vllm import LLM, SamplingParams
+
     engine = LLM(**engine_kwargs(merged))
     return generate(work, arm, x["prompts"], engine, SamplingParams)
 

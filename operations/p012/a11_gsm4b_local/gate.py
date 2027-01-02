@@ -14,7 +14,7 @@ from . import core as c
 
 CODE = Path("operations/p012/a11_gsm4b_local")
 REPORT = Path("reports/p012_20261111")
-PACKET = REPORT / "amendment11_gsm4b_local_review_v1"
+PACKET = REPORT / "amendment11_gsm4b_local_review_v2"
 RESULTS = REPORT / "amendment11_gsm4b_local_results_v1"
 VERDICT = "VERDICT_GSM4B_LOCAL.json"
 PRIOR = "1d88f8bdb55befbe7ea1bca20ed4ca5b2c0e92ef"

@@ -122,6 +122,65 @@ def tiny():
     }
 
 
+def rounding():
+    import torch
+
+    from . import adapter, quality
+
+    c.need(not torch.cuda.is_initialized(), "CPU only")
+
+    def gen(seed=quality.SEED):
+        return torch.Generator(device="cpu").manual_seed(seed)
+
+    # Four interior points on the same BF16 grid, reflected around zero.
+    offsets = torch.tensor([0.0, 0.125, 0.25, 0.5, 0.75, 0.875, 1.0], dtype=torch.float64)
+    w = 1.0 + offsets / 128
+    full = torch.cat([w, -w]).repeat(100000, 1)
+    rounded = adapter.stochastic(full, gen())
+    c.need(torch.equal(rounded, adapter.stochastic(full, gen())), "RNG not replayable")
+    c.need(not torch.equal(rounded, adapter.stochastic(full, gen(999))), "No seed effect")
+    converted = (rounded.double().abs() - 1) * 128
+    c.need(
+        ((converted == 0) | (converted == 1)).all().item() and (rounded.sign() == full.sign()).all().item(),
+        "Rounded outside brackets",
+    )
+    error = (converted.mean(0) - offsets.repeat(2)).abs().max().item()
+    c.need(error < 0.006, "Biased grid frequency")
+    grid = torch.tensor(
+        [0.0, -0.0, 2.0**-126, -(2.0**-126), -0.5, 0.25, 1.0, -1.0, 4.0, -4.0], dtype=torch.float64
+    )
+    c.need(torch.equal(adapter.stochastic(grid, gen()).double(), grid), "Representable input changed")
+    # The three fused slices are given different signed updates.
+    base = torch.nn.Linear(128, 512, bias=False, dtype=torch.bfloat16)
+    rng = gen()
+    base.weight.data.fill_(0.0625)
+    op = adapter.Project(base, [128, 128, 256], rng, rank=4)
+    for i, (a, b) in enumerate(zip(op.down, op.up, strict=True)):
+        a.data.fill_(1 / 128)
+        b.data.fill_([0.005, -0.002, 0.006][i])
+    result = op.merged(gen())
+    delta = torch.cat([b.double() @ a.double() for a, b in zip(op.down, op.up, strict=True)])
+    expected = torch.stack([((result.double() - base.weight.double()) * delta).sum(), delta.square().sum()])
+    dot, norm = op.retention(result)
+    torch.testing.assert_close(torch.tensor([dot, norm], dtype=torch.float64), expected)
+    c.need(0.98 <= dot / norm <= 1.02, "Fused projection attenuation")
+    near = (base.weight.double() + delta).to(torch.bfloat16)
+    c.need(op.retention(near)[0] == 0.0, "Synthetic sensitivity control")
+    c.need(not torch.cuda.is_initialized(), "Unexpected device")
+    return {
+        "cuda_initialized": False,
+        "reproducible": True,
+        "other_seed_changes_draws": True,
+        "seed": quality.SEED,
+        "rows": len(full),
+        "max_abs_frequency_error": error,
+        "bracketed": True,
+        "fused_retention": dot / norm,
+        "nearest_retention": 0.0,
+        "exact_grid": True,
+    }
+
+
 def real(base):
     import torch
 
@@ -170,9 +229,16 @@ def real(base):
             )
             checked += 1
         c.need(checked == 739, "Missing export tensor")
+        reloaded = adapter.load(target, "cpu", reloaded=True)
+        with torch.inference_mode():
+            hh = reloaded.model(input_ids=torch.tensor([[1, 3, 7, 2]]), use_cache=False).last_hidden_state
+            check = reloaded.lm_head(hh[0, -1])
+            torch.testing.assert_close(check, out, atol=0, rtol=0)
+        c.need(not torch.cuda.is_initialized(), "Unexpected GPU")
     return {
         "verified_files": assets,
         "zero_export_tensors": checked,
+        "untied_zero_forward_exact": True,
         "language_tensors": 426,
         "modules": len(mods),
         "trainable": totals,
@@ -218,5 +284,5 @@ def inference(base):
 if __name__ == "__main__":
     import sys
 
-    fun = {"tiny": tiny, "real": real, "inference": inference}[sys.argv[1]]
+    fun = {"tiny": tiny, "real": real, "inference": inference, "rounding": rounding}[sys.argv[1]]
     print(c.enc(fun(*(Path(k) for k in sys.argv[2:]))).decode(), end="")

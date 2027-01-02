@@ -10,7 +10,33 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from . import quality
 from .core import ADAPTER, SEED, need, read, write
+
+
+@torch.no_grad()
+def stochastic(full, generator):
+    """Choose adjacent BF16 grid points with probability proportional to distance.
+
+    Work on magnitudes so crossing zero and negative values use the same bit ordering.
+    The distance calculation and uniform draws both use FP64.
+    """
+    need(full.dtype == torch.float64, "Expected FP64 for rounding")
+    mag = full.abs()
+    near = mag.float().to(torch.bfloat16)
+    ref = near.double()
+    # The next positive BF16 number has one higher bit pattern. At exactly zero
+    # the upward neighbor is chosen as the alternative, with probability zero.
+    direction = torch.where(mag >= ref, 1, -1).to(torch.int16)
+    other = (near.contiguous().view(torch.int16) + direction).view(torch.bfloat16)
+    probability = (mag - ref) / (other.double() - ref)
+    # Keep representable values exact. Non-finite inputs fail before evaluation.
+    chosen = torch.where(
+        torch.rand(full.shape, dtype=torch.float64, device=full.device, generator=generator) < probability,
+        other,
+        near,
+    )
+    return torch.where(full < 0, -chosen, chosen)
 
 
 class Project(nn.Module):
@@ -40,19 +66,43 @@ class Project(nn.Module):
         ]
         return self.base(x) + (deltas[0] if len(deltas) == 1 else torch.cat(deltas, dim=-1))
 
-    @torch.no_grad()
-    def merged(self):
-        # Only the output head is adapted. Its frozen weights may also back the input table.
-        weight = self.base.weight
-        out = torch.empty_like(weight, device="cpu")
+    def chunks(self):
         cursor = 0
         for a, b in zip(self.down, self.up, strict=True):
-            for part in b.split(4096):
+            for part in b.split(2048):
                 sl = slice(cursor, cursor + len(part))
-                out[sl].copy_((weight[sl].float() + part @ a).to(weight.dtype))
+                yield sl, part.double() @ a.double()
                 cursor += len(part)
-        need(cursor == len(weight), "Merge width")
+        need(cursor == len(self.base.weight), "Merge width")
+
+    @torch.no_grad()
+    def merged(self, generator=None):
+        weight = self.base.weight
+        if generator is None:
+            generator = torch.Generator(device=weight.device).manual_seed(quality.SEED)
+        out = torch.empty_like(weight, device="cpu")
+        for sl, delta in self.chunks():
+            target = weight[sl].double() + delta
+            # The FP32 branch is used only for the miniature CPU model.
+            if weight.dtype == torch.float32 and weight.device.type == "cpu":
+                out[sl].copy_(target.float())
+            else:
+                need(weight.dtype == torch.bfloat16, "Unexpected precision for merge")
+                out[sl].copy_(stochastic(target, generator))
         return out
+
+    @torch.no_grad()
+    def retention(self, exported):
+        weight = self.base.weight
+        need(
+            weight.dtype == exported.dtype == torch.bfloat16 and exported.shape == weight.shape,
+            "Wrong reloaded projection",
+        )
+        parts = []
+        for sl, delta in self.chunks():
+            kept = exported[sl].double() - weight[sl].double()
+            parts.append(torch.stack([(kept * delta).sum(), delta.square().sum()]))
+        return torch.stack(parts).sum(0).tolist()
 
 
 def attach(model, rank=32, expected=None):
@@ -91,7 +141,7 @@ def attach(model, rank=32, expected=None):
     return modules, totals
 
 
-def load(model_dir, device):
+def load(model_dir, device, *, reloaded=False):
     """The 426 language tensors are mapped explicitly. Vision and MTP are excluded."""
     from safetensors import safe_open
     from transformers.initialization import no_init_weights
@@ -101,7 +151,10 @@ def load(model_dir, device):
     )
 
     cfg = read(model_dir / "config.json")["text_config"]
-    need(cfg["tie_word_embeddings"] and cfg["num_hidden_layers"] == 32, "Unexpected Qwen config")
+    need(
+        cfg["tie_word_embeddings"] is (not reloaded) and cfg["num_hidden_layers"] == 32,
+        "Unexpected Qwen config",
+    )
     cfg = Qwen3_5TextConfig(**cfg)
     cfg._attn_implementation = "sdpa"
     dtype = torch.get_default_dtype()
@@ -121,10 +174,17 @@ def load(model_dir, device):
                 if key.startswith("model.language_model."):
                     dst = key.replace("model.language_model.", "model.", 1)
                     tensors[dst] = f.get_tensor(key)
-    need(len(tensors) == 426 and "lm_head.weight" not in index, "Unexpected tensor count")
-    tensors["lm_head.weight"] = tensors["model.embed_tokens.weight"]
+                elif key == "lm_head.weight" and reloaded:
+                    tensors[key] = f.get_tensor(key)
+    need(
+        len(tensors) == 426 + int(reloaded) and ("lm_head.weight" in index) == reloaded,
+        "Unexpected tensor count",
+    )
+    if not reloaded:
+        tensors["lm_head.weight"] = tensors["model.embed_tokens.weight"]
     model.load_state_dict(tensors, strict=True, assign=True)
-    model.lm_head.weight = model.model.embed_tokens.weight
+    if not reloaded:
+        model.lm_head.weight = model.model.embed_tokens.weight
     # Preserve the checkpoint's FP32 decay terms and linear-attention norms.
     full = {k for k, t in tensors.items() if t.dtype == torch.float32}
     need(
@@ -134,7 +194,10 @@ def load(model_dir, device):
     need(all(t.dtype == torch.bfloat16 for k, t in tensors.items() if k not in full), "Base dtype")
     model.to(device=device)
     need(model.model.rotary_emb.inv_freq.dtype == torch.float32, "RoPE precision")
-    need(model.lm_head.weight.data_ptr() == model.model.embed_tokens.weight.data_ptr(), "Tied input")
+    tied = model.lm_head.weight.data_ptr() == model.model.embed_tokens.weight.data_ptr()
+    need(tied != reloaded, "Incorrect embedding tie")
+    if reloaded:
+        return model.requires_grad_(False)
     modules, totals = attach(model, expected=ADAPTER)
     return model, modules, totals
 
@@ -167,6 +230,7 @@ def export(model_dir, target, modules):
 
     index = read(model_dir / "model.safetensors.index.json")["weight_map"]
     need(set(modules) - {"lm_head.weight"} <= set(index), "Unbound adapted layer")
+    generator = torch.Generator(device=modules["lm_head.weight"].base.weight.device).manual_seed(quality.SEED)
     target.mkdir(mode=0o700)
     for p in model_dir.iterdir():
         if p.name not in ("config.json", "model.safetensors.index.json") and p.name not in index.values():
@@ -180,14 +244,46 @@ def export(model_dir, target, modules):
         values = {}
         with safe_open(model_dir / shard, framework="pt", device="cpu") as f:
             for key in sorted(f.keys()):
-                values[key] = modules[key].merged() if key in modules else f.get_tensor(key)
+                values[key] = modules[key].merged(generator) if key in modules else f.get_tensor(key)
             total += sum(v.numel() * v.element_size() for v in values.values())
             save_file(values, target / shard, metadata={"format": "pt"})
         del values
-    head = modules["lm_head.weight"].merged()
+    head = modules["lm_head.weight"].merged(generator)
     index["lm_head.weight"] = "local-output-head.safetensors"
     save_file({"lm_head.weight": head}, target / index["lm_head.weight"], metadata={"format": "pt"})
     write(
         target / "model.safetensors.index.json",
         {"metadata": {"total_size": total + head.numel() * head.element_size()}, "weight_map": index},
     )
+
+
+@torch.no_grad()
+def supervised(model, x, device):
+    """All 512 training targets, once with separate adapters and once after export."""
+    parts = []
+    used = 0
+    seen = []
+    for batch in x["batches"][:64]:
+        for ids in (batch[:4], batch[4:]):
+            total, n = loss(model, [x["training"][j] for j in ids], device)
+            parts.append(total.item())
+            used += n
+            seen.extend(ids)
+    need(sorted(seen) == list(range(512)) and used == 80401 and len(parts) == 128, "Loss evaluation coverage")
+    return used, math.fsum(parts)
+
+
+@torch.no_grad()
+def preflight(arm, x, model, modules, merged, device):
+    """Compare the actual tensors reloaded from disk to each original projection."""
+    model.eval()
+    merged_model = load(merged, device, reloaded=True)
+    merged_model.eval()
+    terms = {k: [] for k in quality.GROUPS}
+    for name, op in modules.items():
+        dst = name.replace("model.language_model.", "model.", 1)
+        tensor = merged_model.get_parameter(dst)
+        terms[quality.category(name)].append(op.retention(tensor))
+    before = supervised(model, x, device)
+    after = supervised(merged_model, x, device)
+    return quality.record(arm, terms, before, after)

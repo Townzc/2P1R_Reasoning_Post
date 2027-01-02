@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace as Obj
 from unittest.mock import patch
 
-from . import analysis, inputs, phase, worker
+from . import analysis, inputs, phase, quality, worker
 from . import core as c
 from . import gate as g
 
@@ -84,6 +84,8 @@ def synthetic(root, arm, stage, fd):
             token = c.enc([arm, k])
             (work / f"state-{k}.pt").write_bytes(token)
             states.append({"step": k, "bytes": len(token), "sha256": c.sha(token)})
+        terms = {k: [(1.0, 1.0)] * v for k, v in quality.PROJECTIONS.items()}
+        c.write(work / "MERGE.json", quality.record(arm, terms, (80401, 31000.0), (80401, 31042.0)))
         keys = set(c.read(g.PACKET / "BASE.json")) | {"local-output-head.safetensors"}
         result = {
             "arm": arm,
@@ -92,6 +94,7 @@ def synthetic(root, arm, stage, fd):
             "fused_delta": True,
             "states": states,
             "trace_sha256": c.digest(work / "train.jsonl"),
+            "merge_sha256": c.digest(work / "MERGE.json"),
             "merged": {k: c.sha(k.encode()) for k in keys},
         }
     else:

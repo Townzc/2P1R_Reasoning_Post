@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import core as c
 from . import gate as g
+from . import quality
 
 MODULE = "operations.p012.a11_gsm4b_local.phase"
 
@@ -67,6 +68,7 @@ def verify_phase(work, arm, phase, x):
     obj = c.read(work / f"{phase}.json")
     c.need((obj["arm"], obj["phase"], obj["environment"]) == (arm, phase, g.ENV[phase]), "Wrong phase result")
     if phase == "train":
+        quality.validate(work, obj, arm)
         trace = work / "train.jsonl"
         c.need(
             obj["counts"] == c.ADAPTER

@@ -7,7 +7,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from operations.p012.a11_gsm4b_local import analysis, dispatch, phase, rehearsal, worker
+from operations.p012.a11_gsm4b_local import (
+    analysis,
+    dispatch,
+    phase,
+    quality,
+    rehearsal,
+    worker,
+)
 from operations.p012.a11_gsm4b_local import core as c
 from operations.p012.a11_gsm4b_local import gate as g
 
@@ -93,10 +100,10 @@ class ReviewAndBudget(unittest.TestCase):
         return g.decision(self.ledger, self.at)
 
     def test_exact_boundary(self):
-        self.assertEqual(g.seconds(self.budget_at("218700")["projected_seconds"]), 223200)
+        self.assertEqual(g.seconds(self.budget_at("219600")["projected_seconds"]), 223200)
 
     def test_over_limit_by_microsecond(self):
-        self.assertRaises(ValueError, self.budget_at, "218700.000001")
+        self.assertRaises(ValueError, self.budget_at, "219600.000001")
 
     def test_prior_undercount(self):
         self.ledger["used_seconds"] = "1"
@@ -342,7 +349,133 @@ class PublicChecks(unittest.TestCase):
         self.assertRaises(ValueError, analysis.describe, p, {"L": [], "R": []})
 
     def test_budget_and_plan_serializable(self):
-        self.assertEqual(json.loads(c.enc(dispatch.plan()))["planned_seconds"], 4500)
+        self.assertEqual(json.loads(c.enc(dispatch.plan()))["planned_seconds"], 3600)
+
+
+class MergeGuard(unittest.TestCase):
+    def proof(self, ratio=1.0, after=80401.0, group=None):
+        terms = {
+            key: [(0.0, 0.0)] * (n - 1) + [(ratio if group in (None, key) else 1.0, 1.0)]
+            for key, n in quality.PROJECTIONS.items()
+        }
+        return quality.record("R", terms, (80401, 80401.0), (80401, after))
+
+    def test_exact_bounds(self):
+        for ratio in (0.98, 1.0, 1.02):
+            quality.check(self.proof(ratio), "R")
+
+    def test_bad_single_group_despite_good_total(self):
+        for group in quality.GROUPS:
+            for ratio in (0.9799, 1.0201):
+                proof = self.proof(ratio=ratio, group=group)
+                self.assertTrue(0.98 <= proof["retention"]["overall"]["fraction"] <= 1.02)
+                self.assertRaises(ValueError, quality.check, proof, "R")
+
+    def test_missing_or_invented_group(self):
+        proof = self.proof()
+        del proof["retention"]["attn"]
+        self.assertRaises(ValueError, quality.check, proof, "R")
+        self.assertRaises(ValueError, quality.category, "embedding.bias")
+
+    def test_group_inventory(self):
+        names = [
+            "model.language_model.layers.3.linear_attn.in_proj_qkv.weight",
+            "model.language_model.layers.7.self_attn.q_proj.weight",
+            "model.language_model.layers.7.mlp.down_proj.weight",
+            "lm_head.weight",
+        ]
+        self.assertEqual(list(map(quality.category, names)), ["attn", "attn", "mlp", "unembed"])
+
+    def test_fraction_must_be_recomputed(self):
+        proof = self.proof()
+        proof["retention"]["overall"]["fraction"] = 1.001
+        self.assertRaises(ValueError, quality.check, proof, "R")
+        proof = self.proof()
+        proof["retention"]["overall"]["dot"] = 2.999
+        self.assertRaises(ValueError, quality.check, proof, "R")
+
+    def test_zero_projection(self):
+        terms = {k: [(0.0, 0.0)] * v for k, v in quality.PROJECTIONS.items()}
+        failed = quality.record("L", terms, (80401, 3456.0), (80401, 3456.0))
+        self.assertIsNone(failed["retention"]["overall"]["fraction"])
+        self.assertRaises(ValueError, quality.check, failed, "L")
+
+    def test_exact_nll_bound(self):
+        quality.check(self.proof(after=81205.01), "R")
+        quality.check(self.proof(after=79596.99), "R")
+
+    def test_nll_above_bound_in_both_directions(self):
+        for loss in (81205.01001, 79596.98999):
+            self.assertRaises(ValueError, quality.check, self.proof(after=loss), "R")
+
+    def test_missing_tokens(self):
+        p = self.proof()
+        p["losses"]["separate"]["supervised_tokens"] -= 1
+        self.assertRaises(ValueError, quality.check, p, "R")
+        self.assertRaises(ValueError, quality.record, "R", {}, (80400, 0.0), (80401, 0.0))
+
+    def test_reject_drifted_nll(self):
+        p = self.proof()
+        p["losses"]["reloaded"]["nll"] = 1.01
+        self.assertRaises(ValueError, quality.check, p, "R")
+        p = self.proof()
+        p["abs_difference"] = 0.001
+        self.assertRaises(ValueError, quality.check, p, "R")
+
+    def test_wrong_arm_or_seed(self):
+        self.assertRaises(ValueError, quality.check, self.proof(), "L")
+        p = self.proof()
+        p["seed"] += 1
+        self.assertRaises(ValueError, quality.check, p, "R")
+
+    def test_fails_before_loading_engine(self):
+        for failed in [self.proof(0.97), self.proof(after=83401.0)]:
+            with TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                c.write(work / "MERGE.json", failed)
+                c.write(work / "train.json", {"merge_sha256": c.digest(work / "MERGE.json")})
+                with patch.object(phase, "generate") as mock:
+                    with self.assertRaisesRegex(ValueError, "retained update|Supervised NLL"):
+                        phase.evaluate(work, work / "missing", "R", {})
+                    mock.assert_not_called()
+                    self.assertFalse((work / "answers.jsonl").exists())
+
+    def test_bad_digest_rejected(self):
+        with TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            c.write(work / "MERGE.json", self.proof())
+            self.assertRaises(ValueError, quality.validate, work, {"merge_sha256": "0" * 64}, "R")
+
+    def test_per_block_gate(self):
+        self.assertEqual(c.PLAN_SECONDS, 3600)
+        self.assertEqual(c.CAP_SECONDS - c.PLAN_SECONDS, 61 * 3600)
+        self.assertIn("S1", dispatch.plan()["prerequisites"])
+
+    def test_unchanged_rates(self):
+        self.assertEqual(c.RATES, {"L": 1.635e-4, "R": 4.905e-6})
+        self.assertIn("no local selection", dispatch.plan()["source_of_rates"])
+
+    @staticmethod
+    def lp(left, right, final):
+        return analysis.decisions(
+            {"L": {"correct": left}, "R": {"correct": right}}, [{"nll": 2.0}] * 15 + [{"nll": final}]
+        )
+
+    def test_descriptive_predictions(self):
+        self.assertEqual(self.lp(1201, 1188, 1.0), dict.fromkeys(analysis.predictions(), True))
+        self.assertEqual(self.lp(950, 1000, 0.999), dict.fromkeys(analysis.predictions(), False))
+
+    def test_three_points_and_zero(self):
+        self.assertTrue(self.lp(1200, 1161, 1.0)["LP-b"])
+        self.assertFalse(self.lp(1200, 1160, 1.0)["LP-b"])
+        self.assertFalse(self.lp(1200, 1240, 1.0)["LP-b"])
+        self.assertFalse(self.lp(1200, 1200, 1.0)["LP-d"])
+
+    def test_exact_integer_percentage_bounds(self):
+        self.assertTrue(self.lp(1148, 1135, 1.0)["LP-c"])
+        self.assertFalse(self.lp(1147, 1135, 1.0)["LP-c"])
+        self.assertFalse(self.lp(1148, 1134, 1.0)["LP-c"])
+        self.assertFalse(self.lp(1240, 1227, 1.0)["LP-c"])
 
 
 if __name__ == "__main__":

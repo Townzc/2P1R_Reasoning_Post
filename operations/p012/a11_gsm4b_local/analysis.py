@@ -8,7 +8,7 @@ import re
 
 from . import core as c
 from . import gate as g
-from . import worker
+from . import quality, worker
 
 
 def hash_value(s):
@@ -83,6 +83,29 @@ def loss_by_pass(train, arm):
     return result
 
 
+def predictions():
+    return {
+        "LP-a": {"confidence_pct": 92, "criterion": "R pass 16 training NLL >= half its pass 2 NLL"},
+        "LP-b": {
+            "confidence_pct": 85,
+            "criterion": "Absolute L minus R strictly below three percentage points",
+        },
+        "LP-c": {"confidence_pct": 85, "criterion": "L 87 to 94 percent and R 86 to 93 percent, inclusive"},
+        "LP-d": {"confidence_pct": 65, "criterion": "More correct answers on L than R"},
+    }
+
+
+def decisions(scores, r):
+    left, right = scores["L"]["correct"], scores["R"]["correct"]
+    c.need(len(r) == 16 and 0 <= left <= c.N and 0 <= right <= c.N, "Incomplete local predictions")
+    return {
+        "LP-a": 2 * r[15]["nll"] >= r[1]["nll"],
+        "LP-b": abs(left - right) * 100 < 3 * c.N,
+        "LP-c": 87 * c.N <= left * 100 <= 94 * c.N and 86 * c.N <= right * 100 <= 93 * c.N,
+        "LP-d": left > right,
+    }
+
+
 def describe(panels, traces):
     from operations.p012.a11_addendum18_analysis import interval
 
@@ -95,6 +118,7 @@ def describe(panels, traces):
             "Panel mismatch",
         )
         diffs.append(int(l["correct"]) - int(r["correct"]))
+    losses = {a: loss_by_pass(traces[a], a) for a in c.ORDER}
     ci = interval(diffs, 1)
     c.need(sum(diffs) == scores["L"]["correct"] - scores["R"]["correct"], "Sign convention")
     return {
@@ -118,12 +142,16 @@ def describe(panels, traces):
             "seed": 20261217,
             "draws_sha256": ci["draws_sha256"],
         },
-        "training": {a: loss_by_pass(traces[a], a) for a in c.ORDER},
+        "training": losses,
+        "rates_carried_over_from_first_tinker_draw": c.RATES,
+        "selected_locally": False,
+        "predictions": decisions(scores, losses["R"]),
     }
 
 
 def validate_reports(work, arm, x):
     fit = c.read(work / "train.json")
+    quality.validate(work, fit, arm)
     ev = c.read(work / "eval.json")
     c.need(
         fit["arm"] == ev["arm"] == arm
@@ -161,6 +189,7 @@ def validate_reports(work, arm, x):
             "environment": g.ENV,
             "train_sha256": fit["trace_sha256"],
             "answers_sha256": ev["answers_sha256"],
+            "merge_sha256": fit["merge_sha256"],
             "merged_sha256": fit["merged"],
             "counts": c.ADAPTER,
             "checkpoints": [{k: s[k] for k in ("step", "sha256", "bytes")} for s in fit["states"]],
@@ -177,8 +206,10 @@ def replay(root, expected, x, data):
     totals = worker.accounting(proof, worker.timings(root), True)
     c.need(totals == done["accounting"], "Incorrect accounting")
     panels, traces, files = {}, {}, {}
+    verified = {arm: validate_reports(root / arm, arm, x) for arm in c.ORDER}
     for arm in c.ORDER:
-        trace, raw, bindings = validate_reports(root / arm, arm, x)
+        trace, raw, bindings = verified[arm]
+        files[arm + "/MERGE.json"] = (root / arm / "MERGE.json").read_bytes()
         panel = score(raw, x["prompts"], data)
         traces[arm], panels[arm] = trace, panel
         files[arm + "/TRAIN.jsonl"] = b"".join(map(c.enc, trace))
@@ -209,9 +240,14 @@ def readme(result, cost):
         for a in c.ORDER
         for s in [result["scores"][a]]
     )
+    lp = ", ".join(k + " " + ("met" if v else "missed") for k, v in result["predictions"].items())
     return f"""# Qwen3.5-4B on GSM8K · Independent A800 pair
 
 **Results pending independent review.** The comparison uses one training draw (20261204), one seed (17) and one local implementation. It cannot separate the change of backend from the change of draw relative to the earlier Tinker experiments. Addendum 18 remains unexecuted.
+
+The learning rates carry over from the first Tinker draw (R 4.905e-6 and L 1.635e-4). There was no local learning-rate selection. The [R export checks](R/MERGE.json) and [L export checks](L/MERGE.json) cover the retained update for all three layer groups and overall, and compare the two training losses before test generation.
+
+The four descriptive predictions gave the following outcomes. {lp}.
 
 | Arm | Updates | Correct | Accuracy | Stopped on 248046 |
 |---|---:|---:|---:|---:|
@@ -229,6 +265,8 @@ def public_replay(root):
     def rows(f):
         return [json.loads(r) for r in f.read_bytes().splitlines()]
 
+    for arm in c.ORDER:
+        quality.validate(root / arm, c.read(root / arm / "BINDINGS.json"), arm)
     result = describe(
         {a: rows(root / a / "GREEDY.jsonl") for a in c.ORDER},
         {a: rows(root / a / "TRAIN.jsonl") for a in c.ORDER},

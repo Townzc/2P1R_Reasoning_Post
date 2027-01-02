@@ -16,7 +16,7 @@ from pathlib import Path
 from operations.p012 import a11_addendum9_publish as pub
 from operations.p012 import a11_addendum13_common as audit
 
-from . import analysis, inputs
+from . import analysis, inputs, quality
 from . import core as c
 from . import gate as g
 
@@ -31,6 +31,7 @@ SOURCE = [
         "gate",
         "inputs",
         "phase",
+        "quality",
         "rehearsal",
         "worker",
     )
@@ -43,6 +44,7 @@ ARTIFACTS = [
     "INPUTS.json",
     "PLAN.json",
     "CPU_TESTS.json",
+    "MERGE_PROBE.json",
     "REHEARSAL.json",
     "README.md",
 ]
@@ -53,6 +55,7 @@ FILES = ["START.json", "DONE.json"] + [
     for a in c.ORDER
     for f in (
         "train.json",
+        "MERGE.json",
         "eval.json",
         "train.jsonl",
         "answers.jsonl",
@@ -78,6 +81,18 @@ def plan():
         "order": g.PHASES,
         "steps": c.STEPS,
         "learning_rates": c.RATES,
+        "source_of_rates": "first Tinker draw, no local selection",
+        "export": {
+            "method": "stochastic_bf16",
+            "seed": quality.SEED,
+            "projection_groups": [*quality.GROUPS, "overall"],
+            "bounds_inclusive": [0.98, 1.02],
+            "training_rows": 512,
+            "supervised": 80401,
+            "max_abs_nll_change": 0.01,
+        },
+        "predictions": analysis.predictions(),
+        "review_source": "64189e1cfe367b94d28c682f44c750280ae88810",
         "effective_batch": 8,
         "microbatch": 4,
         "gradient_accumulation": 2,
@@ -146,6 +161,11 @@ def verify(release):
         == release,
         "Use the current complete registration",
     )
+    probe = json.loads(files["MERGE_PROBE.json"])
+    c.need(
+        len(probe["rows"]) == 24 and all(0.98 <= row["kept_by_packet"] <= 1.02 for row in probe["rows"]),
+        "Rounding probe",
+    )
     test = json.loads(files["CPU_TESTS.json"])
     offline = json.loads(files["REHEARSAL.json"])
     c.need(
@@ -153,6 +173,8 @@ def verify(release):
         and test["unit_tests"] > 0
         and test["skipped"] == test["failed"] == 0
         and test["real"]["zero_export_tensors"] == 739
+        and test["real"]["untied_zero_forward_exact"]
+        and test["rounding"]["reproducible"]
         and test["real"]["finite_forward"]
         and test["tiny"]["gradients"]
         and test["inference"]["stop_id"] == c.EOS,
